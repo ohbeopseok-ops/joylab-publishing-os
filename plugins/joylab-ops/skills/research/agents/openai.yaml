@@ -1,0 +1,5 @@
+interface:
+  display_name: "JoyLab Research"
+  short_description: "주제 조사부터 Article 초안까지 (user-invoked)"
+policy:
+  allow_implicit_invocation: false

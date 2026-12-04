@@ -1,6 +1,7 @@
 ---
 name: distribution
-description: Build and review JoyLab channel distribution packs from a published Article. Use for Threads, X, LinkedIn, and Naver variants with UTM tracking and human approval gates.
+description: 발행된 JoyLab Article에서 Threads·X·LinkedIn·Naver 배포 팩을 만드는 채널 배포 스킬.
+disable-model-invocation: true
 ---
 
 # JoyLab Distribution Skill

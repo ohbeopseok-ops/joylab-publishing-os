@@ -12,11 +12,14 @@ plugins/joylab-ops/
 ├── README.md
 └── skills/
     ├── research/
-    │   └── SKILL.md
+    │   ├── SKILL.md
+    │   └── agents/openai.yaml
     ├── publish-qa/
-    │   └── SKILL.md
+    │   ├── SKILL.md
+    │   └── agents/openai.yaml
     └── distribution/
-        └── SKILL.md
+        ├── SKILL.md
+        └── agents/openai.yaml
 ```
 
 ## V0.1 scope
@@ -24,6 +27,30 @@ plugins/joylab-ops/
 - **research**: 주제 정의 → 근거 수집 → 사실/해석 분리 → JoyLab Article 초안
 - **publish-qa**: frontmatter → image manifest → internal links → build → hero gate → merge readiness
 - **distribution**: Article → Threads/X/LinkedIn/Naver review pack → DRAFT 상태 유지
+
+## Invocation (user-invoked / model-invoked)
+
+세 스킬 모두 **user-invoked**입니다. JoyLab 발행 흐름은 `Research → Publish QA → Distribution` 한 줄기로 길게 돌고 중간에 사람 승인 지점(게시·배포)이 있어서, **모델이 스스로 시작하면 안 되는 작업**입니다. `SKILL.md`의 `disable-model-invocation: true`와 `agents/openai.yaml`의 `policy.allow_implicit_invocation: false`를 함께 두어 Claude Code와 Codex에서 같은 방식으로 동작하게 합니다.
+
+| 스킬 | 호출 방식 | 이유 |
+| --- | --- | --- |
+| `research` | user-invoked | 조사 → 초안 → 사전 QA를 길게 도는 제작 파이프라인. 시작은 사람의 편집 결정 |
+| `publish-qa` | user-invoked | 빌드·Hero gate를 실제로 돌리는 발행 직전 검증 게이트 |
+| `distribution` | user-invoked | 외부 채널 문구 생성. 사람 승인 전 자동 게시 금지 |
+
+- **user-invoked 여럿은 서로를 호출할 수 없습니다.** 다음 단계는 Skill tool 호출 문장이 아니라 "사용자에게 `publish-qa` 실행을 요청합니다"처럼 사람이 실행할 문장으로 적습니다.
+- 모델이 대화 맥락에서 스스로 꺼내야 하는 조회·규율 스킬(예: `yt-analyze`, 프로젝트 `AGENTS.md`가 라우팅하는 계약 문서)은 이 플러그인에 넣지 않고 model-invoked로 둡니다.
+
+### 동기화 규약
+
+스킬을 **추가·개명·삭제하거나 호출 방식을 바꾸면** 같은 변경에서 아래를 함께 고칩니다.
+
+1. `skills/<name>/SKILL.md` frontmatter (`name` · `description` · `disable-model-invocation`)
+2. `skills/<name>/agents/openai.yaml` (`interface` · `policy`) — 두 하네스에서 같게 user-invoked 또는 model-invoked
+3. 이 README의 Structure·Invocation 표
+4. `.codex-plugin/plugin.json`의 `interface.defaultPrompt` (사용자에게 보여줄 진입 문장이 바뀌었을 때)
+
+낡은 라우터는 거짓말하는 라우터입니다. 표에 없는 스킬이 생겼거나 이미 없는 스킬이 표에 남아 있으면 그 변경은 끝난 것이 아닙니다.
 
 ## Guardrails
 
