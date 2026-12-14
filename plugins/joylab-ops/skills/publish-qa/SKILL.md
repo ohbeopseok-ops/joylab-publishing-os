@@ -1,6 +1,7 @@
 ---
 name: publish-qa
-description: Validate a JoyLab article before merge or deployment. Use for frontmatter, image, links, sitemap, build, hero gate, and deployment-readiness checks.
+description: JoyLab Article을 발행 전 계약(frontmatter·이미지·내부링크·빌드·Hero gate)으로 검증하는 QA 게이트.
+disable-model-invocation: true
 ---
 
 # JoyLab Publish QA Skill
@@ -44,6 +45,7 @@ description: Validate a JoyLab article before merge or deployment. Use for front
 5. **Distribution smoke**
    - 공개 Article이면 Distribution pack 생성 가능 여부 확인
    - 자동 외부 게시를 실행하지 않음
+   - Distribution pack은 `distribution` 스킬(user-invoked)로 사용자가 실행하며, 이 스킬은 대신 실행하지 않음
 
 ## Stop Conditions
 
@@ -86,3 +88,7 @@ Human review:
 ## Rule
 
 **FAIL 상태에서는 Merge 또는 Production 완료를 주장하지 않습니다.**
+
+## Handoff
+
+PASS면 사용자에게 `distribution` 스킬 실행을 안내합니다. `distribution`은 user-invoked라 이 스킬이 대신 호출할 수 없습니다. FAIL이면 남은 위험과 수정 목록만 넘기고, Merge·배포 완료를 주장하지 않습니다.

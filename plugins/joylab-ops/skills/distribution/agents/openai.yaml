@@ -1,0 +1,5 @@
+interface:
+  display_name: "JoyLab Distribution"
+  short_description: "채널별 배포 팩 생성 (user-invoked)"
+policy:
+  allow_implicit_invocation: false

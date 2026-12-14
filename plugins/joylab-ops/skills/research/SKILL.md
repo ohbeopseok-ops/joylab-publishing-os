@@ -1,6 +1,7 @@
 ---
 name: research
-description: Research a topic and turn verified evidence into a JoyLab article draft using Fact → Interpretation → Scenario → Action. Use when creating or substantially updating JoyLab research content before publish QA.
+description: JoyLab Article 초안을 Fact → Interpretation → Scenario → Action 구조로 만드는 리서치 파이프라인.
+disable-model-invocation: true
 ---
 
 # JoyLab Research Skill
@@ -73,4 +74,4 @@ description: Research a topic and turn verified evidence into a JoyLab article d
 
 ## Handoff
 
-Article 초안이 완성되면 **publish-qa Skill**로 넘깁니다. Publish QA를 통과하기 전에는 “발행 완료”라고 표시하지 않습니다.
+Article 초안이 완성되면 다음 단계는 `publish-qa` 스킬입니다. 두 스킬 모두 user-invoked라 이 스킬이 대신 호출할 수 없으므로, 사용자에게 publish-qa 실행을 요청합니다. Publish QA를 통과하기 전에는 “발행 완료”라고 표시하지 않습니다.

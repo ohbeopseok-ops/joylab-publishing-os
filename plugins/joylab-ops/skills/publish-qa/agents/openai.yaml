@@ -1,0 +1,5 @@
+interface:
+  display_name: "JoyLab Publish QA"
+  short_description: "발행 전 계약 검증 게이트 (user-invoked)"
+policy:
+  allow_implicit_invocation: false
