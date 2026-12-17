@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MinuteFlow — 1분 회의 후속조치 변환기</title>
+  <!-- Pretendard Font CDN -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              bg: '#F4F6F9',
+              card: '#FFFFFF',
+              blue: '#3182F6',
+              blueDark: '#1B64DA',
+              charcoal: '#191F28',
+              muted: '#6B7684',
+              border: '#E5E8EB',
+            }
+          },
+          boxShadow: {
+            card: '0 2px 12px rgba(25, 31, 40, 0.04)',
+            soft: '0 4px 20px rgba(49, 130, 246, 0.14)',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #F4F6F9;
+      color: #191F28;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #D1D6DB; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #B0B8C1; }
+    /* Toast transition */
+    #toast {
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 상단 네비게이션 헤더 -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-brand-border">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-brand-blue flex items-center justify-center text-white shadow-soft shrink-0">
+          <!-- MinuteFlow Icon -->
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight text-brand-charcoal">MinuteFlow</h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-brand-blue">V2</span>
+          </div>
+          <p class="text-xs text-brand-muted">1분 회의록 → 핵심 결정 · 액션아이템 · 맞춤 보고서 자동 변환</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <span id="save-status" class="hidden md:inline-flex items-center gap-1.5 text-xs text-brand-muted bg-brand-bg px-3 py-1.5 rounded-full">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          자동 저장됨
+        </span>
+        <button id="btn-copy-all" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-blue hover:bg-brand-blueDark text-white text-xs sm:text-sm font-semibold transition shadow-sm active:scale-[0.98]">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+          전체 복사
+        </button>
+        <button id="btn-reset-open" type="button" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-brand-bg hover:bg-gray-200 text-brand-muted hover:text-brand-charcoal text-xs sm:text-sm font-medium transition active:scale-[0.98]">
+          초기화
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 콘텐츠 컨테이너 -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- 상단 KPI 요약 바 (4개 카드) -->
+    <section aria-label="회의 핵심 지표" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-brand-border shadow-card flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <span class="text-xs sm:text-sm font-medium text-brand-muted">핵심 결정</span>
+          <span class="w-8 h-8 rounded-xl bg-blue-50 text-brand-blue flex items-center justify-center text-sm font-bold">✓</span>
+        </div>
+        <div class="mt-3 flex items-baseline gap-1">
+          <span id="kpi-decisions" class="text-2xl sm:text-3xl font-bold text-brand-charcoal">0</span>
+          <span class="text-xs text-brand-muted">건</span>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-brand-border shadow-card flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <span class="text-xs sm:text-sm font-medium text-brand-muted">액션아이템</span>
+          <span class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-sm font-bold">⚡</span>
+        </div>
+        <div class="mt-3 flex items-baseline gap-1">
+          <span id="kpi-actions" class="text-2xl sm:text-3xl font-bold text-brand-charcoal">0</span>
+          <span class="text-xs text-brand-muted">건</span>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-brand-border shadow-card flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <span class="text-xs sm:text-sm font-medium text-brand-muted">긴급 (D-3 이내)</span>
+          <span class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-sm font-bold">!</span>
+        </div>
+        <div class="mt-3 flex items-baseline gap-1">
+          <span id="kpi-urgent" class="text-2xl sm:text-3xl font-bold text-rose-600">0</span>
+          <span class="text-xs text-brand-muted">건</span>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-brand-border shadow-card flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <span class="text-xs sm:text-sm font-medium text-brand-muted">액션 완료율</span>
+          <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm font-bold">%</span>
+        </div>
+        <div class="mt-3">
+          <div class="flex items-baseline justify-between">
+            <span id="kpi-completion" class="text-2xl sm:text-3xl font-bold text-emerald-600">0%</span>
+            <span id="kpi-completion-sub" class="text-xs text-brand-muted">0/0 완료</span>
+          </div>
+          <div class="w-full h-1.5 bg-gray-100 rounded-full mt-2 overflow-hidden">
+            <div id="kpi-progress-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2단 메인 워크스페이스 -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- [좌측 패널] 기능 A: 원문 입력 & 3종 실전 프리셋 -->
+      <section class="lg:col-span-5 bg-white rounded-2xl p-5 sm:p-6 border border-brand-border shadow-card space-y-5">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-brand-charcoal">1. 회의 원문 입력</h2>
+            <p class="text-xs text-brand-muted mt-0.5">두서없는 메모나 녹취록을 그대로 붙여넣으세요.</p>
+          </div>
+        </div>
+
+        <!-- 3종 실전 프리셋 버튼 -->
+        <div class="space-y-2">
+          <span class="text-xs font-semibold text-brand-muted">실전 프리셋 바로 체험하기</span>
+          <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3 gap-2">
+            <button type="button" data-preset="0" class="preset-btn text-left p-3 rounded-xl border border-brand-border hover:border-brand-blue hover:bg-blue-50/50 transition group">
+              <div class="text-xs font-bold text-brand-charcoal group-hover:text-brand-blue">📋 주간 운영회의</div>
+              <div class="text-[11px] text-brand-muted mt-0.5 truncate">CS 응대 품질 개선</div>
+            </button>
+            <button type="button" data-preset="1" class="preset-btn text-left p-3 rounded-xl border border-brand-border hover:border-brand-blue hover:bg-blue-50/50 transition group">
+              <div class="text-xs font-bold text-brand-charcoal group-hover:text-brand-blue">🚨 긴급 이슈 대응</div>
+              <div class="text-[11px] text-brand-muted mt-0.5 truncate">결제 장애 & VOC 급증</div>
+            </button>
+            <button type="button" data-preset="2" class="preset-btn text-left p-3 rounded-xl border border-brand-border hover:border-brand-blue hover:bg-blue-50/50 transition group">
+              <div class="text-xs font-bold text-brand-charcoal group-hover:text-brand-blue">🚀 신규 킥오프</div>
+              <div class="text-[11px] text-brand-muted mt-0.5 truncate">R&amp;R 및 마일스톤</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- 회의 제목 입력 -->
+        <div class="space-y-1.5">
+          <label for="meeting-title" class="block text-xs font-semibold text-brand-charcoal">회의 제목</label>
+          <input id="meeting-title" type="text" placeholder="예: 12월 3주차 CS 운영 및 품질 개선 회의"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-brand-border bg-brand-bg/50 focus:bg-white focus:border-brand-blue focus:ring-2 focus:ring-blue-100 outline-none text-sm font-medium transition" />
+        </div>
+
+        <!-- 원문 텍스트 입력 -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label for="raw-input" class="block text-xs font-semibold text-brand-charcoal">회의 메모 / 녹취록 원문</label>
+            <span id="input-stats" class="text-[11px] font-medium text-brand-muted">0자 · 0줄</span>
+          </div>
+          <textarea id="raw-input" rows="12" placeholder="[10:00] 음 일단 오늘 회의 시작하겠습니다..."
+            class="w-full p-3.5 rounded-xl border border-brand-border bg-brand-bg/50 focus:bg-white focus:border-brand-blue focus:ring-2 focus:ring-blue-100 outline-none text-sm leading-relaxed resize-y transition"></textarea>
+        </div>
+
+        <!-- 분석 실행 버튼 -->
+        <button id="btn-parse" type="button" class="w-full py-3.5 px-4 rounded-xl bg-brand-blue hover:bg-brand-blueDark text-white font-bold text-sm shadow-soft transition flex items-center justify-center gap-2 active:scale-[0.99]">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+          </svg>
+          스마트 구조화 &amp; 보고서 자동 변환
+        </button>
+      </section>
+
+      <!-- [우측 패널] 기능 B(구조화 결과) + 기능 C(3단 보고서 변환기) -->
+      <div class="lg:col-span-7 space-y-6">
+
+        <!-- 기능 B: 스마트 구조화 파서 결과 카드 -->
+        <section class="bg-white rounded-2xl p-5 sm:p-6 border border-brand-border shadow-card space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-brand-border">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-brand-charcoal">2. 구조화 분석 결과</h2>
+              <p class="text-xs text-brand-muted mt-0.5">모든 항목을 클릭해 바로 수정·추가·삭제할 수 있습니다.</p>
+            </div>
+            <!-- 노이즈 정제 배지 -->
+            <span id="noise-badge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200/80">
+              <span>✨</span>
+              <span>정제된 불필요 표현 <strong id="noise-count">0</strong>건</span>
+            </span>
+          </div>
+
+          <!-- B-1. 핵심 결정사항 -->
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-brand-charcoal flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-brand-blue"></span>
+                핵심 결정사항 <span class="text-xs font-normal text-brand-muted">(보고서엔 상위 3건 반영)</span>
+              </h3>
+              <button id="btn-add-decision" type="button" class="text-xs font-semibold text-brand-blue hover:bg-blue-50 px-2.5 py-1 rounded-lg transition">+ 결정 추가</button>
+            </div>
+            <ul id="decisions-list" class="space-y-2"></ul>
+          </div>
+
+          <!-- B-2. 액션아이템 체크리스트 -->
+          <div class="space-y-3 pt-2 border-t border-brand-border/70">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-bold text-brand-charcoal flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+                액션아이템 체크리스트
+              </h3>
+              <div class="flex items-center gap-2">
+                <select id="assignee-filter" aria-label="담당자 필터"
+                  class="text-xs font-medium bg-brand-bg border border-brand-border rounded-lg px-2.5 py-1.5 text-brand-charcoal outline-none focus:border-brand-blue">
+                  <option value="ALL">전체 담당자</option>
+                </select>
+                <button id="btn-add-action" type="button" class="text-xs font-semibold text-brand-blue hover:bg-blue-50 px-2.5 py-1.5 rounded-lg transition">+ 액션 추가</button>
+              </div>
+            </div>
+            <div id="actions-list" class="space-y-2.5"></div>
+          </div>
+
+          <!-- B-3. 미결 쟁점 및 리스크 노트 -->
+          <div class="space-y-3 pt-2 border-t border-brand-border/70">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-brand-charcoal flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+                미결 쟁점 및 리스크 노트
+              </h3>
+              <button id="btn-add-risk" type="button" class="text-xs font-semibold text-brand-blue hover:bg-blue-50 px-2.5 py-1 rounded-lg transition">+ 쟁점 추가</button>
+            </div>
+            <ul id="risks-list" class="space-y-2"></ul>
+          </div>
+        </section>
+
+        <!-- 기능 C: 3단 수신자 맞춤 톤 변환기 -->
+        <section class="bg-white rounded-2xl p-5 sm:p-6 border border-brand-border shadow-card space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-brand-charcoal">3. 수신자 맞춤 보고서 자동 생성</h2>
+              <p class="text-xs text-brand-muted mt-0.5">수정된 분석 결과가 실시간으로 반영됩니다.</p>
+            </div>
+            <button id="btn-copy-tab" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-charcoal hover:bg-black text-white text-xs font-semibold transition active:scale-[0.98]">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+              </svg>
+              현재 탭 복사
+            </button>
+          </div>
+
+          <!-- 3단 탭 바 -->
+          <div class="grid grid-cols-3 gap-1.5 p-1 bg-brand-bg rounded-xl" role="tablist">
+            <button type="button" role="tab" data-tab="exec" class="report-tab py-2.5 px-2 rounded-lg text-xs sm:text-sm font-semibold transition">
+              👔 임원·팀장 1분 보고
+            </button>
+            <button type="button" role="tab" data-tab="team" class="report-tab py-2.5 px-2 rounded-lg text-xs sm:text-sm font-semibold transition">
+              💬 팀원 메신저 공유
+            </button>
+            <button type="button" role="tab" data-tab="next" class="report-tab py-2.5 px-2 rounded-lg text-xs sm:text-sm font-semibold transition">
+              🗓️ 다음 회의 안건
+            </button>
+          </div>
+
+          <!-- 생성된 보고서 출력 영역 -->
+          <div class="relative">
+            <pre id="report-output" class="w-full p-4 sm:p-5 rounded-xl bg-brand-bg/70 border border-brand-border text-xs sm:text-sm text-brand-charcoal leading-relaxed whitespace-pre-wrap font-sans overflow-x-auto min-h-[220px]"></pre>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- 푸터 -->
+  <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-brand-muted">
+    MinuteFlow · 모든 데이터는 외부 전송 없이 브라우저 내(localStorage)에만 안전하게 보관됩니다.
+  </footer>
+
+  <!-- 초기화 확인 모달 (window.confirm 대체) -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-brand-border space-y-4">
+      <div class="space-y-1.5">
+        <h3 class="text-base font-bold text-brand-charcoal">작성 내용을 초기화할까요?</h3>
+        <p class="text-xs sm:text-sm text-brand-muted leading-relaxed">
+          저장된 회의록 원문과 수정·체크한 액션아이템 상태가 모두 삭제되고 기본 예시 화면으로 되돌아갑니다.
+        </p>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button id="btn-reset-cancel" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-brand-muted hover:bg-brand-bg transition">취소</button>
+        <button id="btn-reset-confirm" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white transition">초기화 실행</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 토스트 알림 -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-2 bg-brand-charcoal text-white px-4 py-2.5 rounded-full shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2">
+    <span class="w-2 h-2 rounded-full bg-brand-blue"></span>
+    <span id="toast-msg">복사되었습니다</span>
+  </div>
+
+  <script>
+    /**
+     * MinuteFlow V2 — Client-side Meeting Transcript Parser & Report Converter
+     * 100% browser-based, zero external API dependencies.
+     */
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'minuteflow_v2_workspace';
+
+      // =========================================================================
+      // 1. 3종 실전 프리셋 데이터
+      // =========================================================================
+      const PRESETS = [
+        {
+          id: 'weekly',
+          title: '12월 3주차 주간 운영회의 (CS 응대 품질 개선)',
+          raw: `[10:00] 음 일단 오늘 주간 운영회의 시작하겠습니다. 지난주 고객센터 평균 응답시간이 4분 30초로 지연된 부분부터 보죠.
+- 솔직히 피크타임 인력이 부족해서 챗봇 1차 응대 시나리오를 개편하기로 확정했습니다.
+- 김대리가 내일 오후 3시까지 주요 문의 유형 Top 10 시나리오 초안 작성해서 공유 부탁드립니다.
+[10:15] 참고로 아웃바운드 해피콜은 일단 이번 주부터 VIP 고객군 대상으로만 축소 운영하기로 결정했습니다. 이과장님이 금주 금요일까지 VIP 대상 리스트 추출 및 스크립트 업데이트 진행해 주세요!
+• 아무튼 야간 시간대 문의 급증에 따른 외주 콜센터 연장 계약 비용은 아직 미결 상태라 재무팀 예산 확인이 필요한 리스크가 있습니다.
+[10:28] 어 그리고 박팀장님이 다음주 화요일까지 CS 대시보드 실시간 지연 알림 기능 개발팀에 요청하고 일정 체크하기로 했습니다. 마지막으로 신입 상담원 온보딩 매뉴얼은 노션으로 통합하기로 합의했습니다. 최매니저가 12/22까지 노션 이관 작업 마무리 부탁해요.`
+        },
+        {
+          id: 'urgent',
+          title: '[긴급] 결제 모듈 타임아웃 장애 및 VOC 급증 대응 회의',
+          raw: `[14:00] 음 긴급 소집했습니다. 오늘 오전 11시 20분부터 간편결제 PG사 연동 구간에서 타임아웃 오류가 발생해 결제 실패 VOC가 300건 이상 급증했습니다. 일단 즉각 우회 PG사로 트래픽 100% 전환하기로 결정했습니다! 정개발님이 오늘 오후 4시까지 PG 라우팅 긴급 패치 배포 및 모니터링 진행해 주세요.
+- 솔직히 고객 불만이 커지고 있어서 서비스 공지 배너와 사과 쿠폰(3,000원) 발송을 동시 진행하기로 확정했습니다. 한마케터가 금일 오후 5시까지 사과 공지 문구 작성 및 쿠폰 일괄 발급 처리 부탁드립니다.
+• 참고로 중복 결제 의심 건 18건에 대한 자동 환불 배치가 일부 실패할 우려가 있어 수동 대사 작업이 필요한 리스크가 남아 있습니다.
+- 아무튼 김CS팀장님이 내일 오전 10시까지 피해 고객 리스트 취합 및 개별 안내 완료해 주세요. PG사 귀책 사유에 따른 손해배상 청구 여부는 법무팀 검토가 필요한 미결 쟁점입니다.`
+        },
+        {
+          id: 'kickoff',
+          title: '2027 Q1 모바일 멤버십 리뉴얼 프로젝트 킥오프',
+          raw: `[15:00] 어 일단 신규 멤버십 리뉴얼 프로젝트 킥오프 시작합니다. 목표 오픈일은 2월 15일이며 MVP 범위는 등급 개편과 포인트 즉시 적립 2가지로 확정했습니다.
+- 참고로 기획은 박PM, 디자인은 이디자이너, 프론트/백엔드 리드는 최개발님이 담당하는 것으로 R&R 최종 합의했습니다.
+• 박PM이 이번주 목요일까지 상세 기능명세서(PRD)와 화면 흐름도 초안 작성해서 공유해 주세요. 이디자이너가 12/24까지 핵심 홈 화면 및 등급 배지 시안 2종 준비 부탁드립니다. 최개발님이 다음주 월요일까지 기존 포인트 원장 DB 마이그레이션 영향도 분석 보고서 정리하기로 했습니다.
+- 솔직히 레거시 ERP 연동 API의 응답 속도가 느려서 오픈 일정이 지연될 수 있는 기술적 리스크가 우려됩니다. 아무튼 제휴사 포인트 교환 비율 재협상은 제휴팀 답변 대기 중인 미결 이슈로 추후 재논의가 필요합니다.`
+        }
+      ];
+
+      // =========================================================================
+      // 2. 애플리케이션 상태 관리
+      // =========================================================================
+      let state = {
+        title: '',
+        rawText: '',
+        noiseCount: 0,
+        decisions: [],
+        actions: [],
+        risks: [],
+        activeTab: 'exec',
+        filterAssignee: 'ALL'
+      };
+
+      // DOM 요소 캐싱
+      const el = {
+        title: document.getElementById('meeting-title'),
+        raw: document.getElementById('raw-input'),
+        stats: document.getElementById('input-stats'),
+        btnParse: document.getElementById('btn-parse'),
+        noiseCount: document.getElementById('noise-count'),
+        decisionsList: document.getElementById('decisions-list'),
+        actionsList: document.getElementById('actions-list'),
+        risksList: document.getElementById('risks-list'),
+        assigneeFilter: document.getElementById('assignee-filter'),
+        reportOutput: document.getElementById('report-output'),
+        kpiDecisions: document.getElementById('kpi-decisions'),
+        kpiActions: document.getElementById('kpi-actions'),
+        kpiUrgent: document.getElementById('kpi-urgent'),
+        kpiCompletion: document.getElementById('kpi-completion'),
+        kpiCompletionSub: document.getElementById('kpi-completion-sub'),
+        kpiProgressBar: document.getElementById('kpi-progress-bar'),
+        btnAddDecision: document.getElementById('btn-add-decision'),
+        btnAddAction: document.getElementById('btn-add-action'),
+        btnAddRisk: document.getElementById('btn-add-risk'),
+        btnCopyTab: document.getElementById('btn-copy-tab'),
+        btnCopyAll: document.getElementById('btn-copy-all'),
+        btnResetOpen: document.getElementById('btn-reset-open'),
+        resetModal: document.getElementById('reset-modal'),
+        btnResetCancel: document.getElementById('btn-reset-cancel'),
+        btnResetConfirm: document.getElementById('btn-reset-confirm'),
+        toast: document.getElementById('toast'),
+        toastMsg: document.getElementById('toast-msg'),
+        saveStatus: document.getElementById('save-status')
+      };
+
+      let toastTimer = null;
+
+      // =========================================================================
+      // 3. 유틸리티 함수 (ID 생성, 이스케이프, 토스트, 클립보드, 로컬스토리지)
+      // =========================================================================
+      function uid() {
+        return 'id_' + Math.random().toString(36).slice(2, 9);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function showToast(message) {
+        el.toastMsg.textContent = message;
+        el.toast.classList.remove('opacity-0', 'translate-y-2');
+        el.toast.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.toast.classList.add('opacity-0', 'translate-y-2');
+          el.toast.classList.remove('opacity-100', 'translate-y-0');
+        }, 2200);
+      }
+
+      // iFrame 호환 클립보드 복사 (document.execCommand 우선 사용)
+      function copyToClipboard(text) {
+        try {
+          const textarea = document.createElement('textarea');
+          textarea.value = text;
+          textarea.setAttribute('readonly', '');
+          textarea.style.position = 'fixed';
+          textarea.style.top = '-9999px';
+          textarea.style.left = '-9999px';
+          document.body.appendChild(textarea);
+          textarea.select();
+          textarea.setSelectionRange(0, textarea.value.length);
+          const ok = document.execCommand('copy');
+          document.body.removeChild(textarea);
+          if (ok) {
+            showToast('복사되었습니다');
+          } else {
+            showToast('복사에 실패했습니다. 직접 선택해 복사해 주세요.');
+          }
+        } catch (err) {
+          showToast('복사 중 오류가 발생했습니다.');
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          if (el.saveStatus) {
+            el.saveStatus.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span> 자동 저장됨';
+          }
+        } catch (err) {
+          // 스토리지 용량 초과 등 예외 안전 처리
+        }
+      }
+
+      function loadState() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (parsed && typeof parsed === 'object') {
+              state = Object.assign({}, state, parsed);
+              return true;
+            }
+          }
+        } catch (err) {
+          return false;
+        }
+        return false;
+      }
+
+      // =========================================================================
+      // 4. 스마트 구조화 파서 & 노이즈 정제 엔진
+      // =========================================================================
+      function parseTranscript(rawText) {
+        let noiseCount = 0;
+
+        // 4-1. 원문 전처리 및 타임스탬프/불릿 노이즈 카운트 & 제거
+        let text = String(rawText || '');
+
+        // 타임스탬프 패턴: [10:00], (14:30), 10:15 등
+        const timestampRegex = /[\[\(]?\b\d{1,2}:\d{2}\b[\]\)]?/g;
+        const tsMatches = text.match(timestampRegex);
+        if (tsMatches) {
+          noiseCount += tsMatches.length;
+          text = text.replace(timestampRegex, ' ');
+        }
+
+        // 줄 시작 불릿 기호 (-, •, *, ▪, ‣, ·)
+        const bulletRegex = /(^|\n)\s*[-•*▪‣·]\s*/g;
+        const bulletMatches = text.match(bulletRegex);
+        if (bulletMatches) {
+          noiseCount += bulletMatches.length;
+          text = text.replace(bulletRegex, '$1');
+        }
+
+        // 4-2. 날짜/소수점 보호 후 줄바꿈(\n), 마침표(.), 느낌표(!) 단위 문장 분리
+        const protectedText = text.replace(/(\d)\.(\d)/g, '$1__DOT__$2');
+        const rawSentences = protectedText
+          .split(/(?:\r?\n)+|(?<=[.!])\s+/)
+          .map(s => s.replace(/__DOT__/g, '.').trim())
+          .filter(s => s.length > 2);
+
+        // 구어체 추임새 및 불필요 표현 정규식
+        const fillerRegex = /(^|\s)(음+|어+|그+|일단|솔직히|아무튼|참고로|약간|그냥|사실|저기|뭐랄까|어쨌든)(?=[\s,.!]|$)/g;
+
+        const cleanedSentences = rawSentences.map(sentence => {
+          let s = sentence;
+          const fillers = s.match(fillerRegex);
+          if (fillers) {
+            noiseCount += fillers.length;
+            s = s.replace(fillerRegex, '$1');
+          }
+          // 다중 공백 정리 및 끝 구두점 정리
+          return s.replace(/\s{2,}/g, ' ').replace(/^[,\s]+/, '').trim();
+        }).filter(s => s.length > 3);
+
+        // 4-3. 분류 규칙 (결정 / 액션아이템 / 리스크)
+        const decisions = [];
+        const actions = [];
+        const risks = [];
+
+        const decisionKeywords = /(결정|확정|합의|통과|진행하기로|적용하기로|도입하기로|운영하기로|통합하기로|전환하기로|결론|승인|채택|마무리하기로)/;
+        const riskKeywords = /(리스크|우려|미결|보류|추후|검토가 필요|확인이 필요|대기 중|장애|지연될 수|실패할|급증|부족|귀책|쟁점|변수)/;
+        const actionKeywords = /(까지|부탁|진행해|공유해|작성|배포|수정|추출|업데이트|준비|요청|체크|정리하기로|이관|취합|완료해|발급|모니터링)/;
+
+        cleanedSentences.forEach(s => {
+          const hasAssignee = extractAssignee(s) !== '미지정';
+          const dueInfo = extractDueDate(s);
+          const isDecision = decisionKeywords.test(s);
+          const isRisk = riskKeywords.test(s);
+          const isAction = actionKeywords.test(s) || (hasAssignee && dueInfo.due !== '일정 미정');
+
+          // 우선순위 분류: 리스크/미결 → 액션아이템(담당자/기한 포함) → 핵심 결정
+          if (isRisk && !isAction) {
+            risks.push({ id: uid(), text: s });
+          } else if (isAction && (hasAssignee || dueInfo.due !== '일정 미정')) {
+            actions.push({
+              id: uid(),
+              done: false,
+              task: cleanActionText(s),
+              assignee: extractAssignee(s),
+              due: dueInfo.due,
+              urgent: dueInfo.urgent
+            });
+          } else if (isDecision) {
+            if (decisions.length < 5) {
+              decisions.push({ id: uid(), text: s });
+            }
+          } else if (isRisk) {
+            risks.push({ id: uid(), text: s });
+          } else if (isAction) {
+            actions.push({
+              id: uid(),
+              done: false,
+              task: cleanActionText(s),
+              assignee: extractAssignee(s),
+              due: dueInfo.due,
+              urgent: dueInfo.urgent
+            });
+          }
+        });
+
+        // 최소 결과 보장 (매우 짧은 메모 입력 시)
+        if (decisions.length === 0 && cleanedSentences.length > 0) {
+          decisions.push({ id: uid(), text: cleanedSentences[0] });
+        }
+
+        return {
+          noiseCount,
+          decisions: decisions.slice(0, 5),
+          actions,
+          risks
+        };
+      }
+
+      // 담당자 추출기 (직급/역할/팀명 패턴)
+      function extractAssignee(sentence) {
+        const patterns = [
+          /@([가-힣a-zA-Z0-9_]+)/,
+          /([가-힣]{1,3}(?:팀장|대리|과장|차장|부장|매니저|프로|책임|선임|사원|대표|이사|PM|개발|디자이너|마케터|CS팀장))님?/,
+          /([가-힣]{2,4}팀)(?:이|가|에서|에)?/
+        ];
+        for (const regex of patterns) {
+          const match = sentence.match(regex);
+          if (match && match[1]) {
+            return match[1];
+          }
+        }
+        return '미지정';
+      }
+
+      // 기한 및 D-3 긴급 여부 추출기
+      function extractDueDate(sentence) {
+        const urgentPattern = /(오늘|금일|내일|모레|즉시|당장|긴급|D-[0-3]|오후\s*\d+시|오전\s*\d+시)/;
+        const duePatterns = [
+          /(오늘\s*(?:오전|오후)?\s*\d{1,2}시까지|금일\s*(?:오전|오후)?\s*\d{1,2}시까지)/,
+          /(내일\s*(?:오전|오후)?\s*\d{1,2}시까지|모레\s*(?:오전|오후)?\s*\d{1,2}시까지)/,
+          /((?:이번주|금주|다음주|차주)\s*[월화수목금토일]요일까지)/,
+          /(\d{1,2}\/\d{1,2}까지|\d{1,2}월\s*\d{1,2}일까지)/,
+          /(오늘|금일|내일|모레|이번주|금주|다음주|차주)/
+        ];
+
+        let due = '일정 미정';
+        for (const regex of duePatterns) {
+          const m = sentence.match(regex);
+          if (m && m[1]) {
+            due = m[1].replace(/까지$/, '');
+            break;
+          }
+        }
+
+        let urgent = urgentPattern.test(sentence);
+
+        // MM/DD 형식인 경우 현재 날짜 기준 D-3 이내 판별
+        const mdMatch = due.match(/(\d{1,2})[\/월]\s*(\d{1,2})/);
+        if (mdMatch) {
+          const now = new Date();
+          const target = new Date(now.getFullYear(), Number(mdMatch[1]) - 1, Number(mdMatch[2]));
+          const diffDays = Math.ceil((target - now) / (1000 * 60 * 60 * 24));
+          if (diffDays >= 0 && diffDays <= 3) {
+            urgent = true;
+          }
+        }
+
+        return { due, urgent };
+      }
+
+      // 액션 문장 깔끔하게 다듬기
+      function cleanActionText(sentence) {
+        return sentence
+          .replace(/(부탁드립니다|부탁해요|진행해 주세요|공유해 주세요|완료해 주세요|처리 부탁드립니다)\.?$/g, '')
+          .trim() || sentence;
+      }
+
+      // =========================================================================
+      // 5. UI 렌더링 함수들
+      // =========================================================================
+      function updateInputStats() {
+        const val = el.raw.value || '';
+        const chars = val.length;
+        const lines = val.trim() ? val.split(/\r?\n/).length : 0;
+        el.stats.textContent = `${chars.toLocaleString()}자 · ${lines}줄`;
+      }
+
+      function renderKPIs() {
+        const totalDecisions = state.decisions.length;
+        const totalActions = state.actions.length;
+        const urgentCount = state.actions.filter(a => a.urgent && !a.done).length;
+        const doneCount = state.actions.filter(a => a.done).length;
+        const rate = totalActions > 0 ? Math.round((doneCount / totalActions) * 100) : 0;
+
+        el.kpiDecisions.textContent = totalDecisions;
+        el.kpiActions.textContent = totalActions;
+        el.kpiUrgent.textContent = urgentCount;
+        el.kpiCompletion.textContent = `${rate}%`;
+        el.kpiCompletionSub.textContent = `${doneCount}/${totalActions} 완료`;
+        el.kpiProgressBar.style.width = `${rate}%`;
+        el.noiseCount.textContent = state.noiseCount;
+      }
+
+      function renderDecisions() {
+        if (state.decisions.length === 0) {
+          el.decisionsList.innerHTML = `<li class="text-xs text-brand-muted bg-brand-bg/60 rounded-xl p-3 text-center">추출된 핵심 결정사항이 없습니다. '+ 결정 추가'로 입력해 보세요.</li>`;
+          return;
+        }
+        el.decisionsList.innerHTML = state.decisions.map((item, idx) => `
+          <li class="flex items-start gap-2.5 p-2.5 rounded-xl bg-brand-bg/50 border border-transparent hover:border-brand-border transition group">
+            <span class="w-5 h-5 mt-0.5 rounded-md bg-blue-100 text-brand-blue text-xs font-bold flex items-center justify-center shrink-0">${idx + 1}</span>
+            <input type="text" value="${escapeHtml(item.text)}" data-decision-id="${item.id}"
+              class="decision-input flex-1 bg-transparent text-xs sm:text-sm text-brand-charcoal font-medium outline-none focus:bg-white focus:px-2 focus:py-1 rounded-lg transition" />
+            <button type="button" data-del-decision="${item.id}" aria-label="삭제"
+              class="del-decision-btn text-gray-400 hover:text-rose-500 p-1 rounded-lg transition opacity-70 sm:opacity-0 group-hover:opacity-100">
+              ✕
+            </button>
+          </li>
+        `).join('');
+      }
+
+      function renderAssigneeFilter() {
+        const assignees = Array.from(new Set(state.actions.map(a => a.assignee || '미지정')));
+        const current = state.filterAssignee;
+        let options = `<option value="ALL">전체 담당자 (${state.actions.length})</option>`;
+        assignees.forEach(name => {
+          const cnt = state.actions.filter(a => (a.assignee || '미지정') === name).length;
+          options += `<option value="${escapeHtml(name)}" ${current === name ? 'selected' : ''}>${escapeHtml(name)} (${cnt})</option>`;
+        });
+        el.assigneeFilter.innerHTML = options;
+        if (current !== 'ALL' && !assignees.includes(current)) {
+          state.filterAssignee = 'ALL';
+          el.assigneeFilter.value = 'ALL';
+        }
+      }
+
+      function renderActions() {
+        renderAssigneeFilter();
+        const filtered = state.filterAssignee === 'ALL'
+          ? state.actions
+          : state.actions.filter(a => (a.assignee || '미지정') === state.filterAssignee);
+
+        if (filtered.length === 0) {
+          el.actionsList.innerHTML = `<div class="text-xs text-brand-muted bg-brand-bg/60 rounded-xl p-4 text-center">표시할 액션아이템이 없습니다.</div>`;
+          return;
+        }
+
+        el.actionsList.innerHTML = filtered.map(item => `
+          <div class="p-3 rounded-xl border ${item.done ? 'bg-gray-50/80 border-gray-200/70' : 'bg-white border-brand-border hover:border-blue-200'} transition space-y-2">
+            <div class="flex items-start gap-2.5">
+              <input type="checkbox" ${item.done ? 'checked' : ''} data-toggle-action="${item.id}"
+                class="action-check mt-1 w-4 h-4 rounded accent-brand-blue cursor-pointer shrink-0" />
+              <input type="text" value="${escapeHtml(item.task)}" data-action-task="${item.id}"
+                class="action-task-input flex-1 text-xs sm:text-sm font-medium bg-transparent outline-none focus:bg-brand-bg/60 focus:px-2 rounded-md transition ${item.done ? 'line-through text-brand-muted' : 'text-brand-charcoal'}" />
+              <button type="button" data-del-action="${item.id}" aria-label="액션 삭제"
+                class="del-action-btn text-gray-400 hover:text-rose-500 px-1.5 py-0.5 text-xs rounded-lg transition">✕</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 pl-6">
+              <div class="inline-flex items-center gap-1 bg-brand-bg rounded-lg px-2 py-1">
+                <span class="text-[11px] text-brand-muted">담당</span>
+                <input type="text" value="${escapeHtml(item.assignee)}" data-action-assignee="${item.id}"
+                  class="action-assignee-input w-20 bg-transparent text-xs font-semibold text-brand-charcoal outline-none focus:text-brand-blue" />
+              </div>
+              <div class="inline-flex items-center gap-1 bg-brand-bg rounded-lg px-2 py-1">
+                <span class="text-[11px] text-brand-muted">기한</span>
+                <input type="text" value="${escapeHtml(item.due)}" data-action-due="${item.id}"
+                  class="action-due-input w-24 bg-transparent text-xs font-medium text-brand-charcoal outline-none focus:text-brand-blue" />
+              </div>
+              <button type="button" data-toggle-urgent="${item.id}"
+                class="toggle-urgent-btn px-2 py-1 rounded-lg text-[11px] font-bold transition ${item.urgent ? 'bg-rose-50 text-rose-600 border border-rose-200' : 'bg-gray-100 text-gray-400 hover:text-gray-600'}">
+                ${item.urgent ? '🔥 긴급 D-3' : '일반'}
+              </button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function renderRisks() {
+        if (state.risks.length === 0) {
+          el.risksList.innerHTML = `<li class="text-xs text-brand-muted bg-brand-bg/60 rounded-xl p-3 text-center">식별된 미결 쟁점 및 리스크가 없습니다.</li>`;
+          return;
+        }
+        el.risksList.innerHTML = state.risks.map(item => `
+          <li class="flex items-start gap-2.5 p-2.5 rounded-xl bg-rose-50/40 border border-rose-100 hover:border-rose-200 transition group">
+            <span class="text-rose-500 text-xs mt-0.5 shrink-0">⚠️</span>
+            <input type="text" value="${escapeHtml(item.text)}" data-risk-id="${item.id}"
+              class="risk-input flex-1 bg-transparent text-xs sm:text-sm text-brand-charcoal outline-none focus:bg-white focus:px-2 focus:py-1 rounded-lg transition" />
+            <button type="button" data-del-risk="${item.id}" aria-label="삭제"
+              class="del-risk-btn text-gray-400 hover:text-rose-500 p-1 rounded-lg transition opacity-70 sm:opacity-0 group-hover:opacity-100">
+              ✕
+            </button>
+          </li>
+        `).join('');
+      }
+
+      // =========================================================================
+      // 6. 3단 수신자 맞춤 보고서 생성 엔진
+      // =========================================================================
+      function generateReportText(tab) {
+        const title = state.title.trim() || '회의 결과 공유';
+        const topDecisions = state.decisions.slice(0, 3);
+        const pendingActions = state.actions.filter(a => !a.done);
+        const urgentActions = state.actions.filter(a => a.urgent);
+
+        if (tab === 'exec') {
+          const decLines = topDecisions.length
+            ? topDecisions.map((d, i) => `  ${i + 1}. ${d.text}`).join('\n')
+            : '  - 주요 결정사항 없음';
+
+          const keySchedule = state.actions.length
+            ? state.actions.slice(0, 5).map(a => `  • [${a.due}] ${a.task} (${a.assignee}${a.urgent ? ' / 긴급' : ''})`).join('\n')
+            : '  - 등록된 주요 일정 없음';
+
+          const riskLines = state.risks.length
+            ? state.risks.map(r => `  • ${r.text}`).join('\n')
+            : '  - 특이 리스크 및 지원 요청 사항 없음';
+
+          return `[1분 핵심 보고] ${title}
+
+1. 핵심 결론 (Top ${topDecisions.length})
+${decLines}
+
+2. 주요 실행 일정 (총 ${state.actions.length}건 / 긴급 ${urgentActions.length}건)
+${keySchedule}
+
+3. 리스크 및 의사결정 지원 요청
+${riskLines}`;
+        }
+
+        if (tab === 'team') {
+          const decLines = topDecisions.length
+            ? topDecisions.map(d => `✅ ${d.text}`).join('\n')
+            : '✅ 주요 결정사항을 확인해 주세요.';
+
+          const actionLines = state.actions.length
+            ? state.actions.map(a => {
+                const status = a.done ? '[완료]' : (a.urgent ? '🔥[긴급]' : '📌');
+                return `${status} @${a.assignee} — ${a.task} (⏰ 마감: ${a.due})`;
+              }).join('\n')
+            : '등록된 액션아이템이 없습니다.';
+
+          const riskNote = state.risks.length
+            ? `\n\n⚠️ 참고/미결 이슈\n` + state.risks.map(r => `- ${r.text}`).join('\n')
+            : '';
+
+          return `📢 [${title}] 회의 정리 공유드립니다!
+
+💡 핵심 결정사항
+${decLines}
+
+🚀 담당자별 액션아이템
+${actionLines}${riskNote}
+
+확인 후 진행 상황에 변동 있으면 스레드로 공유 부탁드려요! 🙌`;
+        }
+
+        // tab === 'next'
+        const pendingLines = pendingActions.length
+          ? pendingActions.map((a, i) => `  ${i + 1}. [${a.assignee} / 마감 ${a.due}] ${a.task}`).join('\n')
+          : '  - 모든 액션아이템이 완료되었습니다! 🎉';
+
+        const riskLines = state.risks.length
+          ? state.risks.map((r, i) => `  ${i + 1}. ${r.text}`).join('\n')
+          : '  - 추가 심화 논의 필요 쟁점 없음';
+
+        return `🗓️ [차기 회의 안건 초안] ${title} 후속 점검
+
+1. 이전 회의 미완료 액션아이템 점검 (${pendingActions.length}건)
+${pendingLines}
+
+2. 미결 쟁점 및 리스크 심화 논의 (${state.risks.length}건)
+${riskLines}
+
+3. 기타 안건 및 차주 우선순위 조율
+  - 각 담당자별 블로커(Blocker) 및 추가 리소스 필요 여부 확인`;
+      }
+
+      function renderReport() {
+        document.querySelectorAll('.report-tab').forEach(btn => {
+          const isActive = btn.dataset.tab === state.activeTab;
+          btn.className = isActive
+            ? 'report-tab py-2.5 px-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-brand-blue shadow-xs transition'
+            : 'report-tab py-2.5 px-2 rounded-lg text-xs sm:text-sm font-medium text-brand-muted hover:text-brand-charcoal transition';
+        });
+        el.reportOutput.textContent = generateReportText(state.activeTab);
+      }
+
+      function renderAll() {
+        el.title.value = state.title;
+        el.raw.value = state.rawText;
+        updateInputStats();
+        renderKPIs();
+        renderDecisions();
+        renderActions();
+        renderRisks();
+        renderReport();
+      }
+
+      function runAnalysisAndRender() {
+        state.title = el.title.value.trim();
+        state.rawText = el.raw.value;
+        const result = parseTranscript(state.rawText);
+        state.noiseCount = result.noiseCount;
+        state.decisions = result.decisions;
+        state.actions = result.actions;
+        state.risks = result.risks;
+        state.filterAssignee = 'ALL';
+        saveState();
+        renderAll();
+      }
+
+      function loadPreset(index, showFeedback) {
+        const preset = PRESETS[index];
+        if (!preset) return;
+        el.title.value = preset.title;
+        el.raw.value = preset.raw;
+        runAnalysisAndRender();
+        if (showFeedback) {
+          showToast(`프리셋 적용 및 분석 완료 (정제 ${state.noiseCount}건)`);
+        }
+      }
+
+      // =========================================================================
+      // 7. 이벤트 바인딩
+      // =========================================================================
+      function bindEvents() {
+        // 프리셋 버튼 클릭
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            loadPreset(Number(btn.dataset.preset), true);
+          });
+        });
+
+        // 제목/원문 입력 시 실시간 반영 및 자동 저장
+        el.title.addEventListener('input', () => {
+          state.title = el.title.value;
+          saveState();
+          renderReport();
+        });
+
+        el.raw.addEventListener('input', () => {
+          state.rawText = el.raw.value;
+          updateInputStats();
+          saveState();
+        });
+
+        // 분석 버튼 클릭
+        el.btnParse.addEventListener('click', () => {
+          if (!el.raw.value.trim()) {
+            showToast('회의 메모나 녹취록을 먼저 입력해 주세요.');
+            el.raw.focus();
+            return;
+          }
+          runAnalysisAndRender();
+          showToast(`변환 완료! 불필요 표현 ${state.noiseCount}건을 정제했습니다.`);
+        });
+
+        // 결정사항 인라인 편집 & 삭제 (이벤트 위임)
+        el.decisionsList.addEventListener('input', (e) => {
+          const id = e.target.dataset.decisionId;
+          if (!id) return;
+          const item = state.decisions.find(d => d.id === id);
+          if (item) {
+            item.text = e.target.value;
+            saveState();
+            renderReport();
+          }
+        });
+
+        el.decisionsList.addEventListener('click', (e) => {
+          const delBtn = e.target.closest('.del-decision-btn');
+          if (!delBtn) return;
+          const id = delBtn.dataset.delDecision;
+          state.decisions = state.decisions.filter(d => d.id !== id);
+          saveState();
+          renderKPIs();
+          renderDecisions();
+          renderReport();
+        });
+
+        el.btnAddDecision.addEventListener('click', () => {
+          state.decisions.push({ id: uid(), text: '새로운 핵심 결정사항을 입력하세요.' });
+          saveState();
+          renderKPIs();
+          renderDecisions();
+          renderReport();
+        });
+
+        // 액션아이템 필터
+        el.assigneeFilter.addEventListener('change', (e) => {
+          state.filterAssignee = e.target.value;
+          saveState();
+          renderActions();
+        });
+
+        // 액션아이템 인라인 수정, 체크, 긴급 토글, 삭제 (이벤트 위임)
+        el.actionsList.addEventListener('change', (e) => {
+          const id = e.target.dataset.toggleAction;
+          if (!id) return;
+          const item = state.actions.find(a => a.id === id);
+          if (item) {
+            item.done = e.target.checked;
+            saveState();
+            renderKPIs();
+            renderActions();
+            renderReport();
+          }
+        });
+
+        el.actionsList.addEventListener('input', (e) => {
+          const t = e.target;
+          if (t.dataset.actionTask) {
+            const item = state.actions.find(a => a.id === t.dataset.actionTask);
+            if (item) { item.task = t.value; saveState(); renderReport(); }
+          } else if (t.dataset.actionAssignee) {
+            const item = state.actions.find(a => a.id === t.dataset.actionAssignee);
+            if (item) { item.assignee = t.value; saveState(); renderAssigneeFilter(); renderReport(); }
+          } else if (t.dataset.actionDue) {
+            const item = state.actions.find(a => a.id === t.dataset.actionDue);
+            if (item) { item.due = t.value; saveState(); renderReport(); }
+          }
+        });
+
+        el.actionsList.addEventListener('click', (e) => {
+          const urgentBtn = e.target.closest('.toggle-urgent-btn');
+          if (urgentBtn) {
+            const item = state.actions.find(a => a.id === urgentBtn.dataset.toggleUrgent);
+            if (item) {
+              item.urgent = !item.urgent;
+              saveState();
+              renderKPIs();
+              renderActions();
+              renderReport();
+            }
+            return;
+          }
+          const delBtn = e.target.closest('.del-action-btn');
+          if (delBtn) {
+            const id = delBtn.dataset.delAction;
+            state.actions = state.actions.filter(a => a.id !== id);
+            saveState();
+            renderKPIs();
+            renderActions();
+            renderReport();
+          }
+        });
+
+        el.btnAddAction.addEventListener('click', () => {
+          state.actions.push({
+            id: uid(),
+            done: false,
+            task: '새 액션아이템 내용을 입력하세요.',
+            assignee: '담당자',
+            due: '금주 금요일',
+            urgent: false
+          });
+          state.filterAssignee = 'ALL';
+          saveState();
+          renderKPIs();
+          renderActions();
+          renderReport();
+        });
+
+        // 리스크 인라인 수정 & 삭제
+        el.risksList.addEventListener('input', (e) => {
+          const id = e.target.dataset.riskId;
+          if (!id) return;
+          const item = state.risks.find(r => r.id === id);
+          if (item) {
+            item.text = e.target.value;
+            saveState();
+            renderReport();
+          }
+        });
+
+        el.risksList.addEventListener('click', (e) => {
+          const delBtn = e.target.closest('.del-risk-btn');
+          if (!delBtn) return;
+          const id = delBtn.dataset.delRisk;
+          state.risks = state.risks.filter(r => r.id !== id);
+          saveState();
+          renderRisks();
+          renderReport();
+        });
+
+        el.btnAddRisk.addEventListener('click', () => {
+          state.risks.push({ id: uid(), text: '새로운 미결 쟁점 또는 리스크를 입력하세요.' });
+          saveState();
+          renderRisks();
+          renderReport();
+        });
+
+        // 3단 보고서 탭 전환
+        document.querySelectorAll('.report-tab').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.activeTab = btn.dataset.tab;
+            saveState();
+            renderReport();
+          });
+        });
+
+        // 복사 버튼 (현재 탭 / 전체)
+        el.btnCopyTab.addEventListener('click', () => {
+          copyToClipboard(generateReportText(state.activeTab));
+        });
+
+        el.btnCopyAll.addEventListener('click', () => {
+          const fullText = [
+            '====================================',
+            generateReportText('exec'),
+            '====================================',
+            generateReportText('team'),
+            '====================================',
+            generateReportText('next')
+          ].join('\n\n');
+          copyToClipboard(fullText);
+        });
+
+        // 초기화 모달 제어
+        el.btnResetOpen.addEventListener('click', () => {
+          el.resetModal.classList.remove('hidden');
+          el.resetModal.classList.add('flex');
+        });
+
+        el.btnResetCancel.addEventListener('click', () => {
+          el.resetModal.classList.add('hidden');
+          el.resetModal.classList.remove('flex');
+        });
+
+        el.btnResetConfirm.addEventListener('click', () => {
+          try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+          el.resetModal.classList.add('hidden');
+          el.resetModal.classList.remove('flex');
+          loadPreset(0, false);
+          showToast('초기화되었습니다.');
+        });
+      }
+
+      // =========================================================================
+      // 8. 앱 초기화 (저장된 데이터 로드 또는 1번 프리셋 자동 분석)
+      // =========================================================================
+      function init() {
+        bindEvents();
+        const hasSaved = loadState();
+        if (hasSaved && (state.rawText || state.decisions.length || state.actions.length)) {
+          renderAll();
+        } else {
+          loadPreset(0, false);
+        }
+      }
+
+      window.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+</html>
