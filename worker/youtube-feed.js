@@ -31,7 +31,7 @@ export function parseYoutubeFeed(xml, now = Date.now()) {
 export async function latestYoutube(request, cache, fetcher = fetch) {
   const headers = {'Content-Type':'application/json; charset=utf-8','Cache-Control':'public, max-age=900'};
   if (request.method !== 'GET') return new Response(null,{status:405,headers:{Allow:'GET'}});
-  const key = new Request(new URL('/__media/latest',request.url));
+  const key = new Request(new URL('/__media/latest.json',request.url));
   try {
     const cached = await cache.match(key);
     if (cached) return cached;

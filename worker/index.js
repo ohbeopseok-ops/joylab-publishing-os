@@ -151,7 +151,7 @@ export default {
       return withSecurityHeaders(new Response(null, { status: 301, headers: { Location: canonical.toString() } }));
     }
 
-    if (url.pathname === '/__media/latest') return withSecurityHeaders(await latestYoutube(request, caches.default));
+    if (url.pathname === '/__media/latest.json') return withSecurityHeaders(await latestYoutube(request, caches.default));
 
     if (url.pathname === '/__analytics/event') return collectAnalyticsEvent(request, env);
 
