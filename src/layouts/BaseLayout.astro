@@ -23,9 +23,9 @@ const {
   canonical,
   type = 'website',
   bodyClass = '',
-  image = '/images/og-default.svg',
-  imageWidth = 1600,
-  imageHeight = 900,
+  image = '/images/home/joylab-decision-card.jpg',
+  imageWidth = image === '/images/home/joylab-decision-card.jpg' ? 1200 : 1600,
+  imageHeight = image === '/images/home/joylab-decision-card.jpg' ? 1200 : 900,
   robots = 'index,follow'
 } = Astro.props;
 const canonicalUrl = canonical ?? new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin).toString();
