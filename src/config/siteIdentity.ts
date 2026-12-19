@@ -5,7 +5,8 @@ export const SITE_IDENTITY = {
   adsense: {
     publisherId: 'pub-6938956176929357',
     clientId: 'ca-pub-6938956176929357',
-    adsTxtRecord: 'google.com, pub-6938956176929357, DIRECT, f08c47fec0942fa0'
+    adsTxtRecord: 'google.com, pub-6938956176929357, DIRECT, f08c47fec0942fa0',
+    adsTxtSubdomainDirectives: ['subdomain=blog.aijoylab.kr', 'subdomain=worklab.aijoylab.kr']
   },
   channels: {
     youtube: 'https://www.youtube.com/@JoyLabResearchKR',
