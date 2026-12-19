@@ -12,7 +12,7 @@ export async function updateMediaSections() {
   const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-media-videos]'));
   if (!sections.length) return;
   try {
-    const response = await fetch('/__media/latest.json',{signal:AbortSignal.timeout(8000)});
+    const response = await fetch('/media-latest.json',{signal:AbortSignal.timeout(8000)});
     if (!response.ok) return;
     const data = await response.json();
     if (data.source !== 'youtube-atom' || !Array.isArray(data.videos)) return;

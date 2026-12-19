@@ -9,7 +9,7 @@ assert.deepEqual(parseYoutubeFeed('<feed/>'),[]);
 assert.deepEqual(parseYoutubeFeed('<!DOCTYPE feed>'+xml),[]);
 const cache = new Map();
 const store = {match:async key=>cache.get(key.url)?.clone(),put:async(key,res)=>cache.set(key.url,res.clone())};
-const request = new Request('https://aijoylab.kr/__media/latest.json');
+const request = new Request('https://aijoylab.kr/media-latest.json');
 let fetched=0;
 const fetcher = async url=>{assert.equal(url,FEED_URL);fetched++;return new Response(xml);};
 const first = await latestYoutube(request,store,fetcher);
