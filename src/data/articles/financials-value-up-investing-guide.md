@@ -362,4 +362,4 @@ JoyLab 기준으로는 ROE입니다. 다만 ROE를 단독으로 보지 않고 CE
 
 이 구조가 잡히면 다음 단계부터는 KB금융 한 종목을 같은 프레임으로 깊게 분석하고, 이후 신한·하나·우리금융과 동일한 기준으로 비교할 수 있습니다.
 
-관련해서 경제 기초 용어를 먼저 정리하려면 [돈 공부 시작 전에 꼭 알아야 할 7가지 경제 용어](/articles/money-basics-7-economic-terms), 시장 자금의 방향을 함께 보려면 [외국인 수급 보는 법](/articles/foreign-investor-flow)을 참고할 수 있습니다.
+저평가 여부를 재무제표 숫자로 가르는 기준은 [저평가 주식을 재무제표로 구분하는 투자일지](https://blog.aijoylab.kr/posts/undervalued-stock-financials)에 정리했습니다. 관련해서 경제 기초 용어를 먼저 정리하려면 [돈 공부 시작 전에 꼭 알아야 할 7가지 경제 용어](/articles/money-basics-7-economic-terms), 시장 자금의 방향을 함께 보려면 [외국인 수급 보는 법](/articles/foreign-investor-flow)을 참고할 수 있습니다.

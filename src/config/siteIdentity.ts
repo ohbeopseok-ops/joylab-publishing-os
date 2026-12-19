@@ -10,6 +10,7 @@ export const SITE_IDENTITY = {
   },
   channels: {
     youtube: 'https://www.youtube.com/@JoyLabResearchKR',
+    investmentBlog: 'https://blog.aijoylab.kr/',
     naver: 'https://blog.naver.com/joy014',
     threads: 'https://www.threads.com/@ohbeopseok',
     instagram: 'https://www.instagram.com/aijoylab/',
@@ -20,6 +21,7 @@ export const SITE_IDENTITY = {
 
 export const OFFICIAL_CHANNELS = [
   { key: 'youtube', label: 'YouTube', href: SITE_IDENTITY.channels.youtube, mark: '▶' },
+  { key: 'investment-blog', label: '투자일지 블로그', href: SITE_IDENTITY.channels.investmentBlog, mark: '투' },
   { key: 'naver', label: 'Naver Blog', href: SITE_IDENTITY.channels.naver, mark: 'N' },
   { key: 'threads', label: 'Threads', href: SITE_IDENTITY.channels.threads, mark: '@' },
   { key: 'instagram', label: 'Instagram', href: SITE_IDENTITY.channels.instagram, mark: '◎' },

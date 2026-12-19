@@ -38,6 +38,9 @@ if (xSocial.status !== 204) throw new Error(`X social_click expected 204, got ${
 const youtubeSocial = await post({ event: 'social_click', target: 'youtube', placement: 'about', path: '/about' });
 if (youtubeSocial.status !== 204) throw new Error(`YouTube social_click expected 204, got ${youtubeSocial.status}`);
 
+const blogSocial = await post({ event: 'social_click', target: 'investment-blog', placement: 'footer', path: '/' });
+if (blogSocial.status !== 204) throw new Error(`Investment blog social_click expected 204, got ${blogSocial.status}`);
+
 const articleView = await post({ event: 'article_view', target: 'foreign-investor-flow', placement: 'article_page', path: '/articles/foreign-investor-flow' });
 if (articleView.status !== 204) throw new Error(`article_view expected 204, got ${articleView.status}`);
 
@@ -146,13 +149,14 @@ for (const placement of ['book_hero_v2', 'book_tabs', 'book_closing_v2']) {
   if (response.status !== 204) throw new Error(`book_interactive_open ${placement} expected 204, got ${response.status}`);
 }
 
-if (writes.length !== 45) throw new Error(`Expected forty-five analytics writes, got ${writes.length}`);
+if (writes.length !== 46) throw new Error(`Expected forty-six analytics writes, got ${writes.length}`);
 if (writes[1].blobs.join('|') !== 'social_click|threads|about|/about') throw new Error(`Unexpected About social payload: ${JSON.stringify(writes[1])}`);
 if (writes[2].blobs.join('|') !== 'social_click|x|footer|/') throw new Error(`Unexpected X social payload: ${JSON.stringify(writes[2])}`);
 if (writes[3].blobs.join('|') !== 'social_click|youtube|about|/about') throw new Error(`Unexpected YouTube social payload: ${JSON.stringify(writes[3])}`);
-if (writes[4].blobs.join('|') !== 'article_view|foreign-investor-flow|article_page|/articles/foreign-investor-flow') throw new Error(`Unexpected article view payload: ${JSON.stringify(writes[4])}`);
-if (writes[11].blobs.join('|') !== 'home_section_impression|major|home|/') throw new Error(`Unexpected home impression payload: ${JSON.stringify(writes[11])}`);
-if (writes[12].blobs.join('|') !== 'home_section_click|anthropic-ipo-ai-safety-2026|major|/') throw new Error(`Unexpected home click payload: ${JSON.stringify(writes[12])}`);
+if (writes[4].blobs.join('|') !== 'social_click|investment-blog|footer|/') throw new Error(`Unexpected investment blog social payload: ${JSON.stringify(writes[4])}`);
+if (writes[5].blobs.join('|') !== 'article_view|foreign-investor-flow|article_page|/articles/foreign-investor-flow') throw new Error(`Unexpected article view payload: ${JSON.stringify(writes[5])}`);
+if (writes[12].blobs.join('|') !== 'home_section_impression|major|home|/') throw new Error(`Unexpected home impression payload: ${JSON.stringify(writes[12])}`);
+if (writes[13].blobs.join('|') !== 'home_section_click|anthropic-ipo-ai-safety-2026|major|/') throw new Error(`Unexpected home click payload: ${JSON.stringify(writes[13])}`);
 
 const invalid = await post({ event: 'article_internal_link_click', target: 'https://evil.example/', placement: 'article_body', path: '/articles/foreign-investor-flow' });
 if (invalid.status !== 400) throw new Error(`Expected 400, got ${invalid.status}`);
@@ -172,6 +176,6 @@ if (invalidExternalHomeTarget.status !== 400) throw new Error(`Expected external
 const invalidRssSocial = await post({ event: 'social_click', target: 'rss', placement: 'about', path: '/about' });
 if (invalidRssSocial.status !== 400) throw new Error(`Expected RSS social target 400, got ${invalidRssSocial.status}`);
 
-if (writes.length !== 45) throw new Error('Invalid events must not be written');
+if (writes.length !== 46) throw new Error('Invalid events must not be written');
 
 console.log('Click Analytics V3 worker contract passed.');

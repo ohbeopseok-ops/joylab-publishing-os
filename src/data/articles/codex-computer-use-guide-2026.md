@@ -211,6 +211,8 @@ Computer Use의 핵심은 “AI가 마우스를 움직인다”가 아닙니다.
 
 → [Codex Hub에서 전체 시리즈 보기](/guides/codex)
 
+화면 조작을 넘어 말로 컴퓨터를 움직이는 단계는 [OpenAI 스카이다이브와 음성 위임 기준을 정리한 투자일지](https://blog.aijoylab.kr/posts/skydive-world-beside-you)에서 이어집니다.
+
 
 ## 다음 글｜완료 기준을 주고 끝까지 맡기기
 

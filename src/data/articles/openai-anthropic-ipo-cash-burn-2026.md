@@ -181,6 +181,8 @@ AI 산업의 평가 기준이 바뀌는 사건이다.
 
 ## Research Cluster｜AI Economics → Infrastructure → Semiconductor → Security
 
+매출 성장이 멈추면 AI 주가 전체가 왜 같이 흔들리는지는 [오픈AI 매출 정체와 AI 주가 동반 하락을 기록한 투자일지](https://blog.aijoylab.kr/posts/openai-revenue-stagnation)에서도 다뤘습니다.
+
 이 글은 JoyLab의 **AI Economics Research Cluster**에 포함됩니다.
 
 **전체 허브:** [AI Economics Research Hub에서 5편을 순서대로 보기](/guides/ai-economics)
