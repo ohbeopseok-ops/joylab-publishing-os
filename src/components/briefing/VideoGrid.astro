@@ -34,7 +34,7 @@ import VideoFilterBar from './VideoFilterBar.astro';
     const hasQuery=Boolean(state.query.trim());
     const labels=[hasQuery?`“${state.query.trim()}”`:'',state.category!==ALL?state.category:'',state.series!==ALL?state.series:'',state.topic!==ALL?`#${state.topic}`:''].filter(Boolean);
     root.querySelector('#result-count')!.textContent=hasQuery?`검색 결과 ${result.length}편`:`총 ${result.length}편 · 최신순`;
-    summary.hidden=reset.hidden=labels.length===0; summary.textContent=`${labels.join(' · ')} 조건으로 보는 중`;
+    summary.hidden=reset.hidden=labels.length===0; document.dispatchEvent(new Event('joylab:video-filter')); summary.textContent=`${labels.join(' · ')} 조건으로 보는 중`;
     clear.hidden=!state.query;
     buttons.forEach(b=>{const active=state[b.dataset.axis as keyof Filters]===b.dataset.value;b.classList.toggle('is-active',active);b.setAttribute('aria-pressed',String(active));});
     empty.hidden=result.length!==0; pagination.hidden=result.length===0; more.hidden=result.length<=visible;
