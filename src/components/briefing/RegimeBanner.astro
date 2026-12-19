@@ -1,0 +1,14 @@
+---
+import type { Briefing } from '../../data/briefing';
+const { briefing } = Astro.props as { briefing: Briefing };
+const descriptions = {'안정':'관찰 조건 0개 충족','주의':'관찰 조건 1개 충족','방어':'관찰 조건 2~3개 충족'};
+---
+<section class="card card-accent" style="min-height:0;gap:12px">
+  <div class="home-eyebrow">MARKET REGIME · 시장 국면 진단</div>
+  <h2>{briefing.regime} 국면</h2>
+  <p>{descriptions[briefing.regime]}</p>
+  <div class="filter-chips">{(['안정','주의','방어'] as const).map(regime=><span class:list={['filter-chip',{'is-active':regime===briefing.regime}]}>{regime} · {regime===briefing.regime?'현재':'—'}</span>)}</div>
+  <h3>{briefing.headline}</h3><p>{briefing.comment}</p>
+  <div class="grid">{briefing.indicators.map(indicator=><div><strong>{indicator.label} · {indicator.value}</strong><progress max="100" value={indicator.strength} aria-label={indicator.label} style="width:100%;accent-color:var(--blue)"></progress></div>)}</div>
+  <div class="card-top" style="flex-wrap:wrap"><span>{briefing.date} ({briefing.weekday}) · {briefing.publishedAt}</span><span>미국 증시 마감 데이터 기준 · 정량 지표 분석</span></div>
+</section>

@@ -1,0 +1,19 @@
+---
+import type { VideoItem } from '../../data/videoArchive';
+import { resolveVideoUrl } from '../../utils/youtube';
+const {video, isHidden=false}=Astro.props as {video:VideoItem;isHidden?:boolean};
+const url=resolveVideoUrl(video.youtubeUrl,video.youtubeSearch);
+---
+<article class:list={['card','article-card',{'is-page-hidden':isHidden}]} data-video-id={video.id} hidden={isHidden} style="min-width:0;overflow-wrap:anywhere">
+  <a href={url} target="_blank" rel="noopener noreferrer" aria-label={`${video.title} 영상 보기`} style="display:block;position:relative;aspect-ratio:16/9;overflow:hidden;background:var(--surface)">
+    <img src={video.thumbnail} alt="" loading="lazy" width="480" height="270" style="width:100%;height:100%;object-fit:cover"/>
+    <span style="position:absolute;left:8px;top:8px;background:var(--surface);padding:4px 8px">{video.category}</span>
+    {video.duration&&<span style="position:absolute;right:8px;bottom:8px;background:var(--navy);color:var(--white);padding:4px 8px">{video.duration}</span>}
+    <span aria-hidden="true" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--navy);color:var(--white);padding:8px 14px;border-radius:50%">▶</span>
+  </a>
+  <div class="card-top" style="flex-wrap:wrap"><span class="meta">{video.series??video.category}</span><span>{video.date} · {video.views}</span></div>
+  <h3>{video.title}</h3>
+  <div class="filter-chips">{video.tags?.map(tag=><span class="filter-chip">#{tag}</span>)}</div>
+  <p style="margin-top:12px">{video.summary}</p><strong style="margin-top:12px">핵심 3줄</strong><ol style="padding-left:20px">{video.takeaways.map(t=><li>{t}</li>)}</ol>
+  <a class="card-footer" href={url} target="_blank" rel="noopener noreferrer">영상 보기 <b>→</b></a>
+</article>

@@ -1,0 +1,31 @@
+---
+import { etfProfiles } from '../../data/etfGuide';
+import EtfCompareTable from './EtfCompareTable.astro';
+---
+<section class="home-section" id="etf-basics" style="scroll-margin-top:90px">
+  <div class="home-eyebrow">SECTION 01</div><h2>SPY · QQQ · TLT 세 가지 ETF</h2>
+  <div class="filter-chips" role="tablist" aria-label="ETF 종류">{etfProfiles.map((p,i)=><button type="button" role="tab" id={`tab-${p.ticker}`} aria-controls={`profile-${p.ticker}`} aria-selected={i===0} tabindex={i===0?0:-1} class:list={['filter-chip',{'is-active':i===0}]} data-ticker={p.ticker}>{p.ticker}</button>)}</div>
+  {etfProfiles.map((p,i)=><div id={`profile-${p.ticker}`} data-profile={p.ticker} hidden={i!==0} role="tabpanel" aria-labelledby={`tab-${p.ticker}`}>
+    <article class="card" style="min-height:0;margin-top:16px">
+      <p class="meta">{p.tag}</p><h3>{p.ticker} · {p.name}</h3><p>{p.oneLiner}</p>
+      <dl style="display:flex;flex-wrap:wrap;gap:20px">{[['운용보수',p.expense],['배당수익률',p.dividend],['변동성',p.volatility],['상장 연도',p.listed],['순자산 규모',p.size]].map(([k,v])=><div><dt>{k}</dt><dd style="margin:0;font-weight:700">{v}</dd></div>)}</dl>
+      <h3>무엇을 담고 있나요</h3><p>{p.what}</p>
+      <h3>구성 자산</h3><ul>{p.holds.map(h=><li>{h}</li>)}</ul>
+      <h3>이런 분께 맞습니다</h3><ul>{p.fit.map(f=><li>{f}</li>)}</ul>
+      <h3>주의할 점</h3><p>{p.caution}</p>
+    </article>
+  </div>)}
+  <EtfCompareTable/>
+</section>
+<script>
+  const root=document.getElementById('etf-basics')!;
+  const tabs=Array.from(root.querySelectorAll<HTMLButtonElement>('[data-ticker]'));
+  const activate=(index:number,focus=false)=>{
+    tabs.forEach((t,i)=>{t.classList.toggle('is-active',i===index);t.setAttribute('aria-selected',String(i===index));t.tabIndex=i===index?0:-1;});
+    root.querySelectorAll<HTMLElement>('[data-profile]').forEach(p=>p.hidden=p.dataset.profile!==tabs[index].dataset.ticker);
+    if(focus)tabs[index].focus();
+  };
+  tabs.forEach((t,i)=>{t.addEventListener('click',()=>activate(i));t.addEventListener('keydown',e=>{
+    if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();activate(e.key==='Home'?0:e.key==='End'?tabs.length-1:(i+(e.key==='ArrowLeft'?-1:1)+tabs.length)%tabs.length,true);}
+  });});
+</script>

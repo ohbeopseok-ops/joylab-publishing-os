@@ -1,0 +1,38 @@
+---
+import { briefings } from '../../data/briefing';
+const { dates = briefings } = Astro.props;
+---
+<section class="home-section" id="briefing-dates">
+  <div class="home-eyebrow">SECTION 01</div>
+  <h2>브리핑 날짜 선택</h2>
+  <div class="content-finder">
+    <p data-date-label>{dates[0].date} ({dates[0].weekday}) 미국장 마감 기준</p>
+    <button type="button" class="filter-chip" data-older aria-label="이전 날짜">←</button>
+    <button type="button" class="filter-chip" data-newer aria-label="다음 날짜" disabled>→</button>
+    <div class="filter-chips" style="flex-wrap:nowrap;overflow-x:auto">
+      {dates.map((d, i) => <button type="button" class:list={['filter-chip', {'is-active':i===0}]} style="white-space:nowrap;flex-shrink:0" data-date={d.id} data-label={`${d.date} (${d.weekday}) 미국장 마감 기준`} aria-pressed={i===0}>{d.date} ({d.weekday}){i===0 && ' · 최신 발행'}</button>)}
+    </div>
+  </div>
+</section>
+<script>
+  const root = document.getElementById('briefing-dates');
+  if (root) {
+    const chips = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-date]'));
+    const older = root.querySelector<HTMLButtonElement>('[data-older]')!;
+    const newer = root.querySelector<HTMLButtonElement>('[data-newer]')!;
+    let index = 0;
+    const select = (n:number) => {
+      if (n < 0 || n >= chips.length) return;
+      index = n;
+      chips.forEach((chip,i)=>{chip.classList.toggle('is-active',i===n);chip.setAttribute('aria-pressed',String(i===n));});
+      older.disabled = n===chips.length-1;
+      newer.disabled = n===0;
+      root.querySelector('[data-date-label]')!.textContent = chips[n].dataset.label!;
+      document.querySelectorAll<HTMLElement>('[data-briefing-panel]').forEach(panel=>{panel.hidden=panel.dataset.briefingPanel!==chips[n].dataset.date;});
+      document.dispatchEvent(new Event('briefing-date-change'));
+    };
+    chips.forEach((chip,i)=>chip.addEventListener('click',()=>select(i)));
+    older.addEventListener('click',()=>select(index+1));
+    newer.addEventListener('click',()=>select(index-1));
+  }
+</script>

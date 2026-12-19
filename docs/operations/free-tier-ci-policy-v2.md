@@ -18,6 +18,7 @@ Keep JoyLab CI reliable while reducing unnecessary scheduled runs, duplicate val
 | Workflow | Policy |
 |---|---|
 | production-health.yml | KEEP — 4/day |
+| briefing-market-refresh.yml | DAILY — 07:30 KST, light data-only verification; holiday/no new session no-op; no scheduled full build |
 | configuration-drift.yml | KEEP — weekly |
 | gsc-7d-report.yml | KEEP — weekly |
 | homepage-funnel-report.yml | KEEP — weekly |

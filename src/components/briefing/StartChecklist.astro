@@ -1,0 +1,16 @@
+---
+import { startChecklist } from '../../data/etfGuide';
+---
+<section class="home-section" id="checklist" style="scroll-margin-top:90px" data-start-checklist>
+  <div class="home-eyebrow">SECTION 04</div><h2>시작 전 체크리스트</h2><p>실제로 매수하기 전에, 아래 다섯 가지만 종이에 적어 두시면 충분합니다.</p>
+  <div class="card" style="min-height:0;gap:12px">
+    {startChecklist.map((item,i)=><label style="display:flex;gap:12px;padding:8px;align-items:flex-start"><input type="checkbox" id={`guide-check-${i}`} style="width:20px;height:20px;flex-shrink:0"/><span>{item}</span></label>)}
+    <p aria-live="polite" data-progress-text>0 / {startChecklist.length} 확인</p><progress max={startChecklist.length} value="0" style="width:100%;accent-color:var(--blue)" aria-label="확인 진행률"></progress>
+    <button type="button" class="clear-filter" data-reset-checks disabled>초기화</button>
+    <p>체크 표시는 이 화면에서만 사용됩니다. 저장되지는 않습니다.</p>
+  </div>
+</section>
+<script>
+  import { initChecklist } from '../../utils/briefingChecklist';
+  const root=document.querySelector<HTMLElement>('[data-start-checklist]');if(root)initChecklist(root);
+</script>

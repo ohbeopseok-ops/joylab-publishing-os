@@ -39,6 +39,7 @@ const showTreasuryTodayReading = bodyClasses.includes('rates-hub-v2');
 const pathname = Astro.url.pathname;
 const showGuideEndAd = pathname.startsWith('/guides/');
 const navState = {
+  briefing: pathname === '/briefing' || pathname.startsWith('/briefing/'),
   investing: pathname.startsWith('/guides/investing') || pathname.startsWith('/guides/financials-value-up') || pathname.startsWith('/guides/semiconductor') || pathname.startsWith('/guides/ai-capex-map') || pathname.startsWith('/guides/ai-component-infrastructure') || pathname.startsWith('/guides/ai-inference-memory') || pathname.startsWith('/guides/ai-power') || pathname.startsWith('/guides/shipbuilding') || pathname.startsWith('/guides/us-rates'),
   ai: pathname.startsWith('/guides/ai-productivity') || pathname.startsWith('/guides/ai-economics') || pathname.startsWith('/guides/ai-infrastructure') || pathname.startsWith('/guides/ai-security') || pathname.startsWith('/guides/ai-standards'),
   growth: pathname.startsWith('/guides/growth-leadership'),
@@ -81,6 +82,7 @@ const navState = {
         <a class="brand" href="/">Joy<span>Lab</span></a>
         <nav class="nav-links" id="site-primary-nav" aria-label="주요 메뉴">
           <a class:list={{ 'is-active': navState.investing }} aria-current={navState.investing ? 'page' : undefined} href="/guides/investing">투자·경제</a>
+          <a class:list={{ 'is-active': navState.briefing }} aria-current={navState.briefing ? 'page' : undefined} href="/briefing">시황</a>
           <a class:list={{ 'is-active': navState.ai }} aria-current={navState.ai ? 'page' : undefined} href="/guides/ai-productivity">AI·생산성</a>
           <a class:list={{ 'is-active': navState.growth }} aria-current={navState.growth ? 'page' : undefined} href="/guides/growth-leadership">성장·리더십</a>
           <a class:list={{ 'is-active': navState.research }} aria-current={navState.research ? 'page' : undefined} href="/articles">Research</a>

@@ -1,0 +1,16 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import MarketTicker from '../../components/briefing/MarketTicker.astro';
+import TreasurySnapshot from '../../components/briefing/TreasurySnapshot.astro';
+import BriefingHero from '../../components/briefing/BriefingHero.astro';
+import DailyBriefing from '../../components/briefing/DailyBriefing.astro';
+import BriefingAdSlot from '../../components/briefing/BriefingAdSlot.astro';
+import BriefingCta from '../../components/briefing/BriefingCta.astro';
+import '../../styles/interactive.css';
+import '../../styles/homepage-v2.css';
+---
+<BaseLayout title="매일 아침 3분 시황 브리핑 | JoyLab" description="SPY·QQQ·TLT와 시장 국면을 매일 아침 3분으로 정리합니다. 50+ 투자자를 위한 판단 기준과 ETF 체크리스트." canonical="https://aijoylab.kr/briefing">
+  <div class="container">
+    <BriefingHero/><MarketTicker/><TreasurySnapshot/><DailyBriefing/><BriefingAdSlot placement="ad-briefing-2"/><BriefingCta page="daily"/>
+  </div>
+</BaseLayout>

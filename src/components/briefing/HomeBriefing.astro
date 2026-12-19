@@ -1,0 +1,14 @@
+---
+import { verifiedBriefings } from '../../data/briefing-public';
+const latest=verifiedBriefings[0];
+---
+<section class="home-section" id="today-briefing" aria-labelledby="briefing-title">
+  <div class="home-section-head">
+    <div class="home-section-title"><div><div class="editorial-section-eyebrow">DAILY BRIEFING</div><h2 id="briefing-title">오늘의 시황</h2></div></div>
+    <a class="home-section-link" href="/briefing">브리핑 전체 보기 ↗</a>
+  </div>
+  {latest ? <div class="card" style="min-height:0">
+    <span class="meta">{latest.date} · 최근 검증 거래일 · 정규장 종가 · {latest.regime} 국면</span><h3>{latest.headline}</h3>
+    <div class="grid">{latest.etfs.slice(0,3).map(etf=><div><strong>{etf.symbol}</strong> · {etf.price} · {etf.change}</div>)}</div>
+  </div> : <p>검증된 시황 데이터 준비 중입니다.</p>}
+</section>

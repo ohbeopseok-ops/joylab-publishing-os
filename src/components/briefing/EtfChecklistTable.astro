@@ -1,0 +1,28 @@
+---
+import type { EtfCheckRow } from '../../data/briefing';
+const { rows } = Astro.props as {rows:EtfCheckRow[]};
+---
+<section class="home-section" data-checklist>
+  <h2>오늘의 ETF 체크리스트</h2>
+  <p>보유 중인 ETF를 직접 확인해 보세요. 종목별로 오늘 점검할 항목을 정리했습니다.</p>
+  <div class="card" style="min-height:0">
+    <p aria-live="polite" data-progress-text>확인 0 / {rows.length}</p>
+    <progress max={rows.length} value="0" aria-label="확인 진행률" style="width:100%;accent-color:var(--blue)"></progress>
+    <button type="button" class="clear-filter" data-reset-checks disabled>초기화</button>
+    <div style="overflow-x:auto" tabindex="0" aria-label="ETF 체크리스트 표">
+      <table style="width:100%;border-collapse:collapse;min-width:680px">
+        <thead><tr>{['체크','ETF','정규장 종가 (USD)','등락','200일선 대비','신호','메모'].map(h=><th scope="col" style="text-align:left;padding:8px;border-bottom:1px solid var(--line)">{h}</th>)}</tr></thead>
+        <tbody>{rows.map(r=><tr>
+          <td style="padding:8px"><input type="checkbox" aria-label={`${r.symbol} 확인`}/></td>
+          <th scope="row" style="text-align:left;padding:8px">{r.symbol}<br/>{r.name}</th>
+          <td>{r.price}</td><td>{r.change}</td><td>{r.ma200}</td><td>{r.signal}</td><td style="padding:8px">{r.note}</td>
+        </tr>)}</tbody>
+      </table>
+    </div>
+    <p>체크 표시는 나만의 점검 기록으로, 이 화면에서만 사용됩니다. 저장되지는 않습니다.</p>
+  </div>
+</section>
+<script>
+  import { initChecklist } from '../../utils/briefingChecklist';
+  document.querySelectorAll<HTMLElement>('[data-checklist]').forEach(root=>initChecklist(root,true));
+</script>

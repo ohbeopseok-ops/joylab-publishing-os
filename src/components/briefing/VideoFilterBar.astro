@@ -1,0 +1,19 @@
+---
+import { videos, videoCategories, videoTopics, videoSeries } from '../../data/videoArchive';
+const groups=[
+ {key:'category',label:'분류',items:videoCategories.map(value=>({value,label:`${value} ${value==='전체'?videos.length:videos.filter(v=>v.category===value).length}`}))},
+ {key:'series',label:'시리즈',items:[{value:'전체',label:'모든 시리즈'},...videoSeries.map(value=>({value,label:value}))]},
+ {key:'topic',label:'주제',items:[{value:'전체',label:'모든 주제'},...videoTopics.map(value=>({value,label:`#${value} ${videos.filter(v=>v.tags?.includes(value)).length}`}))]}
+];
+---
+<div class="content-finder" data-video-filters>
+  <label for="content-search">검색</label>
+  <div class="content-finder__top">
+    <input class="content-search" id="content-search" type="search" placeholder="제목이나 태그로 검색 (예: 엔비디아, 배당)" aria-label="영상 제목 또는 태그로 검색"/>
+    <button type="button" class="clear-filter" data-clear-query aria-label="검색어 지우기" hidden>×</button>
+  </div>
+  {groups.map(g=><div><strong>{g.label}</strong><div class="filter-chips" role="group" aria-label={g.label}>{g.items.map(item=><button class:list={['filter-chip',{'is-active':item.value==='전체'}]} type="button" data-axis={g.key} data-value={item.value} aria-pressed={item.value==='전체'}>{item.label}</button>)}</div></div>)}
+  <div class="content-finder__foot">
+    <span id="result-count" aria-live="polite">총 {videos.length}편 · 최신순</span><span data-filter-summary hidden></span><button type="button" class="clear-filter" data-reset-filters hidden>필터 초기화</button>
+  </div>
+</div>

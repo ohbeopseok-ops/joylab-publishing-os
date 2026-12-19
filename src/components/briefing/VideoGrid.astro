@@ -1,0 +1,59 @@
+---
+import { videos } from '../../data/videoArchive';
+import BriefingAdSlot from './BriefingAdSlot.astro';
+import VideoCard from './VideoCard.astro';
+import VideoFilterBar from './VideoFilterBar.astro';
+---
+<section class="home-section" id="video-grid">
+  <div class="home-eyebrow">ARCHIVE LIST</div><h2>영상별 핵심 요약</h2>
+  <VideoFilterBar/>
+  <div class="grid" id="article-grid">{videos.map((video,i)=><VideoCard video={video} isHidden={i>=6}/>)}</div>
+  <div class="card" data-empty-state hidden style="min-height:0">
+    <strong data-empty-title></strong><p data-empty-help></p><button class="filter-chip" type="button" data-empty-reset>전체 보기</button>
+  </div>
+  <div style="text-align:center;padding:24px" data-pagination><button class="filter-chip" data-more type="button">이전 영상 더 보기</button><p data-visible-count>6 / {videos.length}편 표시 중</p></div>
+  <BriefingAdSlot placement="ad-videos-2" video={true}/>
+</section>
+<script>
+  import { videos } from '../../data/videoArchive';
+  import { filterVideos, initialFilters, PAGE_SIZE, ALL, type Filters } from '../../utils/videoFilter';
+  const root=document.getElementById('video-grid')!;
+  const input=root.querySelector<HTMLInputElement>('#content-search')!;
+  const buttons=Array.from(root.querySelectorAll<HTMLButtonElement>('[data-axis]'));
+  const cards=Array.from(root.querySelectorAll<HTMLElement>('[data-video-id]'));
+  const empty=root.querySelector<HTMLElement>('[data-empty-state]')!;
+  const reset=root.querySelector<HTMLButtonElement>('[data-reset-filters]')!;
+  const clear=root.querySelector<HTMLButtonElement>('[data-clear-query]')!;
+  const summary=root.querySelector<HTMLElement>('[data-filter-summary]')!;
+  const more=root.querySelector<HTMLButtonElement>('[data-more]')!;
+  const pagination=root.querySelector<HTMLElement>('[data-pagination]')!;
+  let state=initialFilters(), visible=PAGE_SIZE;
+  const render=()=>{
+    const result=filterVideos(videos,state), ids=new Set(result.slice(0,visible).map(v=>v.id));
+    cards.forEach(c=>{const hidden=!ids.has(c.dataset.videoId!);c.hidden=hidden;c.classList.toggle('is-page-hidden',hidden);});
+    const hasQuery=Boolean(state.query.trim());
+    const labels=[hasQuery?`“${state.query.trim()}”`:'',state.category!==ALL?state.category:'',state.series!==ALL?state.series:'',state.topic!==ALL?`#${state.topic}`:''].filter(Boolean);
+    root.querySelector('#result-count')!.textContent=hasQuery?`검색 결과 ${result.length}편`:`총 ${result.length}편 · 최신순`;
+    summary.hidden=reset.hidden=labels.length===0; summary.textContent=`${labels.join(' · ')} 조건으로 보는 중`;
+    clear.hidden=!state.query;
+    buttons.forEach(b=>{const active=state[b.dataset.axis as keyof Filters]===b.dataset.value;b.classList.toggle('is-active',active);b.setAttribute('aria-pressed',String(active));});
+    empty.hidden=result.length!==0; pagination.hidden=result.length===0; more.hidden=result.length<=visible;
+    root.querySelector('[data-visible-count]')!.textContent=`${Math.min(visible,result.length)} / ${result.length}편 표시 중`;
+    root.querySelector('[data-empty-title]')!.textContent=hasQuery?`‘${state.query}’에 맞는 영상이 없습니다`:'이 조건에 맞는 영상이 아직 없습니다';
+    root.querySelector('[data-empty-help]')!.textContent=hasQuery?'검색어를 줄이거나 다른 분류·주제를 함께 골라 보세요.':'다른 분류·시리즈·주제를 골라 보시면 더 많은 영상을 볼 수 있습니다.';
+    root.querySelectorAll<HTMLElement>('[data-video-ad]').forEach(ad=>ad.hidden=result.length<PAGE_SIZE);
+  };
+  const update=(next:Partial<Filters>)=>{state={...state,...next};visible=PAGE_SIZE;render();};
+  const resetAll=()=>{input.value='';state=initialFilters();visible=PAGE_SIZE;render();};
+  input.addEventListener('input',()=>update({query:input.value}));
+  input.addEventListener('keydown',e=>{if(e.key==='Escape'){input.value='';update({query:''});}});
+  clear.addEventListener('click',()=>{input.value='';update({query:''});input.focus();});
+  buttons.forEach(b=>b.addEventListener('click',()=>update({[b.dataset.axis!]:b.dataset.value!})));
+  reset.addEventListener('click',resetAll);
+  root.querySelector('[data-empty-reset]')!.addEventListener('click',resetAll);
+  more.addEventListener('click',()=>{visible+=PAGE_SIZE;render();});
+  render();
+</script>
+<style>
+  #video-grid [hidden]{display:none!important}
+</style>

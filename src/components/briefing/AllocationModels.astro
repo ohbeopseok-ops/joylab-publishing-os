@@ -1,0 +1,16 @@
+---
+import { allocationModels, rebalanceSteps } from '../../data/etfGuide';
+---
+<section class="home-section" id="models" style="scroll-margin-top:90px">
+  <div class="home-eyebrow">SECTION 03</div><h2>내 상황에 맞는 비중 예시</h2>
+  <div class="grid">{allocationModels.map(m=><article class="card" style="min-height:0">
+    <h3>{m.name}</h3><p>{m.forWho}</p>
+    <div style="display:flex;height:16px;margin:16px 0" aria-label={`주식 ${m.stock}%, 채권 ${m.bond}%, 현금 ${m.cash}%`}>
+      <span style={`width:${m.stock}%;background:var(--navy)`}></span><span style={`width:${m.bond}%;background:var(--blue)`}></span><span style={`width:${m.cash}%;background:var(--line)`}></span>
+    </div>
+    <p>주식 {m.stock}% · 채권 {m.bond}% · 현금 {m.cash}%</p><h3>예상 최대 하락 폭 {m.drawdown}</h3><p>{m.note}</p>
+  </article>)}</div>
+  <p>예상 최대 하락 폭은 과거 유사 비중에서 나타난 하락을 참고한 어림값이며, 미래의 손실을 보장하지 않습니다.</p>
+  <h3>리밸런싱은 이렇게 합니다</h3>
+  <div class="grid">{rebalanceSteps.map(s=><article class="card" style="min-height:0"><span class="meta">{s.no}</span><h3>{s.title}</h3><p>{s.desc}</p></article>)}</div>
+</section>
