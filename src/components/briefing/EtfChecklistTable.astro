@@ -11,7 +11,7 @@ const { rows } = Astro.props as {rows:EtfCheckRow[]};
     <button type="button" class="clear-filter" data-reset-checks disabled>초기화</button>
     <div style="overflow-x:auto" tabindex="0" aria-label="ETF 체크리스트 표">
       <table style="width:100%;border-collapse:collapse;min-width:680px">
-        <thead><tr>{['체크','ETF','현재가','등락','200일선 대비','신호','메모'].map(h=><th scope="col" style="text-align:left;padding:8px;border-bottom:1px solid var(--line)">{h}</th>)}</tr></thead>
+        <thead><tr>{['체크','ETF','정규장 종가 (USD)','등락','200일선 대비','신호','메모'].map(h=><th scope="col" style="text-align:left;padding:8px;border-bottom:1px solid var(--line)">{h}</th>)}</tr></thead>
         <tbody>{rows.map(r=><tr>
           <td style="padding:8px"><input type="checkbox" aria-label={`${r.symbol} 확인`}/></td>
           <th scope="row" style="text-align:left;padding:8px">{r.symbol}<br/>{r.name}</th>

@@ -92,3 +92,7 @@ These defaults apply unless a stricter repository-specific value is declared in 
 | Hourly cron | prohibited without documented production SLA |
 
 A repository-specific exception must be documented in the registry with a reason.
+
+## Briefing market refresh exception (Tier A)
+
+`joylab-publishing-os` may run `briefing-market-refresh.yml` once daily at 07:30 KST (22:30 UTC). This is a narrowly scoped market data job, not production-health or heavy QA. US session/calendar validation makes weekend and holiday runs no-ops. The job may stage only a data-only draft PR after rights and independent data checks pass; full Build remains required through normal PR review. No auto-merge and no permission bypass.

@@ -1,5 +1,5 @@
 export type Regime = '안정' | '주의' | '방어';
-export type Signal = '유지' | '점검' | '자제';
+export type Signal = '유지' | '점검' | '자제' | '200일선 위' | '200일선 아래';
 
 export interface EtfCheckRow {
   symbol: string;

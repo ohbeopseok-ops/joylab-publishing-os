@@ -1,7 +1,7 @@
 ---
 import type { Briefing } from '../../data/briefing';
 const { briefing } = Astro.props as { briefing: Briefing };
-const descriptions = {'안정':'기존 비중 유지 · 분할 매수 유효','주의':'현금 비중 점검 구간','방어':'추격 매수 자제 · 리스크 관리 우선'};
+const descriptions = {'안정':'관찰 조건 0개 충족','주의':'관찰 조건 1개 충족','방어':'관찰 조건 2~3개 충족'};
 ---
 <section class="card card-accent" style="min-height:0;gap:12px">
   <div class="home-eyebrow">MARKET REGIME · 시장 국면 진단</div>

@@ -1,13 +1,16 @@
 ---
-import { briefings } from '../../data/briefing';
+import { verifiedBriefings as briefings } from '../../data/briefing-public';
 import DateSelector from './DateSelector.astro';
 import RegimeBanner from './RegimeBanner.astro';
 import EtfChecklistTable from './EtfChecklistTable.astro';
 import BriefingNotes from './BriefingNotes.astro';
 ---
-<DateSelector dates={briefings}/>
+{briefings.length ? <><DateSelector dates={briefings}/>
 {briefings.map((briefing,i)=><div data-briefing-panel={briefing.id} hidden={i!==0}>
   <RegimeBanner briefing={briefing}/>
+  <p class="meta">가격 공급자: {briefing.evidence.providers.join(" · ")} · <a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/textview">미 재무부 10년물 금리</a> · {briefing.evidence.marketSession} 정규장 기준 · 검증 시각 {new Date(briefing.evidence.verifiedAt).toLocaleString("ko-KR",{timeZone:"Asia/Seoul"})} KST</p>
+  <p class="meta">JoyLab 관찰 모델 {briefing.evidence.model} · 두 공급자 독립 대조 · 200거래일</p>
   <EtfChecklistTable rows={briefing.etfs}/>
   <BriefingNotes notes={briefing.notes}/>
 </div>)}
+</> : <section class="home-section"><h2>시황 검증 대기</h2><p>정규장 종가 및 금리 출처를 확인한 뒤 공개합니다. 검증 전 수치는 표시하지 않습니다.</p></section>}
