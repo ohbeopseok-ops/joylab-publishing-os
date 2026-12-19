@@ -69,7 +69,7 @@ for (const viewport of viewports) {
     };
   });
 
-  const expectedChannels = ['YouTube', 'Naver Blog', 'Threads', 'Instagram', 'LinkedIn', 'X', 'RSS'];
+  const expectedChannels = ['YouTube', '투자일지 블로그', 'Naver Blog', 'Threads', 'Instagram', 'LinkedIn', 'X', 'RSS'];
   const socialLinks = metrics.channelLinks.filter((item) => item.label !== 'RSS');
   const rssLink = metrics.channelLinks.find((item) => item.label === 'RSS');
   const checks = {
@@ -79,9 +79,9 @@ for (const viewport of viewports) {
     heroVisible: metrics.heroVisible,
     officialChannelsVisible: metrics.officialVisible,
     ctaVisible: metrics.ctaVisible,
-    officialChannelsComplete: expectedChannels.every((label) => metrics.channelLinks.some((item) => item.label === label)) && metrics.channelLinks.length === 7,
+    officialChannelsComplete: expectedChannels.every((label) => metrics.channelLinks.some((item) => item.label === label)) && metrics.channelLinks.length === 8,
     officialChannelOrder: metrics.channelLinks.map((item) => item.label).join('|') === expectedChannels.join('|'),
-    socialAnalyticsWired: socialLinks.length === 6 && socialLinks.every((item) => item.event === 'social_click' && item.placement === 'about'),
+    socialAnalyticsWired: socialLinks.length === 7 && socialLinks.every((item) => item.event === 'social_click' && item.placement === 'about'),
     rssNotMisclassifiedAsSocial: Boolean(rssLink) && rssLink.event === '' && rssLink.placement === '',
     operatorIdentityClear: metrics.operatorLabel === 'FOUNDER & OPERATOR' && metrics.operatorValue === '오법석 · AIJoyLab',
     organizationSameAs: ['https://www.youtube.com/@JoyLabResearchKR', 'https://blog.naver.com/joy014', 'https://www.instagram.com/aijoylab/', 'https://x.com/ohbeopseok'].every((url) => metrics.organizationSameAs.includes(url)),

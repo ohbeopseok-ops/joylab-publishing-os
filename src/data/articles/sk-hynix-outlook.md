@@ -172,6 +172,8 @@ SK하이닉스의 AI 메모리 투자 논리는 **HBM 리더십 그 자체보다
 
 다음 글에서는 [삼성전자 vs SK하이닉스 AI 메모리 비교](/articles/samsung-vs-sk-hynix-ai-memory)에서 두 기업을 같은 Company Research 기준으로 비교합니다.
 
+메모리 실적이 사상 최대여도 주가가 빠질 수 있고, 그날 계좌를 지키는 것은 종목보다 비중입니다. [마이크론 실적과 켈리 공식으로 본 비중 조절 투자일지](https://blog.aijoylab.kr/posts/position-sizing-kelly)에 그 판단 기준을 기록했습니다.
+
 ### Sources
 
 - SK hynix 2026년 2분기 경영실적 발표 (2026-07-29)
