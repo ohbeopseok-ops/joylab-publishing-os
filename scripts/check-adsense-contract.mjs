@@ -50,7 +50,7 @@ if (fs.existsSync(dist)) {
   const adsPath = path.join(dist, 'ads.txt');
   const indexPath = path.join(dist, 'index.html');
   if (!fs.existsSync(adsPath)) fail('dist/ads.txt missing');
-  else if (fs.readFileSync(adsPath, 'utf8').trim() !== EXPECTED.adsTxtRecord) fail('dist/ads.txt content mismatch');
+  else if (fs.readFileSync(adsPath, 'utf8').trim() !== [EXPECTED.adsTxtRecord, 'subdomain=blog.aijoylab.kr', 'subdomain=worklab.aijoylab.kr'].join('\n')) fail('dist/ads.txt content mismatch');
 
   if (!fs.existsSync(indexPath)) fail('dist/index.html missing');
   else {
