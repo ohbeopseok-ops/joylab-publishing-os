@@ -1,0 +1,10 @@
+---
+import { compareRows } from '../../data/etfGuide';
+---
+<div class="card" style="min-height:0;overflow-x:auto;margin-top:24px" tabindex="0" aria-label="ETF 비교표">
+  <table style="width:100%;min-width:620px;border-collapse:collapse">
+    <thead><tr>{['ETF','투자 대상','운용보수','배당수익률','변동성','역할'].map(h=><th style="text-align:left;padding:8px;border-bottom:1px solid var(--line)" scope="col">{h}</th>)}</tr></thead>
+    <tbody>{compareRows.map(r=><tr><th scope="row" style="padding:8px;text-align:left">{r.ticker}</th><td>{r.target}</td><td>{r.expense}</td><td>{r.dividend}</td><td>{r.risk}</td><td>{r.role}</td></tr>)}</tbody>
+  </table>
+  <p>운용보수·배당수익률은 2026년 12월 기준 대략적인 수치이며, 시장 상황에 따라 달라질 수 있습니다.</p>
+</div>

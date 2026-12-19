@@ -1,0 +1,24 @@
+---
+import { BRIEFING_AD_PLACEMENT } from '../../config/briefingAdPlacement';
+const { placement, video=false } = Astro.props as {placement:keyof typeof BRIEFING_AD_PLACEMENT.slots;video?:boolean};
+const slot=BRIEFING_AD_PLACEMENT.slots[placement];
+---
+{BRIEFING_AD_PLACEMENT.enabled && slot && <aside id={placement} data-briefing-ad data-video-ad={video?true:undefined} aria-label="ADVERTISEMENT" style="margin:32px 0;min-width:0">
+  <small style="color:var(--muted)">ADVERTISEMENT</small>
+  <ins class="adsbygoogle" style="display:block;min-height:280px" data-ad-client={BRIEFING_AD_PLACEMENT.clientId} data-ad-slot={slot} data-ad-format="auto" data-full-width-responsive="true"></ins>
+</aside>}
+<script>
+  const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
+    if(!entry.isIntersecting)return;
+    const ins=entry.target.querySelector('ins');
+    if(ins&&!ins.dataset.requested){
+      ins.dataset.requested='true';
+      try {((window as any).adsbygoogle=(window as any).adsbygoogle||[]).push({});}catch{}
+    }
+    observer.unobserve(entry.target);
+  }));
+  document.querySelectorAll('[data-briefing-ad]').forEach(el=>observer.observe(el));
+</script>
+<style>
+  @media(max-width:640px){[data-briefing-ad] ins{min-height:250px!important}}
+</style>

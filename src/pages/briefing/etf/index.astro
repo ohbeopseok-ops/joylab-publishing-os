@@ -1,0 +1,17 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import EtfHero from '../../../components/briefing/EtfHero.astro';
+import EtfProfileTabs from '../../../components/briefing/EtfProfileTabs.astro';
+import AllocationPrinciples from '../../../components/briefing/AllocationPrinciples.astro';
+import AllocationModels from '../../../components/briefing/AllocationModels.astro';
+import StartChecklist from '../../../components/briefing/StartChecklist.astro';
+import BriefingAdSlot from '../../../components/briefing/BriefingAdSlot.astro';
+import BriefingCta from '../../../components/briefing/BriefingCta.astro';
+import '../../../styles/interactive.css';
+import '../../../styles/homepage-v2.css';
+---
+<BaseLayout title="50+ ETF 기초가이드 | SPY·QQQ·TLT·자산배분 | JoyLab" description="SPY·QQQ·TLT의 구조와 자산배분 원칙, 안정형·균형형·성장형 모델을 초보 눈높이로 정리했습니다." canonical="https://aijoylab.kr/briefing/etf">
+  <div class="container">
+    <EtfHero/><EtfProfileTabs/><AllocationPrinciples/><BriefingAdSlot placement="ad-etf-1"/><AllocationModels/><StartChecklist/><BriefingCta page="etf"/>
+  </div>
+</BaseLayout>

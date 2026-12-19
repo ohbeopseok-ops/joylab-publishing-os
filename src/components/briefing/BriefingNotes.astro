@@ -1,0 +1,7 @@
+---
+const { notes } = Astro.props as {notes:string[]};
+---
+<section class="home-section">
+  <div class="home-eyebrow">SECTION 02</div><h2>오늘의 해설 세 줄</h2>
+  <div class="grid">{notes.map((note,i)=><article class="card" style="min-height:0"><h3>{String(i+1).padStart(2,'0')}</h3><p>{note}</p></article>)}</div>
+</section>

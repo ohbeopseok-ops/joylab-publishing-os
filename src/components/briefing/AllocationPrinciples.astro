@@ -1,0 +1,7 @@
+---
+import { principles } from '../../data/etfGuide';
+---
+<section class="home-section" id="principles" style="scroll-margin-top:90px">
+  <div class="home-eyebrow">SECTION 02</div><h2>50+ 세대를 위한 자산배분 5원칙</h2>
+  <div class="grid">{principles.map(p=><article class="card" style="min-height:0"><span class="meta">{p.no}</span><h3>{p.title}</h3><p>{p.desc}</p></article>)}</div>
+</section>

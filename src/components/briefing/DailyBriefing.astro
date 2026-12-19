@@ -1,0 +1,13 @@
+---
+import { briefings } from '../../data/briefing';
+import DateSelector from './DateSelector.astro';
+import RegimeBanner from './RegimeBanner.astro';
+import EtfChecklistTable from './EtfChecklistTable.astro';
+import BriefingNotes from './BriefingNotes.astro';
+---
+<DateSelector dates={briefings}/>
+{briefings.map((briefing,i)=><div data-briefing-panel={briefing.id} hidden={i!==0}>
+  <RegimeBanner briefing={briefing}/>
+  <EtfChecklistTable rows={briefing.etfs}/>
+  <BriefingNotes notes={briefing.notes}/>
+</div>)}
