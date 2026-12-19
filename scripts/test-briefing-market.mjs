@@ -33,3 +33,15 @@ assert.throws(()=>verifyTreasury([{date:'2026-12-17',rate:4.18}],market.session,
 assert.deepEqual(parseTreasuryXml('<feed><entry><d:NEW_DATE m:type="Edm.DateTime">2026-12-18T00:00:00</d:NEW_DATE><d:BC_10YEAR m:type="Edm.Double">4.2</d:BC_10YEAR></entry></feed>'),[{date:'2026-12-18',rate:4.2}]);
 assert.throws(()=>parseTreasuryXml('<feed/>'),/no observations/);
 console.log('PASS briefing: weekends, ET/KST, 200-day data, price discrepancies, missing/stale data, independent upstream, duplicate, price basis, same-day Treasury, XML and calculated entry');
+
+const { parseTreasurySeries, selectTreasuryWindow } = await import('./lib/market-data/treasury.mjs');
+const curve = '<feed><entry><d:NEW_DATE>2026-12-18T00:00:00</d:NEW_DATE><d:BC_10YEAR>4.2</d:BC_10YEAR><d:BC_30YEAR>4.5</d:BC_30YEAR></entry><entry><d:NEW_DATE>2026-12-17T00:00:00</d:NEW_DATE><d:BC_10YEAR>4.1</d:BC_10YEAR><d:BC_30YEAR>4.4</d:BC_30YEAR></entry></feed>';
+const ten = parseTreasurySeries(curve,'us10y'), thirty = parseTreasurySeries(curve,'us30y');
+assert.equal(ten[0].date,'2026-12-17');
+assert.equal(thirty.at(-1).rate,4.5);
+assert.equal(selectTreasuryWindow(ten,thirty,now,2).us10y.length,2);
+assert.throws(()=>selectTreasuryWindow(ten,thirty,new Date('2026-12-28T22:30:00Z'),2),/stale/);
+assert.throws(()=>selectTreasuryWindow(ten,[{date:'2026-12-16',rate:4.5},thirty[1]],now,2),/differ/);
+assert.throws(()=>parseTreasurySeries(curve.replace('4.2','99'),'us10y'),/plausible/);
+assert.throws(()=>parseTreasurySeries(curve.replace('2026-12-17','2026-12-18'),'us10y'),/duplicate/);
+console.log('PASS shared Treasury: 10Y/30Y, ordering, common dates, stale and invalid data');

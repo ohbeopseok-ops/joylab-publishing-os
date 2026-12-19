@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
+import { fetchTreasuryWindow, treasuryUrl, TREASURY_SOURCE } from './lib/market-data/treasury.mjs';
 
 const root = process.cwd();
 const rulesPath = path.join(root, 'src/data/rates-signal-rules-v1-1.json');
@@ -26,27 +27,6 @@ function gradeRisk(value) {
   if (value >= 65) return 'RED';
   if (value >= 35) return 'YELLOW';
   return 'GREEN';
-}
-
-function parseFredCsv(text) {
-  const lines = text.trim().split(/\r?\n/);
-  const points = [];
-  for (const line of lines.slice(1)) {
-    const [date, raw] = line.split(',');
-    const value = Number(raw);
-    if (!date || !Number.isFinite(value)) continue;
-    points.push({ date, value });
-  }
-  return points;
-}
-
-async function fetchFred(seriesId, startDate) {
-  const url = `https://fred.stlouisfed.org/graph/fredgraph.csv?id=${encodeURIComponent(seriesId)}&cosd=${startDate}`;
-  const response = await fetch(url, { headers: { 'user-agent': 'JoyLab-RatesSync/1.1' } });
-  if (!response.ok) throw new Error(`FRED ${seriesId} failed: ${response.status}`);
-  const points = parseFredCsv(await response.text());
-  if (points.length < WINDOW) throw new Error(`FRED ${seriesId} returned only ${points.length} valid observations`);
-  return { points: points.slice(-WINDOW), url };
 }
 
 async function fetchUsdKrw(startDate) {
@@ -158,11 +138,11 @@ function updateDashboard(timeseries) {
   next.updatedAt = timeseries.generatedAt;
   next.series.us10y = {
     label: '미국 10년물', value: timeseries.series.us10y.current, unit: '%',
-    status: mapStatus(timeseries.series.us10y.combinedStatus), source: 'FRED DGS10', observedAt: timeseries.series.us10y.observedAt
+    status: mapStatus(timeseries.series.us10y.combinedStatus), source: timeseries.series.us10y.source, observedAt: timeseries.series.us10y.observedAt
   };
   next.series.us30y = {
     label: '미국 30년물', value: timeseries.series.us30y.current, unit: '%',
-    status: mapStatus(timeseries.series.us30y.combinedStatus), source: 'FRED DGS30', observedAt: timeseries.series.us30y.observedAt
+    status: mapStatus(timeseries.series.us30y.combinedStatus), source: timeseries.series.us30y.source, observedAt: timeseries.series.us30y.observedAt
   };
   next.series.usdkrw = {
     label: '원·달러', value: timeseries.series.usdkrw.current, unit: '원',
@@ -173,7 +153,7 @@ function updateDashboard(timeseries) {
     value: Math.round((timeseries.series.us30y.current - timeseries.series.us10y.current) * 100),
     unit: 'bp',
     status: next.series.spread30y10y.status,
-    source: 'Derived from FRED DGS30 - DGS10'
+    source: 'Derived from U.S. Treasury 30Y - 10Y'
   };
   next.scores.marketRiskV11 = {
     value: timeseries.marketRisk.value,
@@ -227,15 +207,15 @@ const start = new Date(now);
 start.setUTCDate(start.getUTCDate() - 75);
 const startDate = start.toISOString().slice(0, 10);
 
-const [us10yRaw, us30yRaw, usdkrwRaw] = await Promise.all([
-  fetchFred('DGS10', startDate),
-  fetchFred('DGS30', startDate),
+const [treasury, usdkrwRaw] = await Promise.all([
+  fetchTreasuryWindow(now, WINDOW),
   fetchUsdKrw(startDate)
 ]);
-
+const asValue = points => points.map(p => ({ date:p.date, value:p.rate }));
+const treasurySourceUrl = treasuryUrl(treasury.us10y.at(-1).date.slice(0,4));
 const series = {
-  us10y: buildSeries('us10y', us10yRaw.points, 'Federal Reserve Board via FRED · DGS10', us10yRaw.url),
-  us30y: buildSeries('us30y', us30yRaw.points, 'Federal Reserve Board via FRED · DGS30', us30yRaw.url),
+  us10y: buildSeries('us10y', asValue(treasury.us10y), TREASURY_SOURCE, treasurySourceUrl),
+  us30y: buildSeries('us30y', asValue(treasury.us30y), TREASURY_SOURCE, treasurySourceUrl),
   usdkrw: buildSeries('usdkrw', usdkrwRaw.points, usdkrwRaw.fallback ? 'Frankfurter · cached last-valid fallback' : 'Frankfurter · official-source blend', usdkrwRaw.url)
 };
 const marketRisk = computeMarketRisk(series);

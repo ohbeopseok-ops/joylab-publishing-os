@@ -27,7 +27,7 @@
       "briefingMarketRefresh": {
         "workflow": "briefing-market-refresh.yml",
         "cadence": "30 22 * * * UTC (07:30 KST daily)",
-        "reason": "Check newly completed US exchange session, holiday no-op, only verified data candidate PR; no full site build in scheduled job."
+        "reason": "Refresh official Treasury observation and, when licensed, independently verify completed US equity session; unchanged observations no-op, data-only draft candidate PR; no full site build in scheduled job."
       }
     },
     {

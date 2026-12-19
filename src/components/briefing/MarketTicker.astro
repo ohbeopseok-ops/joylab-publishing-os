@@ -1,0 +1,57 @@
+---
+const symbols = [
+  { proName: 'AMEX:SPY', description: 'SPY' },
+  { proName: 'NASDAQ:QQQ', description: 'QQQ' },
+  { proName: 'NASDAQ:TLT', description: 'TLT' },
+  { proName: 'AMEX:SCHD', description: 'SCHD' },
+];
+const settings = { symbols, showSymbolLogo: true, colorTheme: 'light', isTransparent: true, displayMode: 'adaptive', locale: 'kr' };
+---
+<section class="home-section" aria-labelledby="market-ticker-title" data-market-ticker>
+  <h2 id="market-ticker-title" class="home-section-title">미국 ETF 시세</h2>
+  <p class="meta">TradingView 제공 · 거래소별 지연 시세일 수 있습니다. 아래 시세는 검증된 정규장 종가 브리핑과 별도로 표시합니다.</p>
+  <div class="card">
+    <p>시세를 불러오면 TradingView에 접속 정보가 전달됩니다. <a href="https://www.tradingview.com/privacy-policy/" target="_blank" rel="noopener noreferrer">개인정보 처리방침</a></p>
+    <button class="filter-chip" type="button" data-market-load>ETF 시세 불러오기</button>
+    <p data-market-status aria-live="polite"></p>
+    <div class="tradingview-widget-container" data-market-widget data-settings={JSON.stringify(settings)} style="min-height: 100px">
+      <div class="tradingview-widget-container__widget"></div>
+      <div class="tradingview-widget-copyright"><a href="https://www.tradingview.com/markets/" rel="noopener nofollow noreferrer" target="_blank">Ticker tape by TradingView</a></div>
+    </div>
+    <nav class="filter-chips" aria-label="TradingView ETF 원문">
+      {symbols.map(symbol => <a class="filter-chip" href={'https://www.tradingview.com/symbols/'+symbol.proName.replace(':','-')+'/'} target="_blank" rel="noopener noreferrer">{symbol.description}</a>)}
+    </nav>
+  </div>
+</section>
+<script>
+  function setup() {
+    document.querySelectorAll<HTMLElement>('[data-market-ticker]').forEach(section => {
+      const button = section.querySelector<HTMLButtonElement>('[data-market-load]');
+      const widget = section.querySelector<HTMLElement>('[data-market-widget]');
+      const status = section.querySelector<HTMLElement>('[data-market-status]');
+      if (!button || !widget || !status || button.dataset.bound) return;
+      button.dataset.bound = '1';
+      button.addEventListener('click', () => {
+        if (widget.querySelector('script')) return;
+        button.disabled = true;
+        status.textContent = 'TradingView 시세를 불러오는 중입니다.';
+        const script = document.createElement('script');
+        script.src = 'https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js';
+        script.async = true;
+        script.textContent = widget.dataset.settings || '';
+        const failed = () => {
+          status.textContent = '시세를 불러오지 못했습니다. 아래 원문 링크에서 확인할 수 있습니다.';
+          script.remove();
+          button.disabled = false;
+        };
+        script.addEventListener('error', failed, {once:true});
+        script.addEventListener('load', () => {
+          status.textContent = 'TradingView 위젯입니다. 시세가 보이지 않으면 원문 링크를 이용하세요.';
+        }, {once:true});
+        widget.append(script);
+      });
+    });
+  }
+  setup();
+  document.addEventListener('astro:page-load', setup);
+</script>

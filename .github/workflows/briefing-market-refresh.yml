@@ -29,11 +29,21 @@ jobs:
           package-manager-cache: false
       - name: Fail-closed self-test
         run: node scripts/test-briefing-market.mjs
+      - name: Refresh official Treasury snapshot (no key or subscription)
+        env:
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+        run: |
+          if [ "$DRY_RUN" = "true" ]; then
+            node scripts/sync-briefing-treasury.mjs --dry-run
+          else
+            node scripts/sync-briefing-treasury.mjs
+          fi
       - name: License readiness
         if: vars.BRIEFING_PUBLICATION_APPROVED != 'true'
-        run: echo 'HOLD_NOT_LICENSED — no market data requests or repository writes'
+        run: echo 'HOLD_NOT_LICENSED — no licensed ETF feed requests or ETF archive writes'
       - name: Verify latest completed session
         id: verify
+        continue-on-error: true
         if: vars.BRIEFING_PUBLICATION_APPROVED == 'true'
         env:
           BRIEFING_PUBLICATION_APPROVED: ${{ vars.BRIEFING_PUBLICATION_APPROVED }}
@@ -51,18 +61,23 @@ jobs:
             node scripts/sync-briefing-market.mjs
           fi
       - name: Open data-only draft PR for new verified session
-        if: vars.BRIEFING_PUBLICATION_APPROVED == 'true' && (github.event_name == 'schedule' || !inputs.dry_run)
+        if: github.event_name == 'schedule' || !inputs.dry_run
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
-          if git diff --quiet -- src/data/briefing-live.json; then
+          if git diff --quiet -- src/data/briefing-live.json src/data/briefing-treasury.json; then
             echo 'NO_NEW_SESSION'; exit 0
           fi
-          DAY="$(node -p "require('./src/data/briefing-live.json').entries[0].id")"
+          DAY="$(node -p "require('./src/data/briefing-treasury.json').asOf")"
+          MODE=treasury
+          if ! git diff --quiet -- src/data/briefing-live.json; then
+            MODE=equity
+            DAY="$(node -p "require('./src/data/briefing-live.json').entries[0].id")"
+          fi
           [[ "$DAY" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]
-          BRANCH="bot/briefing-market-${DAY}"
+          BRANCH="bot/briefing-market-${MODE}-${DAY}"
           # Never force-push or duplicate an open or existing candidate.
           if git ls-remote --exit-code --heads origin "refs/heads/$BRANCH" >/dev/null 2>&1; then
             echo "CANDIDATE_EXISTS: $BRANCH"; exit 0
@@ -70,8 +85,11 @@ jobs:
           git config user.name "JoyLab Briefing Bot"
           git config user.email "actions@users.noreply.github.com"
           git switch -c "$BRANCH"
-          git add src/data/briefing-live.json
-          git commit -m "data: verified US market session $DAY"
+          git add src/data/briefing-live.json src/data/briefing-treasury.json
+          git commit -m "data: verified US market $MODE $DAY"
           git push origin "$BRANCH"
-          gh pr create --base main --head "$BRANCH" --draft --title "data: verified US market session $DAY" --body "Two independent licensed sources matched, Treasury same-session yield verified. Review data rights, evidence, and Build before release. No automatic merge."
+          gh pr create --base main --head "$BRANCH" --draft --title "data: verified US market $MODE $DAY" --body "Official Treasury snapshot and, if eligible, independently verified licensed ETF session. Review evidence and Build before release. No automatic merge."
           gh workflow run build.yml --ref "$BRANCH"
+      - name: Report licensed feed validation failure
+        if: steps.verify.outcome == 'failure'
+        run: exit 1
