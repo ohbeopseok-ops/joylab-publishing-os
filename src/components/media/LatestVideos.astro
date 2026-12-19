@@ -1,0 +1,39 @@
+---
+import { videos } from '../../data/videoArchive';
+import { YOUTUBE_CHANNEL_URL } from '../../utils/youtube';
+const { home = false } = Astro.props as {home?: boolean};
+const reviewed = videos.flatMap(v => {
+  const id = v.youtubeUrl?.match(/^https:\/\/www\.youtube\.com\/watch\?v=([A-Za-z0-9_-]{11})$/)?.[1];
+  return id ? [{id,title:v.title,date:v.date,summary:v.summary}] : [];
+});
+const label = home ? 'JoyLab 영상 리서치' : '채널 최신 영상';
+---
+<section class="home-section" data-media-videos data-home={String(home)} hidden={!home} style={home ? undefined : 'display:none'} aria-label={label}>
+  <div class="home-section-head">
+    <div class="home-section-title"><div><div class="editorial-section-eyebrow">VIDEO RESEARCH</div><h2>{label}</h2></div></div>
+    <a class="home-section-link" href={home ? '/briefing/videos' : YOUTUBE_CHANNEL_URL} target={home ? undefined : '_blank'} rel={home ? undefined : 'noopener noreferrer'}>{home ? '영상 아카이브 전체 보기 ↗' : '유튜브 채널 ↗'}</a>
+  </div>
+  <p class="meta" data-media-status aria-live="polite">{home ? '아카이브에서 확인된 영상' : '새 영상은 요약 검토 후 아래 아카이브에 추가합니다.'}</p>
+  <div data-media-cards style="display:grid;grid-auto-flow:column;grid-auto-columns:minmax(240px,calc((100% - 32px) / 3));max-width:100%;min-width:0;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px">
+    {home && reviewed.slice(0,3).map(v=><article class="card" style="min-width:0;scroll-snap-align:start">
+      <a href={'https://www.youtube.com/watch?v='+v.id} target="_blank" rel="noopener noreferrer" aria-label={v.title+' 영상 보기'}><img src={'https://img.youtube.com/vi/'+v.id+'/hqdefault.jpg'} width="480" height="270" loading="lazy" alt="" style="display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover"/></a>
+      <span class="meta">{v.date}</span><h3><a href={'https://www.youtube.com/watch?v='+v.id} target="_blank" rel="noopener noreferrer">{v.title}</a></h3><p>{v.summary}</p>
+    </article>)}
+  </div>
+  <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:12px">
+    <a class="filter-chip" href="/articles">전문 칼럼 보기</a>
+    <a class="filter-chip" href={YOUTUBE_CHANNEL_URL} target="_blank" rel="noopener noreferrer">JoyLab 유튜브</a>
+    <a class="filter-chip" href={'https://t.me/share/url?url='+encodeURIComponent('https://aijoylab.kr/briefing/videos?utm_source=telegram&utm_medium=share&utm_campaign=video_research')+'&text='+encodeURIComponent('JoyLab 영상 리서치')} target="_blank" rel="noopener noreferrer">텔레그램으로 공유</a>
+  </div>
+  <script type="application/json" data-reviewed set:html={JSON.stringify(reviewed).replace(/</g,'\\u003c')}/>
+  <template data-media-card>
+    <article class="card" style="min-width:0;scroll-snap-align:start">
+      <a data-media-watch target="_blank" rel="noopener noreferrer"><img width="480" height="270" loading="lazy" alt="" style="display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover"/></a>
+      <span class="meta" data-media-date></span><h3><a data-media-title target="_blank" rel="noopener noreferrer"></a></h3><p data-media-summary></p>
+    </article>
+  </template>
+</section>
+<script>
+  import { updateMediaSections } from './latest-videos';
+  updateMediaSections();
+</script>

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import LatestVideos from '../../../components/media/LatestVideos.astro';
 import VideoHero from '../../../components/briefing/VideoHero.astro';
 import VideoGrid from '../../../components/briefing/VideoGrid.astro';
 import BriefingCta from '../../../components/briefing/BriefingCta.astro';
@@ -7,5 +8,5 @@ import '../../../styles/interactive.css';
 import '../../../styles/homepage-v2.css';
 ---
 <BaseLayout title="유튜브 요약 아카이브 | JoyLab" description="투자·자산배분·ETF·AI 활용 영상을 핵심 3줄로 요약한 아카이브. 분류·주제 필터와 검색을 지원합니다." canonical="https://aijoylab.kr/briefing/videos">
-  <div class="container"><VideoHero/><VideoGrid/><BriefingCta page="videos"/></div>
+  <div class="container"><VideoHero/><LatestVideos/><VideoGrid/><BriefingCta page="videos"/></div>
 </BaseLayout>
