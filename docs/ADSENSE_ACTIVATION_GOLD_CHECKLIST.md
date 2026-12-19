@@ -5,7 +5,12 @@ Use this checklist when Google AdSense changes `aijoylab.kr` from **준비 중**
 ## 1. Approval confirmation
 - [ ] AdSense → Sites → `aijoylab.kr` shows **준비됨 / Ready**
 - [ ] `https://aijoylab.kr/ads.txt` returns HTTP 200 and exactly:
-  `google.com, pub-6938956176929357, DIRECT, f08c47fec0942fa0`
+
+```text
+google.com, pub-6938956176929357, DIRECT, f08c47fec0942fa0
+subdomain=blog.aijoylab.kr
+subdomain=worklab.aijoylab.kr
+```
 - [ ] Homepage contains `google-adsense-account=ca-pub-6938956176929357`
 - [ ] AdSense loader is present exactly once
 

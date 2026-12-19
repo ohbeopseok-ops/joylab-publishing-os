@@ -6,7 +6,13 @@ Connect `https://aijoylab.kr` to Google AdSense without allowing approval work t
 ## Account
 - Publisher ID: `pub-6938956176929357`
 - Client ID: `ca-pub-6938956176929357`
-- Root ads.txt: `google.com, pub-6938956176929357, DIRECT, f08c47fec0942fa0`
+- Root ads.txt:
+
+```text
+google.com, pub-6938956176929357, DIRECT, f08c47fec0942fa0
+subdomain=blog.aijoylab.kr
+subdomain=worklab.aijoylab.kr
+```
 
 ## Phase A — Site verification / review
 - Always expose `google-adsense-account` meta tag.
