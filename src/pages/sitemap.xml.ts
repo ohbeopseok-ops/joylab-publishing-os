@@ -84,8 +84,22 @@ export async function GET({ site }: { site: URL }) {
 
   const canonicalLoc = (pathname: string) => new URL(pathname, origin).toString();
 
+  const latestContentDate = [...articles, ...books]
+    .map((item) => (item.data as any).updatedAt ?? item.data.publishedAt)
+    .filter((value) => value instanceof Date && !Number.isNaN(value.valueOf()))
+    .sort((a, b) => b.valueOf() - a.valueOf())[0];
+  const siteLastmod = safeLastmod(latestContentDate);
+  const policyLastmod = '2026-12-19';
+  const policyPaths = new Set(['/privacy', '/terms', '/advertising-disclosure', '/contact']);
+  // Only collection-driven listing pages inherit the latest content date.
+  // Other static pages omit lastmod until they track their own changes.
+  const listingPaths = new Set(['/', '/articles', '/books']);
+
   const entries = [
-    ...staticPaths.map((pathname) => ({ loc: canonicalLoc(pathname) })),
+    ...staticPaths.map((pathname) => ({
+      loc: canonicalLoc(pathname),
+      lastmod: policyPaths.has(pathname) ? policyLastmod : listingPaths.has(pathname) ? siteLastmod : undefined
+    })),
     ...books.map((book) => ({
       loc: canonicalLoc(`/books/${book.id}`),
       lastmod: safeLastmod((book.data as any).updatedAt ?? book.data.publishedAt)
