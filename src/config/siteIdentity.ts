@@ -1,3 +1,5 @@
+import mediaChannel from './media-channel.json';
+
 export const SITE_IDENTITY = {
   brand: 'JoyLab',
   domain: 'https://aijoylab.kr',
@@ -10,6 +12,7 @@ export const SITE_IDENTITY = {
   },
   channels: {
     youtube: 'https://www.youtube.com/@JoyLabResearchKR',
+    telegram: mediaChannel.telegram.url,
     investmentBlog: 'https://blog.aijoylab.kr/',
     naver: 'https://blog.naver.com/joy014',
     threads: 'https://www.threads.com/@ohbeopseok',

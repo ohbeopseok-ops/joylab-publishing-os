@@ -1,4 +1,5 @@
 ---
+import { SITE_IDENTITY } from "../../config/siteIdentity";
 import { videos } from '../../data/videoArchive';
 import { YOUTUBE_CHANNEL_URL } from '../../utils/youtube';
 const { home = false } = Astro.props as {home?: boolean};
@@ -22,6 +23,7 @@ const label = home ? 'JoyLab 영상 리서치' : '채널 최신 영상';
   </div>
   <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:12px">
     <a class="filter-chip" href="/articles">전문 칼럼 보기</a>
+    <a class="filter-chip" href={SITE_IDENTITY.channels.telegram} target="_blank" rel="noopener noreferrer">텔레그램 구독</a>
     <a class="filter-chip" href={YOUTUBE_CHANNEL_URL} target="_blank" rel="noopener noreferrer">JoyLab 유튜브</a>
     <a class="filter-chip" href={'https://t.me/share/url?url='+encodeURIComponent('https://aijoylab.kr/briefing/videos?utm_source=telegram&utm_medium=share&utm_campaign=video_research')+'&text='+encodeURIComponent('JoyLab 영상 리서치')} target="_blank" rel="noopener noreferrer">텔레그램으로 공유</a>
   </div>

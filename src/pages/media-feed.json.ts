@@ -1,3 +1,4 @@
+import mediaChannel from '../config/media-channel.json';
 import { getCollection } from 'astro:content';
 import { videos } from '../data/videoArchive';
 
@@ -11,5 +12,5 @@ export async function GET() {
     const id = v.youtubeUrl?.match(/^https:\/\/www\.youtube\.com\/watch\?v=([A-Za-z0-9_-]{11})$/)?.[1];
     return id?[{type:'reviewed-video',id,title:v.title,description:v.summary,published:v.date,url:'https://www.youtube.com/watch?v='+id,archive:'https://aijoylab.kr/briefing/videos'}]:[];
   });
-  return new Response(JSON.stringify({version:1,latestUploads:'https://aijoylab.kr/media-latest.json',articles,reviewedVideos}),{headers:{'Content-Type':'application/json; charset=utf-8'}});
+  return new Response(JSON.stringify({version:1,channel:mediaChannel.telegram.url,latestUploads:'https://aijoylab.kr/media-latest.json',articles,reviewedVideos}),{headers:{'Content-Type':'application/json; charset=utf-8'}});
 }
