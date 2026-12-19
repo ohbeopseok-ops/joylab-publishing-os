@@ -1,0 +1,91 @@
+name: JoyLab Media Telegram Publishing
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Draft first; send only after reviewing the exact draft'
+        type: choice
+        options: [draft, send]
+        default: draft
+      article_id:
+        description: 'Published JoyLab article slug (optional)'
+        type: string
+        required: false
+      video_id:
+        description: 'Public YouTube video ID (optional)'
+        type: string
+        required: false
+      approval_hash:
+        description: 'Exact approval SHA-256 from previously reviewed draft (send only)'
+        type: string
+        required: false
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: joylab-media-telegram-publish
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Offline publishing contract
+        run: node scripts/media/test-telegram-publish.mjs
+      - name: Prepare exact public content
+        id: draft
+        env:
+          MEDIA_ARTICLE_ID: ${{ inputs.article_id }}
+          MEDIA_VIDEO_ID: ${{ inputs.video_id }}
+        run: node scripts/media/telegram-publish.mjs draft
+      - name: Upload reviewed draft
+        uses: actions/upload-artifact@v6
+        with:
+          name: telegram-draft-${{ github.run_id }}-${{ github.run_attempt }}
+          path: telegram-draft.json
+          retention-days: 30
+      - name: Check exact approval and prior delivery reservation
+        if: inputs.mode == 'send'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APPROVAL_HASH: ${{ inputs.approval_hash }}
+          EXACT_DRAFT: ${{ steps.draft.outputs.approval }}
+          LOCK_NAME: telegram-reservation-${{ steps.draft.outputs.key }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$TELEGRAM_BOT_TOKEN"
+          test "$APPROVAL_HASH" = "$EXACT_DRAFT"
+          count=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/artifacts" -f "name=$LOCK_NAME" --jq '.total_count')
+          test "$count" = "0" || { echo "Prior send reservation found. Inspect actual channel history; do not retry."; exit 1; }
+      - name: Reserve delivery before contacting Telegram
+        if: inputs.mode == 'send'
+        uses: actions/upload-artifact@v6
+        with:
+          name: telegram-reservation-${{ steps.draft.outputs.key }}
+          path: telegram-draft.json
+          retention-days: 90
+          if-no-files-found: error
+      - name: Send approved packet once
+        if: inputs.mode == 'send'
+        env:
+          MEDIA_SEND_AUTHORIZED: 'true'
+          MEDIA_APPROVAL_HASH: ${{ inputs.approval_hash }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: node scripts/media/telegram-publish.mjs send
+      - name: Upload confirmed delivery receipt
+        if: inputs.mode == 'send' && success()
+        uses: actions/upload-artifact@v6
+        with:
+          name: telegram-receipt-${{ steps.draft.outputs.key }}
+          path: telegram-receipt.json
+          retention-days: 90
+          if-no-files-found: error

@@ -1,4 +1,5 @@
 ---
+import { SITE_IDENTITY } from "../../config/siteIdentity";
 const { articleId } = Astro.props as {articleId:string};
 const url = new URL('/articles/'+articleId, 'https://aijoylab.kr');
 url.search = new URLSearchParams({utm_source:'telegram',utm_medium:'share',utm_campaign:'research_article'}).toString();
@@ -6,5 +7,6 @@ const share = 'https://t.me/share/url?'+new URLSearchParams({url:url.href,text:'
 ---
 <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:12px">
   <a class="filter-chip" href="/briefing/videos">영상 리서치 보기</a>
+  <a class="filter-chip" href={SITE_IDENTITY.channels.telegram} target="_blank" rel="noopener noreferrer">텔레그램 구독</a>
   <a class="filter-chip" href={share} target="_blank" rel="noopener noreferrer">텔레그램으로 공유</a>
 </div>

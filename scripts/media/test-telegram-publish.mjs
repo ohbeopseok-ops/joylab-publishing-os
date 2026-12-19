@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict';
+import {createPacket,publish} from './telegram-publish.mjs';
+const articleId='test-article',videoId='abcdefghijk',destination='@JoyLabResearchKR';
+const feed={articles:[{id:articleId,title:'Test article',description:'Review',url:'https://aijoylab.kr/articles/'+articleId}],reviewedVideos:[]};
+const latest={source:'youtube-atom',videos:[{id:videoId,title:'Verified video'}]};
+const packet=createPacket({articleId,videoId,feed,latest});
+assert.equal(packet.destination,destination);
+assert.match(packet.message,/utm_source=telegram/);
+assert.match(packet.message,/https:\/\/www.youtube.com\/watch\?v=abcdefghijk/);
+assert.throws(()=>createPacket({videoId,feed,latest:{source:'unavailable',videos:[]}}));
+assert.throws(()=>createPacket({articleId:'absent',feed,latest}));
+assert.throws(()=>createPacket({articleId:'../secret',feed,latest}));
+let calls=[];
+const fake=async(url,options)=>{
+  const method=url.split('/').at(-1); calls.push(method);
+  const payload=JSON.parse(options.body);
+  const result=method==='getMe'?{id:1}:method==='getChat'?{type:'channel',username:'JoyLabResearchKR'}:method==='getChatMember'?{status:'administrator',can_post_messages:true}:{message_id:10};
+  if(method==='sendMessage')assert.equal(payload.chat_id,destination);
+  return new Response(JSON.stringify({ok:true,result}));
+};
+await assert.rejects(publish(packet,'wrong','secret',fake));assert.equal(calls.length,0);
+await assert.rejects(publish({...packet,message:'changed'},packet.approvalHash,'secret',fake));assert.equal(calls.length,0);
+const receipt=await publish(packet,packet.approvalHash,'secret',fake);
+assert.equal(receipt.messageId,10);assert.deepEqual(calls,['getMe','getChat','getChatMember','sendMessage']);
+console.log('Telegram preview, fixed destination, unpublished reject, exact approval, permissions and confirmed receipt PASS');
