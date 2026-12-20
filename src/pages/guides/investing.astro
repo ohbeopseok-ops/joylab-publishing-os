@@ -151,15 +151,15 @@ const theses = [
                 <div class="sg-card__foot">
                   <span>{cluster.coverage} Articles · {cluster.status}</span>
                   <a class="sg-card__cta" href={cluster.href}>{cluster.id === 'mobility-robotics' ? '입문 리서치 읽기 →' : cluster.status === 'RED' ? 'Content Gap 보기 →' : '클러스터 열기 →'}</a>
-                  {cluster.id === 'mobility-robotics' && (
-                    <ol>
-                      <li><a href="/articles/ev-battery-margin-investment-checklist">전기차와 배터리, 물량보다 마진을 읽는 4가지 기준</a></li>
-                      <li><a href="/articles/sdv-autonomy-software-subscription-economics">SDV와 자율주행, 자동차 구독 매출은 어디에서 확인할까</a></li>
-                      <li><a href="/articles/industrial-robot-actuator-gearbox-bottlenecks">휴머노이드보다 먼저 보는 산업용 로봇·액추에이터 병목</a></li>
-                      <li><a href="/articles/robotics-autonomy-commercialization-risk-checklist">로봇·자율주행 테마의 5가지 오해와 양산 리스크</a></li>
-                    </ol>
-                  )}
                 </div>
+                {cluster.id === 'mobility-robotics' && (
+                  <ol class="ih-mobility-reading" aria-label="자동차·로봇 후속 리서치">
+                    <li><a href="/articles/ev-battery-margin-investment-checklist">전기차와 배터리, 물량보다 마진을 읽는 4가지 기준</a></li>
+                    <li><a href="/articles/sdv-autonomy-software-subscription-economics">SDV와 자율주행, 자동차 구독 매출은 어디에서 확인할까</a></li>
+                    <li><a href="/articles/industrial-robot-actuator-gearbox-bottlenecks">휴머노이드보다 먼저 보는 산업용 로봇·액추에이터 병목</a></li>
+                    <li><a href="/articles/robotics-autonomy-commercialization-risk-checklist">로봇·자율주행 테마의 5가지 오해와 양산 리스크</a></li>
+                  </ol>
+                )}
                 {cluster.id === 'ai-infrastructure' && (
                   <div class="ih-card-related"><a href="/guides/ai-capex-map">AI CAPEX Leader Map →</a><span> · </span><a href="/guides/ai-power-infrastructure">AI Power Infrastructure Research Graph →</a></div>
                 )}
