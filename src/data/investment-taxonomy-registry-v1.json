@@ -1,7 +1,7 @@
 {
   "version": 1,
   "generatedFrom": "src/data/articles + config/investment-taxonomy-v1.json",
-  "articleCount": 140,
+  "articleCount": 144,
   "records": [
     {
       "slug": "ai-agent-governance",
@@ -449,6 +449,75 @@
       "valueChains": [],
       "kpis": [],
       "researchType": null
+    },
+    {
+      "slug": "bank-buyback-vs-cancellation",
+      "route": "/articles/bank-buyback-vs-cancellation",
+      "industries": [
+        "financials-value-up"
+      ],
+      "theses": [
+        "korea-value-up"
+      ],
+      "companies": [],
+      "valueChains": [
+        "banking-profitability",
+        "capital-adequacy",
+        "shareholder-return"
+      ],
+      "kpis": [
+        "CET1",
+        "ROE",
+        "DPS",
+        "PBR"
+      ],
+      "researchType": "explainer"
+    },
+    {
+      "slug": "bank-dividend-six-checkpoints",
+      "route": "/articles/bank-dividend-six-checkpoints",
+      "industries": [
+        "financials-value-up"
+      ],
+      "theses": [
+        "korea-value-up"
+      ],
+      "companies": [],
+      "valueChains": [
+        "banking-profitability",
+        "capital-adequacy",
+        "shareholder-return"
+      ],
+      "kpis": [
+        "CET1",
+        "ROE",
+        "DPS",
+        "PBR"
+      ],
+      "researchType": "explainer"
+    },
+    {
+      "slug": "bank-roe-cet1-earnings-quality",
+      "route": "/articles/bank-roe-cet1-earnings-quality",
+      "industries": [
+        "financials-value-up"
+      ],
+      "theses": [
+        "korea-value-up"
+      ],
+      "companies": [],
+      "valueChains": [
+        "banking-profitability",
+        "capital-adequacy",
+        "shareholder-return"
+      ],
+      "kpis": [
+        "CET1",
+        "ROE",
+        "DPS",
+        "PBR"
+      ],
+      "researchType": "explainer"
     },
     {
       "slug": "bank-roe-cet1-guide",
@@ -1165,6 +1234,29 @@
         "NIM",
         "credit-cost",
         "shareholder-payout-ratio",
+        "PBR"
+      ],
+      "researchType": "compare"
+    },
+    {
+      "slug": "korea-financials-quarterly-snapshot-log",
+      "route": "/articles/korea-financials-quarterly-snapshot-log",
+      "industries": [
+        "financials-value-up"
+      ],
+      "theses": [
+        "korea-value-up"
+      ],
+      "companies": [],
+      "valueChains": [
+        "banking-profitability",
+        "capital-adequacy",
+        "shareholder-return"
+      ],
+      "kpis": [
+        "CET1",
+        "ROE",
+        "DPS",
         "PBR"
       ],
       "researchType": "compare"

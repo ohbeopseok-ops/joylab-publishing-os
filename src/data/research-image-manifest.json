@@ -2417,5 +2417,37 @@
         "caption": "공개 자료를 읽는 점검표입니다. 흑자 전환이나 주가를 예측하지 않습니다."
       }
     ]
+  },
+  "bank-buyback-vs-cancellation": {
+    "hero": {
+      "src": "/images/research/bank-buyback-vs-cancellation-hero.webp",
+      "alt": "결의, 취득, 보유, 소각을 나눈 네 단계 카드",
+      "caption": "JoyLab Research 제작 · 결의, 취득, 보유, 소각을 나눈 네 단계 카드."
+    },
+    "supporting": []
+  },
+  "bank-roe-cet1-earnings-quality": {
+    "hero": {
+      "src": "/images/research/bank-roe-cet1-earnings-quality-hero.webp",
+      "alt": "ROE와 CET1의 서로 다른 분모를 비교한 개념도",
+      "caption": "JoyLab Research 제작 · ROE와 CET1의 서로 다른 분모를 비교한 개념도."
+    },
+    "supporting": []
+  },
+  "korea-financials-quarterly-snapshot-log": {
+    "hero": {
+      "src": "/images/research/korea-financials-quarterly-snapshot-log-hero.webp",
+      "alt": "4대 금융지주의 2026년 3분기 추적표를 표현한 삽화",
+      "caption": "JoyLab Research 제작 · 4대 금융지주의 2026년 3분기 추적표를 표현한 삽화."
+    },
+    "supporting": []
+  },
+  "bank-dividend-six-checkpoints": {
+    "hero": {
+      "src": "/images/research/bank-dividend-six-checkpoints-hero.webp",
+      "alt": "동일한 배당금에서 주가 하락 시 배당수익률이 4%에서 5%가 되는 가상 예시",
+      "caption": "JoyLab Research 제작 · 동일한 배당금에서 주가 하락 시 배당수익률이 4%에서 5%가 되는 가상 예시."
+    },
+    "supporting": []
   }
 }
