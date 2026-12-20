@@ -43,6 +43,28 @@ All rows have baseline technical DOM PASS. R = editorial improvement/verificatio
 
 The existing homepage title is brand/category-led; do not select a final search keyword without query/page impressions and CTR. A candidate editorial change is a query-driven title only after adequate GSC recovery data. Do not make universal word-count claims or promise AI citation via llms.txt. Google explicitly says it does not use llms.txt for Search or generative AI visibility; see [Google AI optimization guide](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide?hl=ko) and [people-first content guidance](https://developers.google.com/search/docs/fundamentals/creating-helpful-content). A self-contained summary can aid readers; test it against actual retrieval and engagement rather than treating a length target as ranking requirement.
 
+### Search intent and actual AI visibility baseline
+
+GSC web queries (09/19–12/18; sorted by impressions, selected relevant rows; click / impressions / CTR / position):
+
+| Query | Clicks | Impressions | CTR | Avg position |
+|---|---:|---:|---:|---:|
+| 외국인 순매수 보는 법 | 0 | 21 | 0% | 9.4 |
+| hbm common api | 0 | 21 | 0% | 30.2 |
+| joylab | 0 | 19 | 0% | 5.9 |
+| 한국조선해양 현대중공업 차이 | 0 | 19 | 0% | 10.9 |
+| hbm | 1 | 17 | 5.9% | 58.2 |
+| 치과 ax | 0 | 12 | 0% | 10.8 |
+| aside vs playwright | 1 | 10 | 10% | 6.2 |
+| hbm asp | 0 | 10 | 0% | 5.9 |
+| 코덱스 개인 맞춤 설정 | 0 | 10 | 0% | 6.2 |
+
+These are historical candidate signals, not final keywords: sample sizes are tiny and recent impressions nearly vanished. Verify query-page match before revising titles.
+
+GSC generative AI features (beta) report, same three months: **6 clicks, 358 impressions, 1.7% CTR**. Selected page-level evidence: shipbuilding comparison 1/56, HBM introduction 1/44, US-China chip export control timeline 1/28, optical DSP/LPO/LRO 0/23, semiconductor cycle 0/15, China equipment localization 0/11. Latest 28 days (11/21–12/18): **0 clicks, 0 impressions**, no page rows. This is measured Google generative AI visibility, not cross-platform ChatGPT/Claude citations or a count of distinct citations. Track the AI report alongside web performance; do not infer zero historical AI appearance from the Readdy score.
+
+P0 coverage snapshot: 14 crawled-not-indexed (12 article URLs, ai-economics and about); 6 discovered-not-indexed (semiconductor-investing, ai-infrastructure, shipbuilding, codex, ai-power and research-map). All 20 were sitemap members.
+
 ## 3. Search visibility vs deployment timeline
 
 GSC dates below are displayed dates; GitHub commit times shown in KST. Do not equate the two time zones or infer causal attribution.
