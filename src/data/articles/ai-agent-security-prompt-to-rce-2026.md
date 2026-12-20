@@ -20,9 +20,10 @@ draft: false
 seoTitle: "AI 에이전트 보안｜프롬프트 인젝션이 RCE로 바뀌는 이유"
 series: "AI Security"
 readingTime: "약 8분"
-heroImage: "/images/research/joylab-research-default-hero.svg"
-heroAlt: "AI 에이전트의 프롬프트 인젝션과 실행 권한 위험을 분석한 JoyLab Research 대표 이미지"
-ogImage: "/images/research/joylab-research-default-hero.svg"
+heroImage: "/images/research/ai-agent-security-prompt-to-rce-2026-hero.webp"
+heroAlt: "말풍선에서 나온 빛이 황금색 권한 관문을 지나 명령 창, 파일, 클라우드 도구로 갈라지는 그림"
+heroCaption: "프롬프트가 시스템 행동이 되는 지점은 도구에 실행 권한을 부여할 때입니다. AI 생성 개념 이미지."
+ogImage: "/images/research/ai-agent-security-prompt-to-rce-2026-hero.webp"
 ---
 
 ## Research Brief
