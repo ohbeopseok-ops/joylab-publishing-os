@@ -2569,5 +2569,24 @@
         "caption": "공시 예정일과 실제 이행일을 나눠 기록합니다."
       }
     ]
+  },
+  "financials-quarterly-update-checklist": {
+    "hero": {
+      "src": "/images/research/financials-quarterly-update-checklist-hero.webp",
+      "alt": "짙은 남색 책상에 펼친 기록표와 계산기, 금속 동전",
+      "caption": "분기 실적과 주주환원 공시를 한 장에 정리하는 금융 리서치 노트. AI 생성 개념 이미지."
+    },
+    "supporting": [
+      {
+        "src": "/images/research/financials-quarterly/reading-order.svg",
+        "alt": "자본과 이익, 주주환원, 시장 가격 순서로 여섯 지표를 읽는 흐름",
+        "caption": "CET1·ROE부터 자본 여력을 보고, 배당·매입·소각을 거쳐 PBR을 읽습니다."
+      },
+      {
+        "src": "/images/research/financials-quarterly/buyback-states.svg",
+        "alt": "자사주 결의, 취득 완료, 소각 완료를 나눠 기록하는 세 단계",
+        "caption": "같은 자사주가 지나가는 세 단계입니다. 발표만으로 소각 완료로 분류하지 않습니다."
+      }
+    ]
   }
 }

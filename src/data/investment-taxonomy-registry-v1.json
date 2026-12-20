@@ -1,7 +1,7 @@
 {
   "version": 1,
   "generatedFrom": "src/data/articles + config/investment-taxonomy-v1.json",
-  "articleCount": 148,
+  "articleCount": 149,
   "records": [
     {
       "slug": "ai-agent-governance",
@@ -914,6 +914,29 @@
       "valueChains": [],
       "kpis": [],
       "researchType": null
+    },
+    {
+      "slug": "financials-quarterly-update-checklist",
+      "route": "/articles/financials-quarterly-update-checklist",
+      "industries": [
+        "financials-value-up"
+      ],
+      "theses": [
+        "korea-value-up"
+      ],
+      "companies": [],
+      "valueChains": [
+        "banking-profitability",
+        "capital-adequacy",
+        "shareholder-return"
+      ],
+      "kpis": [
+        "CET1",
+        "ROE",
+        "DPS",
+        "PBR"
+      ],
+      "researchType": "explainer"
     },
     {
       "slug": "financials-value-up-investing-guide",
