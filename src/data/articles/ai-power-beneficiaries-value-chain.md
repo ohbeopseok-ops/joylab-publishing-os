@@ -22,8 +22,9 @@ investmentTheses:
   - ai-capex
   - power-supercycle
 investmentResearchType: "explainer"
-heroImage: "/images/research/joylab-research-default-hero.svg"
-heroAlt: "유틸리티 발전 송전 변압기 전력기기 데이터센터를 연결한 AI 전력 밸류체인 JoyLab 대표 이미지"
+heroImage: "/images/research/ai-power-beneficiaries-value-chain-hero.webp"
+heroAlt: "발전소에서 송전망과 변전소를 거쳐 데이터센터로 이어지는 AI 전력 인프라"
+ogImage: "/images/research/ai-power-beneficiaries-value-chain-hero.webp"
 ---
 
 AI 데이터센터가 늘어난다고 모든 전력 관련 기업이 같은 방식으로 수혜를 받는 것은 아닙니다.
