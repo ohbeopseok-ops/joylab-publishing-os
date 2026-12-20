@@ -124,3 +124,9 @@ body.focus-reading .mobile-after-article-cta,body.focus-reading .mobile-after-ar
  .research-main>.research-v2-content{order:2}
  .research-main>.article-trust{order:3}
 }
+
+/* Keep semantic prose list markers visible despite layout resets. */
+.research-v2-content .article-body ul{list-style:disc outside;padding-inline-start:1.45rem}
+.research-v2-content .article-body ol{list-style:decimal outside;padding-inline-start:1.45rem}
+.research-v2-content .article-body :is(ul,ol)>li{display:list-item;padding-inline-start:.1rem}
+.research-v2-content .article-body :is(ul,ol)>li::marker{color:var(--research-ink,#0b1f4d)}
