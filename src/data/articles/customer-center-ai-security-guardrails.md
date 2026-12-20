@@ -11,9 +11,11 @@ draft: false
 seoTitle: "고객센터 AI 보안 가이드｜PII SOP 환각 5단계 통제"
 series: "고객센터 AX 리서치"
 seriesOrder: 2
-heroImage: "/images/research/joylab-research-default-hero.svg"
-heroAlt: "고객센터 AI 보안 가이드｜PII·SOP·환각을 동시에 통제하는 5단계 — JoyLab Research"
+heroImage: "/images/research/customer-center-ai-security-guardrails-hero.webp"
+heroAlt: "상담용 헤드셋 옆에 일부 정보가 가려진 메시지 카드와 검수 단계가 이어진 모습"
+heroCaption: "상담용 AI에서는 개인정보를 가리는 것부터 근거 확인·승인·기록까지 이어져야 합니다. AI 생성 개념 이미지."
 readingTime: "약 7분"
+ogImage: "/images/research/customer-center-ai-security-guardrails-hero.webp"
 ---
 
 고객센터 AI의 위험은 모델 자체보다 **입력·근거·권한·출력·기록이 섞일 때** 커집니다.
