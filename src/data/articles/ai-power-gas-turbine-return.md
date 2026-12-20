@@ -15,6 +15,10 @@ draft: false
 seoTitle: "가스터빈이 다시 중요해진 이유｜AI 데이터센터 전력 투자 핵심"
 series: "AI 전력 투자 가이드"
 readingTime: "약 9분"
+heroImage: "/images/research/ai-power-gas-turbine-return-hero.webp"
+heroAlt: "복합화력 발전에 쓰이는 산업용 가스터빈의 금속 회전 날개와 정비 설비"
+heroCaption: "주제를 설명하기 위해 제작한 콘셉트 이미지이며 실제 시설을 촬영한 사진이 아닙니다."
+ogImage: "/images/research/ai-power-gas-turbine-return-hero.webp"
 ---
 
 AI 데이터센터 투자가 커질수록 시장의 관심은 GPU와 HBM을 넘어 **전력을 실제로 만들어내는 설비**로 이동합니다.

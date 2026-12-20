@@ -18,10 +18,11 @@ draft: false
 seoTitle: "AI 시대 해저 광케이블이 중요한 이유｜GPU·데이터센터·클라우드 연결"
 series: "글로벌 인터넷 인프라"
 seriesOrder: 4
-heroImage: "/images/research/global-connectivity/submarine-cables-ai-infrastructure-hero.svg"
-heroAlt: "AI 데이터센터와 클라우드 리전, 해저 광케이블의 글로벌 연결 구조를 설명하는 JoyLab Research 대표 이미지"
-ogImage: "/images/research/global-connectivity/submarine-cables-ai-infrastructure-hero.svg"
+heroImage: "/images/research/submarine-cables-ai-infrastructure-hero.webp"
+heroAlt: "해저 통신을 연결하는 광섬유 케이블과 바닷속 경로"
+ogImage: "/images/research/submarine-cables-ai-infrastructure-hero.webp"
 readingTime: "약 9분"
+heroCaption: "주제를 설명하기 위해 제작한 콘셉트 이미지이며 실제 시설을 촬영한 사진이 아닙니다."
 ---
 
 AI 경쟁은 GPU만의 경쟁이 아닙니다.
