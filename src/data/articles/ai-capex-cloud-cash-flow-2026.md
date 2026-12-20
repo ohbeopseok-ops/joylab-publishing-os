@@ -91,6 +91,8 @@ trust:
 
 AI 수요가 실재한다는 증거와 지금 투자가 적정하다는 증거는 같지 않습니다. <strong>다음에 ‘클라우드 매출 급증’이라는 제목을 보면 현금흐름표를 한 장 더 넘겨보세요.</strong> 매출이 늘어난 속도만큼 돈이 돌아오는지, 아직 회수를 기다리는 것인지가 그곳에 더 잘 드러납니다.
 
-함께 읽기: [AI 거품론 vs 컴퓨팅 슈퍼사이클](https://aijoylab.kr/articles/ai-bubble-vs-compute-supercycle-2026) · [AI Economics Research Hub](https://aijoylab.kr/guides/ai-economics)
+함께 읽기: [AI 거품론 vs 컴퓨팅 슈퍼사이클](/articles/ai-bubble-vs-compute-supercycle-2026) · [오픈AI·앤트로픽 상장과 현금소진](/articles/openai-anthropic-ipo-cash-burn-2026)
+
+가이드: [AI Economics Research Hub](/guides/ai-economics) · [AI 인프라 리서치 허브](/guides/ai-infrastructure)
 
 *공개 실적에 근거한 리서치이며 특정 종목의 매수·매도 권유가 아닙니다.*
