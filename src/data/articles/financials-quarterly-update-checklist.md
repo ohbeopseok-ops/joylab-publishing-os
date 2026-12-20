@@ -99,4 +99,4 @@ PBR: 종가 __원(기준일 __) ÷ BPS __원(기준일·산식 __) = __배
 
 > 공개 자료를 활용한 학습용 사례입니다. 종목 추천이나 목표주가를 제시하지 않으며, 투자 판단과 결과는 투자자 본인에게 있습니다.
 
-관련 글: [투자·경제 가이드](/guides/investing) · [금융·주주환원 허브](</guides/financials-value-up?utm_source=chatgpt.com>) · [은행 ROE와 CET1 보는 법](</articles/bank-roe-cet1-guide?utm_source=chatgpt.com>) · [배당·자사주 매입·소각 구분하기](</articles/total-shareholder-return-buyback-cancellation-guide?utm_source=chatgpt.com>)
+관련 글: [투자·경제 가이드](/guides/investing) · [금융·주주환원 허브](/guides/financials-value-up) · [은행 ROE와 CET1 보는 법](/articles/bank-roe-cet1-guide) · [배당·자사주 매입·소각 구분하기](/articles/total-shareholder-return-buyback-cancellation-guide)
