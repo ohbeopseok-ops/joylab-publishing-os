@@ -97,4 +97,12 @@ Physical AI는 기계가 센서로 주변을 파악하고, 판단한 뒤, 실제
 
 [JoyLab 투자 리서치 클러스터에서 자동차·로봇 관점 더 보기](/guides/investing#gap-mobility-robotics)
 
+## 자동차·로봇 투자 리서치 시리즈
+
+1. 자동차에서 Physical AI로 넘어가는 투자 지도 (현재 글)
+2. [전기차와 배터리, 물량보다 마진을 읽는 4가지 기준](/articles/ev-battery-margin-investment-checklist)
+3. [SDV와 자율주행, 자동차 구독 매출은 어디에서 확인할까](/articles/sdv-autonomy-software-subscription-economics)
+4. [휴머노이드보다 먼저 보는 산업용 로봇·액추에이터 병목](/articles/industrial-robot-actuator-gearbox-bottlenecks)
+5. [로봇·자율주행 테마의 5가지 오해와 양산 리스크](/articles/robotics-autonomy-commercialization-risk-checklist)
+
 *이 글은 산업 구조와 공개 자료 읽기를 위한 리서치이며, 특정 종목의 매수·매도 권유나 목표주가를 제시하지 않습니다.*
