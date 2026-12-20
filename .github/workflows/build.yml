@@ -365,6 +365,15 @@ jobs:
           path: qa-artifacts/adsense-policy-audit-v1
           if-no-files-found: error
 
+      - name: Upload SEO Index Quality Gate V1 report
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: seo-index-quality-v1
+          path: qa-artifacts/seo-index-quality-v1
+          if-no-files-found: warn
+          retention-days: 30
+
       - name: Upload dist artifact
         uses: actions/upload-artifact@v6
         with:
