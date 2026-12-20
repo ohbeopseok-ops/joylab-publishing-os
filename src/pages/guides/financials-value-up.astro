@@ -1,4 +1,5 @@
 ---
+import PilotReadingPath from '../../components/research/PilotReadingPath.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import FinancialsMiniResearchMap from '../../components/FinancialsMiniResearchMap.astro';
 import ResearchGraphMap from '../../components/ResearchGraphMap.astro';
@@ -55,6 +56,8 @@ const lenses = [
       </div>
     </div>
   </header>
+
+  <div class="fvg-wrap"><PilotReadingPath topic="financials" articles={all} start="financials-value-up-investing-guide" compare="korea-financial-holdings-compare" /></div>
 
   <main class="fvg-main">
     <div class="fvg-wrap">
