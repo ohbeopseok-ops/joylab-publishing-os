@@ -55,5 +55,12 @@
         "caption": "Giant Score는 매수 신호가 아니라 가격·거래량·수급을 재확인하는 Pre-Gate입니다."
       }
     ]
+  },
+  "ai-agent-security-prompt-to-rce-2026": {
+    "hero": {
+      "src": "/images/research/ai-agent-security-prompt-to-rce-2026-hero.webp",
+      "alt": "말풍선에서 나온 빛이 황금색 권한 관문을 지나 명령 창, 파일, 클라우드 도구로 갈라지는 그림",
+      "caption": "프롬프트가 시스템 행동이 되는 지점은 도구에 실행 권한을 부여할 때입니다. AI 생성 개념 이미지."
+    }
   }
 }
