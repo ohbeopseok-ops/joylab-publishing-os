@@ -2417,5 +2417,81 @@
         "caption": "공개 자료를 읽는 점검표입니다. 흑자 전환이나 주가를 예측하지 않습니다."
       }
     ]
+  },
+  "ai-data-center-power-to-cash-map": {
+    "hero": {
+      "src": "/images/research/ai-data-center-power-to-cash-map-hero.webp",
+      "alt": "데이터센터와 전력망이 만나는 캠퍼스를 위에서 내려다본 모습",
+      "caption": "주제를 설명하기 위해 AI로 제작한 콘셉트 이미지입니다. 실제 특정 시설을 촬영한 사진이 아닙니다."
+    },
+    "supporting": [
+      {
+        "src": "/images/research/ai-data-center-power-to-cash-map-stages.svg",
+        "alt": "구간별 핵심 경로: 수요, 전력 조달, 계통 연결, 확정 납품, 현금 회수",
+        "caption": "수요 → 전력 조달 → 계통 연결 → 확정 납품 → 현금 회수"
+      },
+      {
+        "src": "/images/research/ai-data-center-power-to-cash-map-checks.svg",
+        "alt": "투자 판단에서 분리할 기준: 발표, 연결, 수금",
+        "caption": "발표 → 연결 → 수금"
+      }
+    ]
+  },
+  "nuclear-smr-gas-power-comparison": {
+    "hero": {
+      "src": "/images/research/nuclear-smr-gas-power-comparison-hero.webp",
+      "alt": "강변의 원전 냉각탑과 가스발전 설비를 함께 바라본 모습",
+      "caption": "주제를 설명하기 위해 AI로 제작한 콘셉트 이미지입니다. 실제 특정 시설을 촬영한 사진이 아닙니다."
+    },
+    "supporting": [
+      {
+        "src": "/images/research/nuclear-smr-gas-power-comparison-stages.svg",
+        "alt": "구간별 핵심 경로: 대형 원전, SMR, 가스터빈, 재생·저장",
+        "caption": "대형 원전 → SMR → 가스터빈 → 재생·저장"
+      },
+      {
+        "src": "/images/research/nuclear-smr-gas-power-comparison-checks.svg",
+        "alt": "투자 판단에서 분리할 기준: 가동일, 공급 능력, 인도 비용",
+        "caption": "가동일 → 공급 능력 → 인도 비용"
+      }
+    ]
+  },
+  "grid-ess-backlog-quality": {
+    "hero": {
+      "src": "/images/research/grid-ess-backlog-quality-hero.webp",
+      "alt": "변전소의 초고압 변압기와 컨테이너형 배터리 에너지저장장치",
+      "caption": "주제를 설명하기 위해 AI로 제작한 콘셉트 이미지입니다. 실제 특정 시설을 촬영한 사진이 아닙니다."
+    },
+    "supporting": [
+      {
+        "src": "/images/research/grid-ess-backlog-quality-stages.svg",
+        "alt": "구간별 핵심 경로: 신규 수주, 부문 마진, 납기, 현금 회수",
+        "caption": "신규 수주 → 부문 마진 → 납기 → 현금 회수"
+      },
+      {
+        "src": "/images/research/grid-ess-backlog-quality-checks.svg",
+        "alt": "투자 판단에서 분리할 기준: 출하, 검수, 수금",
+        "caption": "출하 → 검수 → 수금"
+      }
+    ]
+  },
+  "nuclear-supply-chain-uranium-enrichment-epc": {
+    "hero": {
+      "src": "/images/research/nuclear-supply-chain-uranium-enrichment-epc-hero.webp",
+      "alt": "원전 기자재 제조 현장의 밀봉 운송 용기와 대형 금속 부품",
+      "caption": "주제를 설명하기 위해 AI로 제작한 콘셉트 이미지입니다. 실제 특정 시설을 촬영한 사진이 아닙니다."
+    },
+    "supporting": [
+      {
+        "src": "/images/research/nuclear-supply-chain-uranium-enrichment-epc-stages.svg",
+        "alt": "구간별 핵심 경로: 채굴, 변환·농축, 핵심 기자재, EPC",
+        "caption": "채굴 → 변환·농축 → 핵심 기자재 → EPC"
+      },
+      {
+        "src": "/images/research/nuclear-supply-chain-uranium-enrichment-epc-checks.svg",
+        "alt": "투자 판단에서 분리할 기준: 원가 변경, 청구, 회수",
+        "caption": "원가 변경 → 청구 → 회수"
+      }
+    ]
   }
 }
