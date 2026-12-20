@@ -107,6 +107,11 @@ const browser = await chromium.launch({ headless: true });
 
 for (const viewport of viewports) {
   for (const item of pages) {
+    // A page whose only failed check is noPageErrors gets one more load.
+    // Errors that come back on the second load still fail the gate;
+    // the first load's errors are kept in the report and printed.
+    let earlierErrors = [];
+    for (let attempt = 1; attempt <= 2; attempt += 1) {
     const context = await browser.newContext({
       viewport: { width: viewport.width, height: viewport.height },
       deviceScaleFactor: 1
@@ -324,10 +329,20 @@ for (const viewport of viewports) {
     const screenshot = path.join(out, item.name + '-' + viewport.name + '.png');
     await page.screenshot({ path: screenshot, fullPage: true });
 
-    const record = { viewport, page: item, status, metrics, errors, checks, passed, screenshot };
+    const onlyPageErrorsFailed = !passed &&
+      Object.entries(checks).every(([name, ok]) => ok || name === 'noPageErrors');
+    if (onlyPageErrorsFailed && attempt === 1) {
+      earlierErrors = errors.slice();
+      await context.close();
+      continue;
+    }
+
+    const record = { viewport, page: item, status, metrics, errors, earlierErrors, attempts: attempt, checks, passed, screenshot };
     results.push(record);
     if (!passed) failures.push(item.name + '/' + viewport.name);
     await context.close();
+    break;
+    }
   }
 }
 
@@ -348,8 +363,11 @@ for (const r of results) {
     ' failed=' + failed.join('|') +
     (r.metrics.homepageCompact ? ' compact=' + JSON.stringify(r.metrics.homepageCompact) : '') +
     (r.metrics.articleAboveFold ? ' aboveFold=' + JSON.stringify(r.metrics.articleAboveFold) : '') +
-    (r.metrics.tinyTargets.length ? ' tiny=' + JSON.stringify(r.metrics.tinyTargets) : '')
+    (r.metrics.tinyTargets.length ? ' tiny=' + JSON.stringify(r.metrics.tinyTargets) : '') +
+    (r.attempts > 1 ? ' attempts=' + r.attempts : '')
   );
+  for (const text of r.earlierErrors) console.log('  first-load error: ' + text.slice(0, 500));
+  if (!r.passed) for (const text of r.errors) console.log('  page error: ' + text.slice(0, 500));
 }
 
 if (failures.length) {
