@@ -76,6 +76,8 @@ trust: {"author":"JoyLab","authorPerspective":"공개 공시를 기준일, 계�
 
 앞으로 정정으로 효력을 잃은 이전 값·예정일은 **INVALIDATED(정정·폐기)**로 남기고, 대체 값과 근거 링크를 같은 행에 붙입니다. 다음 검토는 KB 후속 소각 공시와 2026년 연간 실적 발표입니다. 달력이 아직 확정되지 않은 발표일은 임의로 적지 않습니다. 지주별 장기 비교는 [4대 금융지주 비교](/articles/korea-financial-holdings-compare), 기록 순서와 후속 글은 [금융·주주환원 허브](/guides/financials-value-up)에서 확인할 수 있습니다.
 
+[투자·경제 가이드](/guides/investing)에서 다른 산업 리서치도 이어 볼 수 있습니다.
+
 해석이 처음이라면 [5편: 배당 체크포인트](/articles/bank-dividend-six-checkpoints)부터, 자사주 상태 확인은 [2편: 자사주 공시 읽기](/articles/bank-buyback-vs-cancellation)부터 읽을 수 있습니다.
 
 > 투자 유의: 숫자는 명시된 기간과 확인일 기준입니다. 향후 정정과 공시 변경이 있을 수 있으며 투자 판단과 결과에 대한 책임은 투자자 본인에게 있습니다.
