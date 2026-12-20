@@ -16,6 +16,7 @@ const sequence = [
 
 const collection = (await getCollection('articles')).filter((item) => !item.data.draft);
 const byId = new Map(collection.map((item) => [item.id, item]));
+const followUp = byId.get('ai-capex-cloud-cash-flow-2026');
 const steps = sequence.map((entry) => ({ ...entry, article: byId.get(entry.id) })).filter((entry) => entry.article);
 ---
 <BaseLayout
@@ -134,6 +135,9 @@ const steps = sequence.map((entry) => ({ ...entry, article: byId.get(entry.id) }
                 <div class="sg-card__role">{role}</div>
                 <h3><a href={`/articles/${article!.id}`}>{article!.data.title}</a></h3>
                 <p>{note}</p>
+                {index === 0 && followUp && (
+                  <p><strong>후속편 · 2026.12.20</strong><br /><a href={`/articles/${followUp.id}`}>{followUp.data.title} →</a></p>
+                )}
                 <div class="sg-card__foot">
                   {article!.data.tags.slice(0, 3).map((tag) => <span>#{tag}</span>)}
                   <a class="sg-card__cta" href={`/articles/${article!.id}`}>{index === 0 ? '핵심 논지부터 읽기 →' : '리서치 읽기 →'}</a>

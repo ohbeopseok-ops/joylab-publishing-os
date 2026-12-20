@@ -2303,5 +2303,24 @@
         "caption": "수주가 납품과 마진, 현금 회수로 이어지는지 각사 공시에서 확인합니다."
       }
     ]
+  },
+  "ai-capex-cloud-cash-flow-2026": {
+    "hero": {
+      "src": "/images/research/ai-capex-cloud-cash-flow-2026.webp",
+      "alt": "짙은 남색 서버 랙에서 나온 황금빛 선이 매출을 지나 현금흐름으로 이어지는 개념도",
+      "caption": "설비에 현금을 쓰는 날과 고객에게서 현금을 받는 날은 다릅니다. JoyLab 개념 일러스트."
+    },
+    "supporting": [
+      {
+        "src": "/images/research/ai-capex-cloud-cash-flow-2026-quarter.svg",
+        "alt": "2026년 9월 말 종료 분기 전사 영업현금흐름에서 현금 설비지출을 뺀 차액: Alphabet −91억 달러, Microsoft +186억 달러, Amazon −348억 달러.",
+        "caption": "각 회사 공시 기준 전사 영업현금흐름에서 현금 유형자산 취득액을 차감한 값입니다. AI 부문 수익률이 아닙니다."
+      },
+      {
+        "src": "/images/research/ai-capex-cloud-cash-flow-2026-timing.svg",
+        "alt": "현금 설비지출, 가동 가능 시점부터 감가상각, 매출 인식과 대금 회수는 각각 다른 시점입니다.",
+        "caption": "투자·비용 인식·매출과 대금 회수는 다른 사건입니다. 순서와 간격은 계약과 운용 조건에 따라 달라집니다."
+      }
+    ]
   }
 }
