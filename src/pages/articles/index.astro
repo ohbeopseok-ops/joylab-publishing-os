@@ -1,5 +1,7 @@
 ---
+import ResearchArchive from '../../components/research/ResearchArchive.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import "../../styles/interactive.css";
 import { getCollection } from 'astro:content';
 import '../../styles/homepage-v2.css';
 import '../../styles/homepage-v2-fidelity.css';
@@ -58,33 +60,7 @@ const pillars = [
       </div>
     </section>
 
-    <section class="home-archive" id="all-research">
-      <div class="home-section-head">
-        <div class="home-section-title">
-          <div>
-            <h2>전체 리서치</h2>
-            <p>최신순으로 {articles.length}개의 공개 리서치를 제공합니다.</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="grid">
-        {articles.map((article, index) => (
-          <a class={`card article-card ${index === 0 ? 'card-accent' : ''}`} href={`/articles/${article.id}`}>
-            <div class="card-top">
-              <div class="meta">{article.data.category}</div>
-              <span>{article.data.readingTime ?? '약 6분'}</span>
-            </div>
-            <h3>{article.data.cardTitle ?? article.data.title}</h3>
-            <p>{article.data.cardDescription ?? article.data.description}</p>
-            <div class="card-footer">
-              <span>{article.data.series ?? article.data.publishedAt.toLocaleDateString('ko-KR')}</span>
-              <b>→</b>
-            </div>
-          </a>
-        ))}
-      </div>
-    </section>
+    <ResearchArchive articles={articles} id="all-research" />
   </div>
 
   <script type="application/ld+json" set:html={JSON.stringify({
