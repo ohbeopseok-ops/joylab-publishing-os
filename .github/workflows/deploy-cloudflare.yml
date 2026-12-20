@@ -16,6 +16,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - name: Setup Node
         uses: actions/setup-node@v7
@@ -40,6 +42,11 @@ jobs:
       - name: Build Astro site
         id: build_site
         run: npm run build
+
+      - name: Research Image Gate before production deployment
+        env:
+          RESEARCH_IMAGE_BASE_SHA: ${{ github.event.before }}
+        run: node scripts/check-research-images.mjs --materialized
 
       # Keep the published PDF available on every deploy. Generate it only on a cold cache
       # or when its source/generator/font/dependency input changes.
