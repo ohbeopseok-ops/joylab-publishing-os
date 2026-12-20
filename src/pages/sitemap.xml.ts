@@ -36,6 +36,7 @@ export async function GET({ site }: { site: URL }) {
     '/briefing',
     '/briefing/etf',
     '/briefing/videos',
+    '/briefing/radar',
     '/research-map',
     '/guides/investing',
     '/guides/financials-value-up',

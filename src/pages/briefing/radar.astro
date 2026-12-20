@@ -1,0 +1,427 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import '../../styles/briefing-radar.css';
+
+const DISCLAIMER =
+  '본 화면은 투자 권유가 아니며, 공개 종가 기반의 이동평균선 기술 지표 참고 자료입니다. 모든 투자 판단과 책임은 본인에게 있습니다.';
+
+type RadarItem = {
+  code: string;
+  name: string;
+  price: number;
+  change: number;
+  change_pct: number;
+  ma60: number;
+  gap_pct: number;
+  ret_1m: number;
+  ret_3m: number;
+  rs_1m: number;
+  rs_3m: number;
+  atr14: number;
+  atr_pct: number;
+  atr_ref: number;
+  status: string;
+  cat: 'near' | 'ext' | 'below' | 'deep';
+  tags: string[];
+  tag_kinds: string[];
+  spark_c: number[];
+  spark_m: number[];
+};
+
+type RadarData = {
+  as_of: string;
+  as_of_label: string;
+  total: number;
+  counts: { all: number; near: number; ext: number; watch: number; below: number; deep: number };
+  breadth: {
+    above_count: number;
+    above_pct: number;
+    regime_label: string;
+    kospi200_gap_pct: number;
+    kospi200_price: number;
+    kospi200_ma200: number;
+  };
+  items: RadarItem[];
+};
+
+// Single public source of truth: /public/data/scanner-public.json (public-safe fields only).
+const dataPath = path.join(process.cwd(), 'public', 'data', 'scanner-public.json');
+const data = JSON.parse(fs.readFileSync(dataPath, 'utf8')) as RadarData;
+
+// Default order = 이격도 높은순 (static HTML order matches default sort)
+const items = [...data.items].sort((a, b) => b.gap_pct - a.gap_pct);
+const counts = data.counts;
+const breadth = data.breadth;
+
+const computedCounts = {
+  all: items.length,
+  near: items.filter((x) => x.cat === 'near').length,
+  ext: items.filter((x) => x.cat === 'ext').length,
+  watch: items.filter((x) => x.cat === 'below' || x.cat === 'deep').length,
+  below: items.filter((x) => x.cat === 'below').length,
+  deep: items.filter((x) => x.cat === 'deep').length
+};
+for (const key of Object.keys(computedCounts) as (keyof typeof computedCounts)[]) {
+  if (computedCounts[key] !== counts[key]) {
+    throw new Error(`scanner-public.json counts.${key} (${counts[key]}) != computed (${computedCounts[key]})`);
+  }
+}
+
+const CAT_BADGE: Record<RadarItem['cat'], string> = {
+  near: '60일선 근접 (0~3%)',
+  ext: '이격 확대 (+5%↑)',
+  below: '60일선 하회',
+  deep: '이격 심화'
+};
+
+function esc(value: string) {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function comma(n: number) {
+  return Math.round(n).toLocaleString('en-US');
+}
+
+function pctText(x: number, digits = 2) {
+  const s = Math.abs(x).toFixed(digits);
+  if (x > 0) return `+${s}%`;
+  if (x < 0) return `−${s}%`;
+  return `0.${'0'.repeat(digits)}%`;
+}
+
+function changeHtml(chg: number, chgPct: number) {
+  if (chg > 0) return `<span class="s-change up">▲ ${comma(chg)} (+${Math.abs(chgPct).toFixed(2)}%)</span>`;
+  if (chg < 0) return `<span class="s-change down">▼ ${comma(Math.abs(chg))} (−${Math.abs(chgPct).toFixed(2)}%)</span>`;
+  return '<span class="s-change flat">보합 (0.00%)</span>';
+}
+
+function retClass(x: number) {
+  if (x > 0) return 'up';
+  if (x < 0) return 'down';
+  return 'flat';
+}
+
+function sparkSvg(c: number[], m: number[]) {
+  const n = c.length;
+  const W = 104;
+  const H = 44;
+  const P = 4;
+  const vals = [...c, ...m];
+  const lo = Math.min(...vals);
+  const hi = Math.max(...vals);
+  const rng = hi - lo || 1;
+  const pts = (series: number[]) =>
+    series.map((v, i) => {
+      const x = P + ((W - 2 * P) * i) / (n - 1);
+      const y = P + (H - 2 * P) * (1 - (v - lo) / rng);
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    });
+  const pc = pts(c);
+  const pm = pts(m);
+  const pathC = 'M' + pc.join(' L');
+  const pathM = 'M' + pm.join(' L');
+  const [lx, ly] = pc[pc.length - 1].split(',');
+  return (
+    `<svg class="spark" viewBox="0 0 ${W} ${H}" aria-hidden="true">` +
+    `<path class="spark-ma" d="${pathM}"/>` +
+    `<path class="spark-px" d="${pathC}"/>` +
+    `<circle class="spark-dot" cx="${lx}" cy="${ly}" r="2.8"/>` +
+    `</svg>`
+  );
+}
+
+const ZERO = (20 / 35) * 100; // zero line (%) on a −20% ~ +15% scale
+const SCALE = 100 / 35; // % of track per 1% gap
+
+function gaugeHtml(gap: number, cat: RadarItem['cat']) {
+  const pos = (g: number) => Math.max(0, Math.min(100, ZERO + g * SCALE));
+  const dot = pos(gap);
+  const left = gap >= 0 ? ZERO : dot;
+  const width = gap >= 0 ? Math.max(0, dot - ZERO) : Math.max(0, ZERO - dot);
+  const fill = width > 0.3 ? `<span class="g-fill ${cat}" style="left:${left.toFixed(2)}%;width:${width.toFixed(2)}%"></span>` : '';
+  return (
+    '<div class="gauge">' +
+    '  <div class="g-row"><span class="g-label">60일선 이격도</span>' +
+    `<span class="g-val ${cat}">${pctText(gap)}</span></div>` +
+    '  <div class="g-track">' +
+    '    <span class="g-zero"></span>' +
+    `    ${fill}` +
+    `    <span class="g-dot ${cat}" style="left:${dot.toFixed(2)}%"></span>` +
+    '  </div>' +
+    '  <div class="g-scale">' +
+    '    <span class="first" style="left:0%">−20%</span>' +
+    '    <span style="left:28.57%">−10%</span>' +
+    '    <span style="left:57.14%">0</span>' +
+    '    <span style="left:71.43%">+5%</span>' +
+    '    <span class="last" style="left:100%">+15%</span>' +
+    '  </div>' +
+    '</div>'
+  );
+}
+
+function cardHtml(it: RadarItem) {
+  const name = esc(it.name);
+  const code = esc(it.code);
+  const cat = it.cat;
+  const tags = it.tags
+    .map((label, i) => `<span class="tag${it.tag_kinds[i] === 'core8' ? ' core' : ''}">${esc(label)}</span>`)
+    .join('');
+  const tagsHtml = tags ? `<div class="s-tags">${tags}</div>` : '';
+  const atrTitle = `ATR(14) ${comma(it.atr14)}원 · 변동성 ${it.atr_pct.toFixed(2)}% · 자동 매매·권유 아님, 변동성 참고 지표`;
+  return (
+    `<article class="stock" data-code="${code}" data-name="${name}" data-cat="${cat}" ` +
+    `data-gap="${it.gap_pct.toFixed(4)}" data-ret1m="${it.ret_1m.toFixed(4)}" ` +
+    `data-search="${name.toLowerCase()} ${code}">` +
+    '  <div class="s-head">' +
+    '    <div class="s-id">' +
+    `      <h3 class="s-name">${name}<span class="s-code">${code}</span></h3>` +
+    `      ${tagsHtml}` +
+    '    </div>' +
+    `    <span class="badge ${cat}">${CAT_BADGE[cat]}</span>` +
+    '  </div>' +
+    '  <div class="s-price-row">' +
+    `    <div class="s-price">${comma(it.price)}<small>원</small></div>` +
+    `    ${changeHtml(it.change, it.change_pct)}` +
+    `    ${sparkSvg(it.spark_c, it.spark_m)}` +
+    '  </div>' +
+    `  ${gaugeHtml(it.gap_pct, cat)}` +
+    '  <dl class="metrics">' +
+    `    <div><dt>60일선</dt><dd>${comma(it.ma60)}원</dd></div>` +
+    `    <div><dt>1M 수익률</dt><dd class="${retClass(it.ret_1m)}">${pctText(it.ret_1m)}</dd></div>` +
+    `    <div><dt>1.5 ATR 참고선</dt><dd title="${esc(atrTitle)}">${comma(it.atr_ref)}원</dd></div>` +
+    '  </dl>' +
+    '</article>'
+  );
+}
+
+const nearItems = items.filter((it) => it.cat === 'near');
+const abovePctText = breadth.above_pct.toFixed(1);
+const aboveLine = `${counts.all}종목 중 ${breadth.above_count}종목 (${breadth.above_count}/${counts.all})`;
+const kGap = Math.abs(breadth.kospi200_gap_pct);
+const summarySub2 = `KOSPI 200 200일선 대비 ${breadth.kospi200_gap_pct < 0 ? '−' : '+'}${kGap.toFixed(2)}%`;
+
+const pageTitle = `60일선 레이더 — ${data.as_of_label} 기준 | JoyLab`;
+const pageDescription = `공개 일봉 종가 기준으로 ${data.total}개 관찰 종목의 60일선 이격도와 1개월 수익률, 1.5 ATR 변동성 참고선을 한 화면에 정리했습니다. 매일 장 마감 후 갱신합니다.`;
+---
+
+<BaseLayout title={pageTitle} description={pageDescription} canonical="https://aijoylab.kr/briefing/radar" bodyClass="radar-page">
+  <div class="container">
+
+    <section class="page-head">
+      <p class="eyebrow">JOYLAB 60-DAY LINE SIGNAL</p>
+      <div class="title-row">
+        <h1>60일선 레이더</h1>
+      </div>
+      <p class="lead">
+        공개 일봉 종가 기준으로 {data.total}개 관찰 종목의 60일선 이격도와 1개월 수익률, 1.5 ATR 변동성 참고선을 한 화면에 정리했습니다. 매일 장 마감 후 갱신합니다.
+      </p>
+      <p class="meta-line">기준: {data.as_of_label} · 공개 관찰 {data.total}종목 · 60일선 이격도 · 1M 수익률 · 1.5 ATR 참고선</p>
+    </section>
+
+    <div class="notice" role="note">
+      <b>안내</b>
+      <p>{DISCLAIMER}</p>
+    </div>
+
+    <section class="summary" aria-label="시장 요약">
+      <article class="sum-card">
+        <div class="sum-label">60일선 위 비율</div>
+        <div class="sum-value">{abovePctText}<small>%</small></div>
+        <div class="sum-sub">{aboveLine}</div>
+        <div class="sum-bar" aria-hidden="true"><i style={`width:${abovePctText}%`}></i></div>
+      </article>
+      <article class="sum-card">
+        <div class="sum-label">시장 체제</div>
+        <div class="sum-value text"><span class="rdot" aria-hidden="true"></span>{breadth.regime_label}</div>
+        <div class="sum-sub">{summarySub2}</div>
+      </article>
+      <article class="sum-card span">
+        <div class="sum-label">60일선 근접 (0~3%)</div>
+        <div class="sum-value">{counts.near}<small>종목</small></div>
+        <div class="sum-sub" set:html={nearItems.map((x) => `<span class="nm">${esc(x.name)}</span>`).join(' · ')}></div>
+      </article>
+    </section>
+
+    <section class="list-section" aria-label="관찰 종목 필터와 정렬">
+      <div class="list-head">
+        <div class="home-section-title"><h2>관찰 종목</h2></div>
+        <p class="result-line"><strong id="resultCount">{counts.all}</strong>종목 표시 중 · <span class="ord" id="orderLabel">이격도 높은순</span></p>
+      </div>
+      <div class="controls">
+        <div class="tabs" role="group" aria-label="상태 필터">
+          <button type="button" class="tab on" data-cat="all" aria-pressed="true">전체 <em>{counts.all}</em></button>
+          <button type="button" class="tab" data-cat="near" aria-pressed="false">60일선 근접 <em>{counts.near}</em></button>
+          <button type="button" class="tab" data-cat="ext" aria-pressed="false">이격 확대 <em>{counts.ext}</em></button>
+          <button type="button" class="tab" data-cat="watch" aria-pressed="false">하회·관찰 <em>{counts.watch}</em></button>
+        </div>
+        <div class="tools">
+          <label class="search" for="searchInput">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.5 4.5"></path></svg>
+            <input id="searchInput" type="search" placeholder="종목명 또는 6자리 코드 검색" autocomplete="off" aria-label="종목 검색" />
+          </label>
+          <div class="sort" role="group" aria-label="정렬">
+            <button type="button" class="sort-btn on" data-sort="gap" aria-pressed="true">이격도순</button>
+            <button type="button" class="sort-btn" data-sort="ret1m" aria-pressed="false">1M 수익률순</button>
+            <button type="button" class="dir-btn" id="dirBtn" aria-label="정렬 방향: 높은순">높은순 ↓</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="list" id="stockList" aria-label={`60일선 관찰 ${counts.all}종목`}>
+      {items.map((it) => <Fragment set:html={cardHtml(it)} />)}
+      <div class="empty" id="emptyState" hidden>
+        <b>검색 결과가 없습니다</b>
+        <p>다른 종목명이나 6자리 코드를 입력해 보세요.</p>
+        <button type="button" id="resetBtn">필터 초기화</button>
+      </div>
+    </div>
+
+    <section class="cta" aria-label="업데이트 안내">
+      <div>
+        <span class="cta-kicker">매일 장 마감 후 업데이트</span>
+        <h2>종가 기준 60일선 레이더를 매일 갱신합니다</h2>
+        <p>JoyLab 유튜브와 일일 시황 브리핑에서 같은 기준의 시장 해설도 함께 만나보세요.</p>
+      </div>
+      <div class="cta-actions">
+        <a class="btn primary" href="https://www.youtube.com/@JoyLabResearchKR" target="_blank" rel="noopener">JoyLab 유튜브 보기</a>
+        <a class="btn ghost" href="/briefing">일일 시황 브리핑 보기</a>
+      </div>
+    </section>
+
+    <section class="guide" aria-label="상태 구분과 지표 정의">
+      <div class="guide-grid">
+        <div>
+          <h3>상태 구분</h3>
+          <div class="legend">
+            <div class="lg"><span class="badge near">60일선 근접 (0~3%)</span><span>60일선 위, 이격도 0~3% 구간</span></div>
+            <div class="lg"><span class="badge ext">이격 확대 (+5%↑)</span><span>60일선 위, 이격도 +5% 이상 구간</span></div>
+            <div class="lg"><span class="badge below">60일선 하회</span><span>60일선 아래, 이격도 −10% ~ 0% 구간</span></div>
+            <div class="lg"><span class="badge deep">이격 심화</span><span>60일선 대비 이격도 −10% 미만</span></div>
+          </div>
+        </div>
+        <div>
+          <h3>지표 정의</h3>
+          <ul class="defs">
+            <li><b>60일선</b> — 최근 60거래일 종가 단순이동평균</li>
+            <li><b>이격도</b> — (종가 − 60일선) ÷ 60일선 × 100</li>
+            <li><b>1M 수익률</b> — 최근 21거래일 종가 기준 수익률</li>
+            <li><b>1.5 ATR 참고선</b> — 종가 − 1.5 × ATR(14) · 자동 매매·권유 아님, 변동성 참고 지표</li>
+            <li><b>미니 차트</b> — 파랑: 최근 60거래일 종가, 회색: 60일선</li>
+          </ul>
+        </div>
+      </div>
+      <p class="disclaimer-text"><b>투자 유의</b>{DISCLAIMER}</p>
+    </section>
+
+  </div>
+</BaseLayout>
+
+<script is:inline>
+(function(){
+  'use strict';
+  var list = document.getElementById('stockList');
+  if (!list) return;
+  var cards = Array.prototype.slice.call(list.querySelectorAll('.stock'));
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.radar-page .tab'));
+  var sortBtns = Array.prototype.slice.call(document.querySelectorAll('.radar-page .sort-btn'));
+  var dirBtn = document.getElementById('dirBtn');
+  var search = document.getElementById('searchInput');
+  var countEl = document.getElementById('resultCount');
+  var orderEl = document.getElementById('orderLabel');
+  var emptyEl = document.getElementById('emptyState');
+  var resetBtn = document.getElementById('resetBtn');
+  var state = { cat: 'all', q: '', sort: 'gap', dir: 'desc' };
+
+  function orderText(){
+    var name = state.sort === 'gap' ? '이격도' : '1M 수익률';
+    return name + (state.dir === 'desc' ? ' 높은순' : ' 낮은순');
+  }
+
+  function apply(){
+    var q = state.q.trim().toLowerCase();
+    var visible = 0;
+    cards.forEach(function(c){
+      var okCat = state.cat === 'all' || c.dataset.cat === state.cat ||
+                  (state.cat === 'watch' && (c.dataset.cat === 'below' || c.dataset.cat === 'deep'));
+      var okQ = !q || c.dataset.search.indexOf(q) !== -1;
+      c.hidden = !(okCat && okQ);
+      if (!c.hidden) visible++;
+    });
+    var key = state.sort === 'gap' ? 'gap' : 'ret1m';
+    var ordered = cards.slice().sort(function(a, b){
+      var d = parseFloat(a.dataset[key]) - parseFloat(b.dataset[key]);
+      if (state.dir === 'desc') d = -d;
+      if (d === 0) d = parseFloat(b.dataset.gap) - parseFloat(a.dataset.gap);
+      return d;
+    });
+    ordered.forEach(function(c){ list.insertBefore(c, emptyEl); });
+    countEl.textContent = String(visible);
+    emptyEl.hidden = visible !== 0;
+    orderEl.textContent = orderText();
+    dirBtn.textContent = state.dir === 'desc' ? '높은순 ↓' : '낮은순 ↑';
+    dirBtn.setAttribute('aria-label', '정렬 방향: ' + (state.dir === 'desc' ? '높은순' : '낮은순'));
+  }
+
+  tabs.forEach(function(t){
+    t.addEventListener('click', function(){
+      state.cat = t.dataset.cat;
+      tabs.forEach(function(x){
+        var on = x === t;
+        x.classList.toggle('on', on);
+        x.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      apply();
+    });
+  });
+
+  sortBtns.forEach(function(b){
+    b.addEventListener('click', function(){
+      state.sort = b.dataset.sort;
+      sortBtns.forEach(function(x){
+        var on = x === b;
+        x.classList.toggle('on', on);
+        x.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      apply();
+    });
+  });
+
+  dirBtn.addEventListener('click', function(){
+    state.dir = state.dir === 'desc' ? 'asc' : 'desc';
+    apply();
+  });
+
+  search.addEventListener('input', function(){
+    state.q = search.value;
+    apply();
+  });
+
+  resetBtn.addEventListener('click', function(){
+    state.cat = 'all';
+    state.q = '';
+    state.sort = 'gap';
+    state.dir = 'desc';
+    search.value = '';
+    tabs.forEach(function(x){
+      var on = x.dataset.cat === 'all';
+      x.classList.toggle('on', on);
+      x.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    sortBtns.forEach(function(x){
+      var on = x.dataset.sort === 'gap';
+      x.classList.toggle('on', on);
+      x.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    apply();
+  });
+
+  apply();
+})();
+</script>
