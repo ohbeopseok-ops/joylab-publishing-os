@@ -1,0 +1,38 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { archiveDate, pilotLatest, pilotTopics } from '../../lib/research-archive-pilot';
+
+interface Props {
+  topic: keyof typeof pilotTopics;
+  articles: CollectionEntry<'articles'>[];
+  start: string;
+  compare: string;
+}
+const { topic, articles, start, compare } = Astro.props;
+const last = pilotLatest(articles, topic);
+const reading = [
+  { label: '처음이라면', article: articles.find((a) => a.id === start) },
+  { label: '나란히 비교', article: articles.find((a) => a.id === compare) },
+  { label: '최근 발행·갱신', article: last },
+];
+---
+<section class="pilot-path" aria-labelledby="pilot-reading-heading">
+  <h2 id="pilot-reading-heading">이 주제는 이렇게 읽어보세요</h2>
+  <ol>{reading.map(({ label, article }) => article && (
+    <li><a href={`/articles/${article.id}`}><span>{label}</span><strong>{article.data.cardTitle ?? article.data.title}</strong>
+      {label === '최근 발행·갱신' && <small>{archiveDate(article.data.updatedAt && article.data.updatedAt > article.data.publishedAt ? article.data.updatedAt : article.data.publishedAt)}</small>}
+    </a></li>
+  ))}</ol>
+  <a class="pilot-path__more" href={`/articles?topic=${topic}#all-research`}>{pilotTopics[topic].label} 글만 모아보기 →</a>
+</section>
+<style>
+  .pilot-path { margin: 24px 0; padding: clamp(14px, 3vw, 22px); background: #f5f8fc; color: #132843; border: 1px solid #d5e2f1; border-radius: 14px; }
+  .pilot-path h2 { font-size: 1.18rem; margin: 0 0 12px; }
+  .pilot-path ol { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 9px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pilot-path li a { display: grid; align-content: start; gap: 5px; height: 100%; box-sizing: border-box; background: #fff; border: 1px solid #d5e2f1; border-radius: 10px; padding: 10px 12px; color: #132843; text-decoration: none; overflow-wrap: anywhere; }
+  .pilot-path a:hover { border-color: #2170ca; text-decoration: underline; }
+  .pilot-path li span, .pilot-path__more { font-size: .82rem; font-weight: 750; color: #1557a1; }
+  .pilot-path li strong { font-size: .93rem; }
+  .pilot-path small { color: #4d6076; }
+  @media(max-width: 620px) { .pilot-path ol { grid-template-columns: 1fr; } }
+</style>

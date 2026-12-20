@@ -1,0 +1,152 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { archiveDate, classifyPilot, pilotTopics, pilotTypes } from '../../lib/research-archive-pilot';
+
+interface Props { articles: CollectionEntry<'articles'>[]; id: string; home?: boolean }
+const { articles, id, home = false } = Astro.props;
+const tags = [...new Set(articles.flatMap((item) => item.data.tags))].sort((a, b) => a.localeCompare(b, 'ko'));
+const categories = ['전체', '투자·경제', 'AI·생산성', '성장·리더십'];
+const kinds = new Set(articles.map((article) => classifyPilot(article)?.kind));
+---
+    <section class="home-archive" id={id}>
+      <div id={home ? "investment" : undefined} class="home-section-head">
+        <div class="home-section-title"><div><h2>전체 리서치</h2><p>주제별 가이드에서 시작하거나, 최신순 목록에서 필요한 글을 찾으세요.</p></div></div>
+      </div>
+      <nav class="archive-topics" aria-label="주제별로 보기">
+        <h3>주제별로 보기</h3>
+        <div>{Object.values(pilotTopics).map(({ label, href, description }) => (
+          <a href={href}><strong>{label} 가이드 <span aria-hidden="true">↗</span></strong><span>{description}</span></a>
+        ))}</div>
+      </nav>
+      <h3 class="archive-latest-title">최신 글</h3>
+      <div class="content-finder" aria-label="콘텐츠 검색 및 필터">
+        <div class="content-finder__top">
+          <input id="content-search" class="content-search" type="search" placeholder="기업·기술·시장·업무·리더십 키워드 검색" autocomplete="off" aria-label="콘텐츠 검색" />
+          <select id="tag-filter" class="content-select" aria-label="상세 태그 선택">
+            <option value="">전체 태그</option>
+            {tags.map((tag) => <option value={tag}>{tag}</option>)}
+          </select>
+        </div>
+        <div class="archive-facets">
+          <label>주제<select id="pilot-topic-filter" class="content-select">
+            <option value="">전체 주제</option>
+            {Object.entries(pilotTopics).map(([key, topic]) => <option value={key}>{topic.label}</option>)}
+          </select></label>
+          <label>글 유형<select id="pilot-type-filter" class="content-select" aria-describedby="pilot-scope">
+            <option value="">전체 유형</option>
+            {Object.entries(pilotTypes).filter(([key]) => kinds.has(key as keyof typeof pilotTypes)).map(([key, label]) => <option value={key}>{label}</option>)}
+          </select></label>
+        </div>
+        <p id="pilot-scope" class="archive-scope">주제·글 유형 분류는 AI 전력과 금융·주주환원에 먼저 적용했습니다.</p>
+        <div class="filter-chips" role="group" aria-label="카테고리 필터">
+          {categories.map((category, index) => <button type="button" class={`filter-chip ${index === 0 ? 'is-active' : ''}`} aria-pressed={index === 0 ? "true" : "false"} data-category={category === '전체' ? '' : category}>{category}</button>)}
+        </div>
+        <div class="content-finder__foot"><span><strong id="result-count" aria-live="polite">{articles.length}</strong>개의 콘텐츠</span><button id="clear-filter" class="clear-filter" type="button">필터 초기화</button></div>
+      </div>
+      <div id="article-grid" class="grid">
+        {articles.map((article, index) => {
+          const pilot = classifyPilot(article);
+          const showUpdated = article.data.updatedAt && archiveDate(article.data.updatedAt) !== archiveDate(article.data.publishedAt) && article.data.updatedAt > article.data.publishedAt;
+          return (
+          <a class={`card article-card ${index === 0 ? 'card-accent' : ''}`} href={`/articles/${article.id}`} data-pilot-topic={pilot?.topic} data-pilot-type={pilot?.kind} data-category={article.data.category} data-tags={article.data.tags.join('|')} data-search={`${article.data.title} ${article.data.description} ${article.data.category} ${article.data.tags.join(' ')} ${article.data.series ?? ''}`}>
+            <div class="card-top"><div class="archive-card-labels">
+              {pilot ? <><span class="archive-topic-label">{pilotTopics[pilot.topic].label}</span><span class="archive-kind-label">{pilotTypes[pilot.kind]}</span></> : <span class="meta">{article.data.category}</span>}
+            </div><span>{article.data.readingTime ?? '약 6분'}</span></div>
+            <h3>{home ? article.data.title : article.data.cardTitle ?? article.data.title}</h3><p>{home ? article.data.description : article.data.cardDescription ?? article.data.description}</p>
+            <div class="card-footer"><span>{pilot ? <>
+              <time datetime={article.data.publishedAt.toISOString()}>발행 {archiveDate(article.data.publishedAt)}</time>
+              {showUpdated && article.data.updatedAt && <time datetime={article.data.updatedAt.toISOString()}>갱신 {archiveDate(article.data.updatedAt)}</time>}
+            </> : home ? article.data.series ?? 'JoyLab Research' : article.data.series ?? archiveDate(article.data.publishedAt)}</span><b>→</b></div>
+          </a>
+        ); })}
+      </div>
+      <div id="empty-results" class="empty-results">조건에 맞는 콘텐츠가 없습니다. 검색어 또는 필터를 바꿔보세요.</div>
+      <div class="load-more-wrap"><button id="load-more" class="load-more" type="button">콘텐츠 더 보기</button></div>
+      {home && <><span id="ai"></span><span id="growth"></span></>}
+    </section>
+  <script is:inline>
+    (() => {
+      const cards = Array.from(document.querySelectorAll('#article-grid > .article-card'));
+      const search = document.getElementById('content-search');
+      const tag = document.getElementById('tag-filter');
+      const categoryButtons = Array.from(document.querySelectorAll('.filter-chip[data-category]'));
+      const topic = document.getElementById('pilot-topic-filter');
+      const kind = document.getElementById('pilot-type-filter');
+      const count = document.getElementById('result-count');
+      const clear = document.getElementById('clear-filter');
+      const loadMore = document.getElementById('load-more');
+      const empty = document.getElementById('empty-results');
+      if (!search || !tag || !topic || !kind || !count || !clear || !loadMore || !empty) return;
+      const PAGE_SIZE = 9;
+      let activeCategory = '';
+      let visibleLimit = PAGE_SIZE;
+      const normalize = (value) => String(value || '').trim().toLocaleLowerCase('ko-KR');
+      const applyFilters = (resetPage = true) => {
+        if (resetPage) visibleLimit = PAGE_SIZE;
+        const query = normalize(search.value);
+        const selectedTag = tag.value;
+        const matches = cards.filter((card) => {
+          const matchesQuery = !query || normalize(card.dataset.search).includes(query);
+          const matchesCategory = !activeCategory || card.dataset.category === activeCategory;
+          const tagList = (card.dataset.tags || '').split('|');
+          const matchesTag = !selectedTag || tagList.includes(selectedTag);
+          return matchesQuery && matchesCategory && matchesTag
+            && (!topic.value || card.dataset.pilotTopic === topic.value)
+            && (!kind.value || card.dataset.pilotType === kind.value);
+        });
+        const positions = new Map(matches.map((card, index) => [card, index]));
+        cards.forEach((card) => {
+          const matchIndex = positions.get(card) ?? -1;
+          const matchesCurrent = matchIndex !== -1;
+          card.classList.toggle('is-filtered-out', !matchesCurrent);
+          card.classList.toggle('is-page-hidden', matchesCurrent && matchIndex >= visibleLimit);
+        });
+        count.textContent = String(matches.length);
+        empty.classList.toggle('is-visible', matches.length === 0);
+        loadMore.hidden = matches.length <= visibleLimit;
+      };
+      search.addEventListener('input', () => applyFilters(true));
+      tag.addEventListener('change', () => applyFilters(true));
+      topic.addEventListener('change', () => applyFilters(true));
+      kind.addEventListener('change', () => applyFilters(true));
+      const setPressed = (button, pressed) => {
+        button.classList.toggle('is-active', pressed);
+        button.setAttribute('aria-pressed', String(pressed));
+      };
+      categoryButtons.forEach((button) => button.addEventListener('click', () => {
+        activeCategory = button.dataset.category || '';
+        categoryButtons.forEach((item) => setPressed(item, item === button));
+        applyFilters(true);
+      }));
+      clear.addEventListener('click', () => {search.value='';tag.value='';topic.value='';kind.value='';activeCategory='';categoryButtons.forEach((button)=>setPressed(button,!button.dataset.category));applyFilters(true);search.focus();});
+      loadMore.addEventListener('click', () => {visibleLimit += PAGE_SIZE;applyFilters(false);});
+      const requested = new URLSearchParams(location.search).get('topic');
+      if (requested && [...topic.options].some((option) => option.value === requested)) topic.value = requested;
+      applyFilters(true);
+    })();
+  </script>
+<style>
+  .archive-topics { margin: 0 0 20px; }
+  .archive-topics h3, .archive-latest-title { color: #132843; font-size: 1rem; margin: 0 0 10px; }
+  .archive-topics > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .archive-topics a { display: grid; gap: 5px; padding: 12px 14px; border: 1px solid #d5e2f1; background: #fff; border-radius: 12px; text-decoration: none; color: #253c57; }
+  .archive-topics a:hover { border-color: #2170ca; }
+  .archive-topics a strong { color: #1557a1; }
+  .archive-topics a > span { font-size: .82rem; }
+  .archive-facets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+  .archive-facets label { display: grid; gap: 5px; color: #253c57; font-size: .82rem; font-weight: 700; min-width: 0; }
+  .archive-facets select { width: 100%; max-width: 100%; }
+  .archive-scope { margin: 8px 0 0; font-size: .76rem; color: #4d6076; }
+  .archive-card-labels { display: flex; flex-wrap: wrap; gap: 4px 6px; }
+  .card-top .archive-topic-label, .card-top .archive-kind-label { display: inline-block; padding: 2px 7px; border-radius: 5px; font-size: .75rem; font-weight: 700; }
+  .card-top .archive-topic-label { color: #174c86; background: #e7f1fc; }
+  [data-pilot-topic="financials"] .card-top .archive-topic-label { color: #1a5542; background: #e4f3ec; }
+  .card-top .archive-kind-label { color: #35475b; background: #eef1f5; }
+  .card-footer time { display: inline-block; margin-right: 8px; }
+  .article-card.is-filtered-out, .article-card.is-page-hidden, #load-more[hidden] { display: none !important; }
+  #empty-results:not(.is-visible) { display: none; }
+  @media(max-width: 520px) {
+    .archive-topics > div { grid-template-columns: 1fr; gap: 6px; }
+    .archive-facets { gap: 8px; }
+  }
+</style>
