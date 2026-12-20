@@ -1,4 +1,5 @@
 ---
+import PilotReadingPath from '../../components/research/PilotReadingPath.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import '../../styles/semiconductor-guide-v2.css';
 import '../../styles/ai-power-guide-v2.css';
@@ -73,6 +74,8 @@ const companies = companySequence.map((entry) => ({ ...entry, article: byId.get(
       </nav>
     </div>
   </section>
+
+  <div class="sg-wrap"><PilotReadingPath topic="ai-power" articles={collection} start="ai-power-next-bottleneck" compare="ai-power-value-chain-compare" /></div>
 
   <main class="sg-main" id="research-path">
     <div class="sg-wrap sg-layout">
