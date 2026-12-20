@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+  <title id="title">개인 AI 비서의 세 가지 수익 흐름</title>
+  <desc id="desc">중앙의 개인 AI 비서에서 구독료, 사용량, 거래 수수료 세 갈래 흐름이 갈라지는 개념 일러스트</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1026"/>
+      <stop offset="0.55" stop-color="#14204d"/>
+      <stop offset="1" stop-color="#1d2f6e"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffd166"/>
+      <stop offset="1" stop-color="#f59e0b"/>
+    </linearGradient>
+    <linearGradient id="teal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2dd4bf"/>
+      <stop offset="1" stop-color="#0ea5e9"/>
+    </linearGradient>
+    <linearGradient id="violet" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#c084fc"/>
+      <stop offset="1" stop-color="#6366f1"/>
+    </linearGradient>
+    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="18"/>
+    </filter>
+  </defs>
+  <rect width="1600" height="900" fill="url(#bg)"/>
+  <circle cx="800" cy="450" r="330" fill="#3b82f6" opacity="0.16" filter="url(#soft)"/>
+  <g stroke="#ffffff" stroke-opacity="0.08">
+    <path d="M0 180H1600M0 360H1600M0 540H1600M0 720H1600"/>
+    <path d="M266 0V900M533 0V900M800 0V900M1066 0V900M1333 0V900"/>
+  </g>
+  <!-- flows -->
+  <path d="M800 450 C 620 330, 470 300, 330 250" fill="none" stroke="url(#gold)" stroke-width="14" stroke-linecap="round" opacity="0.9"/>
+  <path d="M800 450 C 800 320, 800 260, 800 190" fill="none" stroke="url(#teal)" stroke-width="14" stroke-linecap="round" opacity="0.9"/>
+  <path d="M800 450 C 980 330, 1130 300, 1270 250" fill="none" stroke="url(#violet)" stroke-width="14" stroke-linecap="round" opacity="0.9"/>
+  <path d="M800 540 C 700 660, 560 700, 430 720" fill="none" stroke="#94a3b8" stroke-width="6" stroke-dasharray="4 14" stroke-linecap="round" opacity="0.7"/>
+  <path d="M800 540 C 900 660, 1040 700, 1170 720" fill="none" stroke="#94a3b8" stroke-width="6" stroke-dasharray="4 14" stroke-linecap="round" opacity="0.7"/>
+  <!-- subscription node: calendar -->
+  <g>
+    <circle cx="310" cy="240" r="118" fill="#111a3d" stroke="url(#gold)" stroke-width="5"/>
+    <rect x="240" y="190" width="140" height="118" rx="16" fill="#f8fafc"/>
+    <rect x="240" y="190" width="140" height="34" rx="16" fill="url(#gold)"/>
+    <g fill="#1e293b">
+      <circle cx="272" cy="258" r="9"/><circle cx="310" cy="258" r="9"/><circle cx="348" cy="258" r="9"/>
+      <circle cx="272" cy="288" r="9"/><circle cx="310" cy="288" r="9" fill="#f59e0b"/>
+    </g>
+    <text x="310" y="412" text-anchor="middle" font-family="sans-serif" font-size="40" font-weight="700" fill="#ffd166">구독료</text>
+    <text x="310" y="456" text-anchor="middle" font-family="sans-serif" font-size="25" fill="#cbd5e1">일정 정리 · 반복 업무</text>
+  </g>
+  <!-- usage node: gauge -->
+  <g>
+    <circle cx="800" cy="175" r="104" fill="#111a3d" stroke="url(#teal)" stroke-width="5"/>
+    <path d="M735 205 A 72 72 0 0 1 865 205" fill="none" stroke="#334155" stroke-width="20" stroke-linecap="round"/>
+    <path d="M735 205 A 72 72 0 0 1 828 142" fill="none" stroke="url(#teal)" stroke-width="20" stroke-linecap="round"/>
+    <line x1="800" y1="205" x2="842" y2="158" stroke="#f8fafc" stroke-width="9" stroke-linecap="round"/>
+    <circle cx="800" cy="205" r="13" fill="#f8fafc"/>
+    <text x="800" y="332" text-anchor="middle" font-family="sans-serif" font-size="40" font-weight="700" fill="#2dd4bf">사용량</text>
+  </g>
+  <!-- transaction node: hotel / receipt -->
+  <g>
+    <circle cx="1290" cy="240" r="118" fill="#111a3d" stroke="url(#violet)" stroke-width="5"/>
+    <path d="M1238 318 V196 a14 14 0 0 1 14-14 h76 a14 14 0 0 1 14 14 v122 l-17-13-17 13-18-13-17 13-18-13z" fill="#f8fafc"/>
+    <g fill="#475569">
+      <rect x="1258" y="206" width="64" height="11" rx="5"/>
+      <rect x="1258" y="232" width="64" height="11" rx="5"/>
+      <rect x="1258" y="258" width="42" height="11" rx="5" fill="#8b5cf6"/>
+    </g>
+    <text x="1290" y="412" text-anchor="middle" font-family="sans-serif" font-size="40" font-weight="700" fill="#c084fc">거래</text>
+    <text x="1290" y="456" text-anchor="middle" font-family="sans-serif" font-size="25" fill="#cbd5e1">호텔 예약 · 구매</text>
+  </g>
+  <!-- central assistant -->
+  <g>
+    <circle cx="800" cy="470" r="138" fill="#f8fafc"/>
+    <circle cx="800" cy="470" r="138" fill="none" stroke="#fbbf24" stroke-width="7"/>
+    <rect x="718" y="408" width="164" height="128" rx="52" fill="#14204d"/>
+    <circle cx="762" cy="462" r="15" fill="#2dd4bf"/>
+    <circle cx="838" cy="462" r="15" fill="#2dd4bf"/>
+    <path d="M764 502 Q800 528 836 502" fill="none" stroke="#f8fafc" stroke-width="9" stroke-linecap="round"/>
+    <line x1="800" y1="408" x2="800" y2="366" stroke="#14204d" stroke-width="10" stroke-linecap="round"/>
+    <circle cx="800" cy="354" r="16" fill="url(#gold)"/>
+    <rect x="690" y="452" width="26" height="58" rx="13" fill="#14204d"/>
+    <rect x="884" y="452" width="26" height="58" rx="13" fill="#14204d"/>
+    <text x="800" y="668" text-anchor="middle" font-family="sans-serif" font-size="38" font-weight="700" fill="#f8fafc">개인 AI 비서</text>
+  </g>
+  <text x="430" y="792" text-anchor="middle" font-family="sans-serif" font-size="27" fill="#94a3b8">사용자가 내는 돈</text>
+  <text x="1170" y="792" text-anchor="middle" font-family="sans-serif" font-size="27" fill="#94a3b8">사업자가 내는 돈?</text>
+  <text x="800" y="852" text-anchor="middle" font-family="sans-serif" font-size="24" letter-spacing="4" fill="#64748b">JOYLAB RESEARCH</text>
+</svg>
