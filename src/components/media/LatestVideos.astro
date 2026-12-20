@@ -1,9 +1,9 @@
 ---
 import { videos } from '../../data/videoArchive';
-import { YOUTUBE_CHANNEL_URL } from '../../utils/youtube';
+import { YOUTUBE_CHANNEL_URL, extractYouTubeVideoId } from '../../utils/youtube';
 const { home = false } = Astro.props as {home?: boolean};
 const reviewed = videos.flatMap(v => {
-  const id = v.youtubeUrl?.match(/^https:\/\/www\.youtube\.com\/watch\?v=([A-Za-z0-9_-]{11})$/)?.[1];
+  const id = extractYouTubeVideoId(v.youtubeUrl);
   return id ? [{id,title:v.title,date:v.date,summary:v.summary}] : [];
 });
 const label = home ? 'JoyLab 영상 리서치' : '채널 최신 영상';
