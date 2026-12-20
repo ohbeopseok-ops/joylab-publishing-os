@@ -18,6 +18,10 @@ draft: false
 seoTitle: "HBM이란? 뜻·HBM3E·HBM4 차이와 삼성전자·SK하이닉스 핵심 정리"
 series: "반도체 투자 가이드"
 readingTime: "약 9분"
+heroImage: "/images/research/what-is-hbm-hero.webp"
+heroAlt: "얇은 D램 칩이 수직으로 쌓이고 금빛 기둥으로 연결된 HBM 구조 그림"
+heroCaption: "D램을 세로로 쌓고 층 사이를 연결하는 HBM의 구조를 단순화했습니다. AI 생성 개념 이미지."
+ogImage: "/images/research/what-is-hbm-hero.webp"
 ---
 
 HBM은 **High Bandwidth Memory**, 우리말로는 **고대역폭 메모리**입니다. 검색에서 가장 많이 궁금해하는 핵심부터 한 문장으로 정리하면 이렇습니다.

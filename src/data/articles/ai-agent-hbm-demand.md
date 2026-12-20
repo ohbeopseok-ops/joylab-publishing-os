@@ -12,10 +12,11 @@ featured: false
 draft: false
 series: "AI 추론 시대 메모리"
 seriesOrder: 1
-heroImage: "/images/research/ai-agent-hbm-demand-vector.svg"
-heroAlt: "AI 에이전트 반복 추론과 KV Cache가 HBM 수요로 이어지는 구조"
-ogImage: "/images/research/ai-agent-hbm-demand-vector.svg"
+heroImage: "/images/research/ai-agent-hbm-demand-hero.webp"
+heroAlt: "AI 가속기 옆에 놓인 HBM 적층 메모리와 그 사이 데이터 경로를 표현한 그림"
+ogImage: "/images/research/ai-agent-hbm-demand-hero.webp"
 readingTime: "약 8분"
+heroCaption: "반복 추론과 긴 컨텍스트는 GPU 옆 메모리의 용량과 대역폭에 부담을 줍니다. AI 생성 개념 이미지."
 ---
 
 ## 핵심부터: Agent는 한 번 묻고 한 번 답하는 워크로드가 아니다

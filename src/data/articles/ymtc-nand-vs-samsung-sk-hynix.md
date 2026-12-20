@@ -12,10 +12,11 @@ featured: false
 draft: false
 series: "미·중 반도체 전쟁"
 seriesOrder: 5
-heroImage: "/images/research/joylab-research-default-hero.svg"
-heroAlt: "ymtc nand vs samsung sk hynix를 분석한 JoyLab Research 대표 이미지"
-ogImage: "/images/research/joylab-research-default-hero.svg"
+heroImage: "/images/research/ymtc-nand-vs-samsung-sk-hynix-hero.webp"
+heroAlt: "촘촘히 쌓인 메모리 층을 수직 채널이 관통하는 3D NAND 단면 그림"
+ogImage: "/images/research/ymtc-nand-vs-samsung-sk-hynix-hero.webp"
 readingTime: "약 7분"
+heroCaption: "수직 채널과 메모리 적층을 표현한 3D NAND의 단면입니다. AI 생성 개념 이미지."
 ---
 
 ## YMTC는 물량에서 주요 NAND 업체가 됐다

@@ -10,10 +10,11 @@ featured: false
 draft: false
 series: "미·중 반도체 전쟁"
 seriesOrder: 3
-heroImage: "/images/research/joylab-research-default-hero.svg"
-heroAlt: "samsung xian vs sk hynix wuxi를 분석한 JoyLab Research 대표 이미지"
-ogImage: "/images/research/joylab-research-default-hero.svg"
+heroImage: "/images/research/samsung-xian-vs-sk-hynix-wuxi-hero.webp"
+heroAlt: "해 질 무렵 서로 다른 구조의 반도체 생산 단지 두 곳을 나란히 보여주는 항공 조감 일러스트"
+ogImage: "/images/research/samsung-xian-vs-sk-hynix-wuxi-hero.webp"
 readingTime: "약 7분"
+heroCaption: "시안과 우시의 실제 공장을 촬영한 사진이 아닌, 두 생산 거점의 역할을 비교하기 위한 AI 생성 개념 이미지입니다."
 ---
 
 ## 두 공장의 가장 큰 차이는 제품이다
