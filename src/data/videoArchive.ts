@@ -1,3 +1,4 @@
+import autoArchive from './videoArchive.auto.json' with { type: 'json' };
 export type VideoCategory = '자산배분' | '시장 읽기' | 'ETF 기초' | '50대 AI활용 교실';
 
 export interface VideoItem {
@@ -28,7 +29,7 @@ export const videoTopics = ['엔비디아', '반도체', 'AI', '금리', 'ETF', 
 
 export const videoSeries = ['뉴스 데스크'];
 
-export const videos: VideoItem[] = [
+export const legacyVideos: VideoItem[] = [
   { id: 'voice-computer-three-conditions', title: '말하면 컴퓨터가 움직인다, 50대가 알아야 할 조건 3가지', category: '50대 AI활용 교실', date: '2026.12.19', duration: '3:07', views: '신규', thumbnail: 'https://img.youtube.com/vi/CH3Y2nDxVZg/hqdefault.jpg', summary: '말로 컴퓨터를 조작하는 음성 인터페이스가 어디까지 왔는지, 50대 투자자가 확인해야 할 세 가지 조건을 정리합니다. 기술 시연과 실제 생활 속 사용 사이의 간극을 짚습니다.', takeaways: [ '음성 인터페이스는 기술 발표보다 실제 사용자가 늘어나는지가 먼저입니다.', '새 기술은 생활 습관을 바꾸는 데 시간이 걸리므로 확산 속도를 봐야 합니다.', '정확도·언어 지원·비용 같은 도입 조건이 갖춰졌는지가 상용화의 갈림길입니다.', ], youtubeSearch: '말하면 컴퓨터가 움직인다 50대 조건 3가지', youtubeUrl: 'https://www.youtube.com/watch?v=CH3Y2nDxVZg', tags: ['AI'],
   },
   { id: 'micron-earnings-sold-off', title: '마이크론 -6.22%, 최고 실적에도 팔렸다 — 삼성·SK하이닉스는 월요일 9시', category: '시장 읽기', date: '2026.12.19', duration: '2:59', series: '뉴스 데스크', views: '신규', thumbnail: 'https://img.youtube.com/vi/wxaDyOULTyA/hqdefault.jpg', summary: '마이크론이 기록적인 실적을 내고도 차익 실현 매물에 밀려 6.22% 하락했습니다. 국내 반도체주에 미칠 영향과 월요일 장 시작 전에 확인할 지점을 짚습니다.', takeaways: [ '좋은 실적과 주가 방향은 다를 수 있습니다. 발표 직후 변동성을 먼저 봅니다.', '마이크론 급락은 삼성전자·SK하이닉스 투자심리에 부담으로 작용할 수 있습니다.', '보유 비중이 크다면 월요일 시가 흐름을 확인하고 계획된 비중만 지키세요.', ], youtubeSearch: 'Micron earnings sold off', youtubeUrl: 'https://www.youtube.com/watch?v=wxaDyOULTyA', tags: ['반도체'],
@@ -92,3 +93,5 @@ export const videos: VideoItem[] = [
   { id: 'monthly-buying-rule', title: '매월 같은 날 사는 규칙, 3년 후 결과', category: 'ETF 기초', date: '2026.11.17', duration: '10:12', views: '8,400회', thumbnail: 'https://readdy.ai/api/search-image?query=Calendar%20page%20with%20small%20check%20marks%20pinned%20above%20a%20wooden%20desk%20holding%20a%20simple%20notebook%20and%20reading%20glasses%2C%20soft%20daylight%2C%20navy%20accents%20on%20warm%20beige%20surface%2C%20calm%20editorial%20minimal%20composition%2C%20high%20detail&width=800&height=450&seq=joylab-archive-09&orientation=landscape', summary: '정해진 날에 같은 금액을 나눠 사는 규칙이 실제로 어떤 결과를 만드는지, 3년치 흐름을 예로 들어 설명합니다.', takeaways: [ '날짜를 나눠 사면 비싼 날과 싼 날의 평균 가격으로 담게 됩니다.', '고점을 피하려는 시도보다 규칙을 지키는 편이 낫습니다.', '금액이 작아도 3년은 쌓이면 습관이 됩니다.', ], youtubeSearch: 'monthly buying rule', tags: ['ETF'],
   },
 ];
+// Preserve the curated baseline. Machine entries are validated before publication.
+export const videos: VideoItem[] = [...legacyVideos, ...(autoArchive as VideoItem[])].sort((a,b)=>b.date.localeCompare(a.date));

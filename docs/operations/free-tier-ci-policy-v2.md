@@ -18,6 +18,7 @@ Keep JoyLab CI reliable while reducing unnecessary scheduled runs, duplicate val
 | Workflow | Policy |
 |---|---|
 | production-health.yml | KEEP — 4/day |
+| youtube-archive-sync.yml | 4/day — official public upload discovery target ~6h; lightweight Node-only no-op unless newly QA-approved data. Full Build only for new PR; existing deployment owner only after merge. |
 | briefing-market-refresh.yml | DAILY — 07:30 KST, light data-only verification; holiday/no new session no-op; no scheduled full build |
 | configuration-drift.yml | KEEP — weekly |
 | gsc-7d-report.yml | KEEP — weekly |

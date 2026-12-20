@@ -96,3 +96,7 @@ A repository-specific exception must be documented in the registry with a reason
 ## Briefing market refresh exception (Tier A)
 
 `joylab-publishing-os` may run `briefing-market-refresh.yml` once daily at 07:30 KST (22:30 UTC). This is a narrowly scoped market data job, not production-health or heavy QA. Unchanged Treasury observations and completed US equity sessions are no-ops. Treasury uses its official public source; equity requires publication rights and independent data checks. The job may stage only a verified data-only draft PR; full Build remains required through normal PR review. No auto-merge and no permission bypass.
+
+## YouTube archive refresh (Tier A)
+
+`joylab-publishing-os` may run `youtube-archive-sync.yml` four times daily (23 minutes past 00, 06, 12 and 18 UTC). Target discovery interval is six hours, not a guarantee. This narrow public-feed data job is a no-op absent new reviewed inputs, uses no paid API, and runs full Build only on a new data-only PR. Existing required checks and merge protections remain. No hourly exception.

@@ -1,0 +1,112 @@
+name: YouTube Archive Sync V1
+on:
+  schedule:
+    # Lightweight feed check; target discovery within ~6h, not a scheduled site build.
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Inspect feed and validate without writes or deployment'
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+concurrency:
+  group: youtube-archive-sync-v1
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Source and archive integrity gates
+        run: |
+          node scripts/test-media-feed.mjs
+          node scripts/test-video-archive-sync.mjs
+          node scripts/sync-video-archive.mjs --validate
+          node scripts/check-briefing-video-filters.mjs
+      - name: Reconcile fixed public channel
+        env:
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          if [ "$DRY_RUN" = "true" ]; then
+            node scripts/sync-video-archive.mjs --dry-run
+          else
+            node scripts/sync-video-archive.mjs
+          fi
+          cat video-archive-run.json >> "$GITHUB_STEP_SUMMARY"
+      - name: Promote only successful exact data candidate
+        if: github.event_name == 'schedule' || !inputs.dry_run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          FILE=src/data/videoArchive.auto.json
+          if git diff --quiet -- "$FILE"; then
+            echo 'NO_NEW_REVIEWED_VIDEO' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          node scripts/sync-video-archive.mjs --validate
+          HASH="$(sha256sum "$FILE" | cut -d' ' -f1)"
+          BASE="$(git rev-parse HEAD)"
+          BRANCH="bot/video-archive-$HASH"
+          PR="$(gh pr list --base main --head "$BRANCH" --state open --json number --jq '.[0].number // empty')"
+          if [ -z "$PR" ]; then
+            # Never overwrite or force-push an existing branch. A failed PR creation is HOLD.
+            if git ls-remote --exit-code --heads origin "refs/heads/$BRANCH" >/dev/null 2>&1; then
+              echo 'HOLD: candidate branch already exists without open PR' >> "$GITHUB_STEP_SUMMARY"
+              exit 1
+            fi
+            git config user.name 'JoyLab Video Archive'
+            git config user.email 'actions@users.noreply.github.com'
+            git switch -c "$BRANCH"
+            git add "$FILE"
+            git commit -m 'data: verified public video archive'
+            git push origin "$BRANCH"
+            gh pr create --base main --head "$BRANCH" --title 'data: reviewed public YouTube archive' --body 'Fixed-channel published Atom QA_PASS block; validated data only. No independent content generation. Merge only after exact-SHA Build and repository protections.'
+            gh workflow run build.yml --ref "$BRANCH"
+            echo 'AWAITING_BUILD' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          # Later scheduled pass recomputes candidate from official feed, not PR instructions.
+          META="$(gh pr view "$PR" --json headRefOid,baseRefName,isDraft,files,mergeStateStatus)"
+          SHA="$(jq -r .headRefOid <<<"$META")"
+          [[ "$SHA" =~ ^[0-9a-f]{40}$ ]]
+          jq -e --arg f "$FILE" '.baseRefName=="main" and (.isDraft|not) and (.files|length==1) and .files[0].path==$f' <<<"$META" >/dev/null
+          git fetch --no-tags origin "$BRANCH"
+          test "$(git rev-parse FETCH_HEAD)" = "$SHA"
+          test "$(git show "$SHA:$FILE" | sha256sum | cut -d' ' -f1)" = "$HASH"
+          # Require candidate to be based on current main; no stale-base rewrite or unsafe rebase.
+          if ! git merge-base --is-ancestor "$BASE" "$SHA"; then
+            echo 'HOLD: main advanced; recreate candidate after review' >> "$GITHUB_STEP_SUMMARY"; exit 1
+          fi
+          CONCLUSION="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/build.yml/runs?head_sha=$SHA&per_page=20" --jq '[.workflow_runs[] | select(.head_sha=="'"$SHA"'" and .event=="workflow_dispatch")][0].conclusion // "pending"')"
+          if [ "$CONCLUSION" != "success" ]; then
+            echo "HOLD_BUILD: $CONCLUSION" >> "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
+          if [ "$(jq -r .mergeStateStatus <<<"$META")" != CLEAN ]; then
+            echo 'HOLD: repository merge checks or approvals required' >> "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
+          # Do not use --admin, --force or bypass branch protection.
+          gh pr merge "$PR" --squash --match-head-commit "$SHA"
+          test "$(gh pr view "$PR" --json state --jq .state)" = MERGED
+          gh workflow run deploy-cloudflare.yml --ref main
+          echo 'MERGED; DEPLOY_DISPATCHED; verify media feed before PUBLISHED_VERIFIED' >> "$GITHUB_STEP_SUMMARY"
+      - name: Verify observed live archive (read only)
+        if: always()
+        run: |
+          node --input-type=module -e 'import fs from "node:fs"; const expected=JSON.parse(fs.readFileSync("src/data/videoArchive.auto.json","utf8")); if(!expected.length){console.log("No machine archive entries yet");process.exit(0)};try{const r=await fetch("https://aijoylab.kr/media-feed.json",{signal:AbortSignal.timeout(10000),cache:"no-store"});if(!r.ok)throw Error("HTTP "+r.status);const j=await r.json();const seen=new Set((j.reviewedVideos||[]).map(v=>v.id));const missing=expected.filter(v=>!seen.has(v.id.slice(8))).map(v=>v.id);console.log(JSON.stringify({status:missing.length?"WAIT_LIVE":"PUBLISHED_VERIFIED",missing}));if(missing.length)process.exitCode=0;}catch(e){console.log("WAIT_LIVE:",e.message)}' >> "$GITHUB_STEP_SUMMARY"

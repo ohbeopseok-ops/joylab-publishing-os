@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import { entries,extract,reconcile,validate } from './sync-video-archive.mjs';
+import { CHANNEL_ID } from '../worker/youtube-feed.js';
+const time=Date.parse('2026-12-20T12:00:00Z'), id='abcdefghijk';
+const block={qa:'QA_PASS',category:'시장 읽기',tags:['AI'],summary:'영상에서 확인한 주제입니다.',takeaways:['첫 번째 확인 내용입니다.','두 번째 확인 내용입니다.','세 번째 확인 내용입니다.']};
+const entry=(vid=id,channel=CHANNEL_ID,desc=block,title='검토용 제목',published='2026-12-19T17:00:00Z')=>'<entry><yt:videoId>'+vid+'</yt:videoId><yt:channelId>'+channel+'</yt:channelId><title>'+title+'</title><published>'+published+'</published><media:description>[JOYLAB_ARCHIVE_V1]'+JSON.stringify(desc)+'[/JOYLAB_ARCHIVE_V1]</media:description></entry>';
+const feed=entries('<feed>'+entry()+entry('abcdefghij2','foreign')+entry('abcdefghij3',CHANNEL_ID,block,'미래','2099-01-01T00:00:00Z')+'</feed>',time);
+assert.equal(feed.length,1);assert.equal(extract(feed[0]).date,'2026.12.20');
+let r=reconcile(feed,[],[]);assert.deepEqual(r.added,[id]);assert.equal(r.result[0].takeaways.length,3);assert.equal(r.result[0].duration,undefined);
+assert.equal(reconcile(feed,r.result,[]).added.length,0);
+assert.equal(reconcile(feed,[],[{id:'old',title:'검토용 제목'}]).hold[0].reason,'HOLD_POSSIBLE_LEGACY_DUPLICATE');
+for(const change of [{qa:'DRAFT'},{category:'OTHER'},{takeaways:['a','b']},{takeaways:['a','a','b']},{summary:'<script>'},{tags:['unknown']}])assert.equal(reconcile(entries('<feed>'+entry(id,CHANNEL_ID,{...block,...change})+'</feed>',time),[],[]).added.length,0);
+assert.equal(reconcile([{...feed[0],description:'제목만으로는 요약하지 않는다'}],[],[]).hold[0].reason,'HOLD_NO_REVIEWED_ARCHIVE_BLOCK');
+assert.throws(()=>validate([...r.result,...r.result],[]));
+assert.throws(()=>entries('<!DOCTYPE feed><feed>'+entry()+'</feed>',time));
+assert.throws(()=>entries('<feed/>',time));
+console.log('Video archive: fixed channel, public feed timestamp, KST, preservation, duplicates, source block, strict schema, failure HOLD PASS');
