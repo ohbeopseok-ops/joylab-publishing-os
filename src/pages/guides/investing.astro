@@ -6,6 +6,8 @@ import { industryCoverage, thesisCoverage } from '../../lib/investment-taxonomy-
 import InvestmentResearchMap from '../../components/InvestmentResearchMap.astro';
 import FinancialsMiniResearchMap from '../../components/FinancialsMiniResearchMap.astro';
 
+const mobilityPillar = '/articles/physical-ai-mobility-robotics-investment-map';
+
 const clusters = [
   {
     step: '01',
@@ -45,11 +47,11 @@ const clusters = [
     id: 'mobility-robotics',
     eyebrow: 'MOBILITY & ROBOTICS',
     title: '자동차·로봇',
-    href: '#gap-mobility-robotics',
-    thesis: 'EV → SDV → 자율주행 → Robotics → Physical AI',
-    note: '현재 독립 투자 리서치가 없어 신규 구축이 필요한 영역입니다.',
+    href: mobilityPillar,
+    thesis: '전동화·SDV·자율주행·로봇을 공통 기술과 실제 매출로 구분',
+    note: '산업용 로봇 설치, 아틀라스 실증, 기업 매출을 나눠 읽는 첫 투자 지도입니다.',
     coverage: industryCoverage('mobility-robotics'),
-    status: 'RED'
+    status: 'YELLOW'
   },
   {
     step: '05',
@@ -81,7 +83,7 @@ const theses = [
   { label: 'Power Supercycle', count: thesisCoverage('power-supercycle'), note: '발전·송배전·변압·백업전원·냉각 병목을 연결합니다.' },
   { label: 'Defense & Geopolitics', count: thesisCoverage('defense-geopolitics'), note: '미·중 반도체 규제와 특수선·방산 수요를 함께 봅니다.' },
   { label: 'Macro & Liquidity', count: thesisCoverage('macro-liquidity'), note: '미 국채·Fed·수급이 밸류에이션에 미치는 영향을 봅니다.' },
-  { label: 'Physical AI', count: thesisCoverage('physical-ai'), note: '자동차·로봇 Cluster와 함께 새로 구축할 Thesis입니다.' },
+  { label: 'Physical AI', count: thesisCoverage('physical-ai'), note: '공통 기술이 실제 채택과 매출로 이어지는지 추적합니다.', href: mobilityPillar },
   { label: 'Korea Value-up', count: thesisCoverage('korea-value-up'), note: '금융·주주환원 Cluster와 함께 새로 구축할 Thesis입니다.' }
 ];
 ---
@@ -134,7 +136,7 @@ const theses = [
       <section>
         <div class="sg-section-head">
           <div><div class="sg-eyebrow">INDUSTRY CLUSTERS</div><h2>6개 산업을 같은 판단 문법으로 읽습니다</h2></div>
-          <p>Coverage는 2026-09-26 source metadata audit 기준입니다. 여러 산업에 걸친 글은 중복 집계합니다.</p>
+          <p>발행 글의 분류 정보를 기준으로 집계합니다. 여러 산업에 걸친 글은 중복 집계합니다.</p>
         </div>
 
         <div class="sg-path ih-path">
@@ -148,7 +150,7 @@ const theses = [
                 <div class="ih-thesis">{cluster.thesis}</div>
                 <div class="sg-card__foot">
                   <span>{cluster.coverage} Articles · {cluster.status}</span>
-                  <a class="sg-card__cta" href={cluster.href}>{cluster.status === 'RED' ? 'Content Gap 보기 →' : '클러스터 열기 →'}</a>
+                  <a class="sg-card__cta" href={cluster.href}>{cluster.id === 'mobility-robotics' ? '입문 리서치 읽기 →' : cluster.status === 'RED' ? 'Content Gap 보기 →' : '클러스터 열기 →'}</a>
                 </div>
                 {cluster.id === 'ai-infrastructure' && (
                   <div class="ih-card-related"><a href="/guides/ai-capex-map">AI CAPEX Leader Map →</a><span> · </span><a href="/guides/ai-power-infrastructure">AI Power Infrastructure Research Graph →</a></div>
@@ -173,6 +175,7 @@ const theses = [
                 <em>{String(thesis.count).padStart(2, '0')}</em>
                 <h3>{thesis.label}</h3>
                 <p>{thesis.note}</p>
+                {thesis.href && <a href={thesis.href}>Physical AI 투자 지도 읽기 →</a>}
               </article>
             ))}
           </div>
@@ -206,7 +209,7 @@ const theses = [
       <aside class="sg-rail" aria-label="투자 리서치 시작점">
         <section class="sg-rail-card sg-rail-card--dark"><small>DEEPEST CLUSTER</small><h3>AI 인프라 · 25편</h3><p>Compute에서 광통신·전력·냉각까지 현재 가장 넓은 Research Graph입니다.</p><a href="/guides/ai-infrastructure">AI 인프라 가이드 →</a></section>
         <section class="sg-rail-card"><small>CORE CLUSTER</small><h3>반도체 · 20편</h3><p>HBM·메모리 사이클·삼성전자·SK하이닉스를 실적과 연결합니다.</p><a href="/guides/semiconductor-investing">반도체 가이드 →</a></section>
-        <section class="sg-rail-card"><small>BUILD NEXT</small><h3>Content Gap</h3><p>금융·주주환원은 구축을 시작했습니다. 다음 큰 빈칸은 자동차·로봇과 에너지·원전입니다.</p><a href="#gap-mobility-robotics">Gap 확인 →</a></section>
+        <section class="sg-rail-card"><small>BUILD NEXT</small><h3>Content Gap</h3><p>자동차·로봇은 입문 리서치를 추가했습니다. 에너지·원전은 독립 리서치 구성을 더 보완할 영역입니다.</p><a href="#gap-energy-nuclear">에너지·원전 살펴보기 →</a></section>
       </aside>
     </div>
   </main>
