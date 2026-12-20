@@ -59,7 +59,7 @@ CET1은 보통주자본을 위험가중자산으로 나눈 비율입니다. CET1
 | 항목 | 원장에 남기는 값 |
 |---|---|
 | CET1 | **13.80%**, 9월 말 그룹 기준. 10월 29일 발표 기준 잠정치. 같은 3분기 Fact Book의 6월 말 13.75% 대비 **+0.05%p**. [실적발표](https://www.kbfg.com/IR_new/2026_3/player/vod_kor.html) · [Fact Book](https://kbfg.com/data/factbook/2026_3Q_Factbook.pdf#page=4) |
-| ROE | **13.89%**, 1~9월 누적 기준의 회사 발표치. 3분기 단독은 **13.40%**입니다. 누적치와 분기 단독을 나란히 비교하지 않습니다. [Fact Book](https://kbfg.com/data/factbook/2026_3Q_Factbook.pdf#page=4) |
+| ROE | **13.89%**, 1~9월 누적 기준의 회사 발표치. 3분기 단독은 13.40%입니다. 누적치와 분기 단독을 나란히 비교하지 않습니다. [Fact Book](https://kbfg.com/data/factbook/2026_3Q_Factbook.pdf#page=4) |
 | DPS | 3분기 **주당 1,167원**, 10월 29일 이사회 결의. 배당 기준일은 **11월 12일**. [실적발표](https://www.kbfg.com/IR_new/2026_3/player/vod_kor.html) · [배당 기준일 안내](https://www.kbfg.com/eng/ir/news/view.htm?B=38&CONTENT=1986) |
 | 자사주 매입 | **12월 16일 기준 4,132,389주 취득 완료.** 3분기 말 수치가 아니라 7월 결의 건의 **분기 후 업데이트**입니다. [12월 16일 정정 공시 원문 사본](https://cdn.financialreports.eu/financialreports/media/filings/16743/2026/RNS/16743_rns_2026-12-16_3ace96bb-fb08-40ca-9d90-b15ec8a9489e.html) |
 | 실제 소각 | **12월 23일 예정, 12월 20일 현재 완료 처리하지 않음.** 매입이 끝났고 예정 수량도 정해졌지만, 그것만으로 소각이 끝난 건 아닙니다. [정정 공시 원문 사본](https://cdn.financialreports.eu/financialreports/media/filings/16743/2026/RNS/16743_rns_2026-12-16_3ace96bb-fb08-40ca-9d90-b15ec8a9489e.html) |
