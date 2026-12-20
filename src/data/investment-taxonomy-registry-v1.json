@@ -1,7 +1,7 @@
 {
   "version": 1,
   "generatedFrom": "src/data/articles + config/investment-taxonomy-v1.json",
-  "articleCount": 141,
+  "articleCount": 149,
   "records": [
     {
       "slug": "ai-agent-governance",
@@ -149,6 +149,30 @@
       "valueChains": [],
       "kpis": [],
       "researchType": null
+    },
+    {
+      "slug": "ai-data-center-power-to-cash-map",
+      "route": "/articles/ai-data-center-power-to-cash-map",
+      "industries": [
+        "energy-nuclear"
+      ],
+      "theses": [
+        "power-supercycle"
+      ],
+      "companies": [],
+      "valueChains": [
+        "수요",
+        "전력 조달",
+        "계통 연결",
+        "확정 납품",
+        "현금 회수"
+      ],
+      "kpis": [
+        "발표 MW",
+        "연결 MW",
+        "영업현금흐름"
+      ],
+      "researchType": "pillar"
     },
     {
       "slug": "ai-database-security-data-layer-2026",
@@ -449,6 +473,75 @@
       "valueChains": [],
       "kpis": [],
       "researchType": null
+    },
+    {
+      "slug": "bank-buyback-vs-cancellation",
+      "route": "/articles/bank-buyback-vs-cancellation",
+      "industries": [
+        "financials-value-up"
+      ],
+      "theses": [
+        "korea-value-up"
+      ],
+      "companies": [],
+      "valueChains": [
+        "banking-profitability",
+        "capital-adequacy",
+        "shareholder-return"
+      ],
+      "kpis": [
+        "CET1",
+        "ROE",
+        "DPS",
+        "PBR"
+      ],
+      "researchType": "explainer"
+    },
+    {
+      "slug": "bank-dividend-six-checkpoints",
+      "route": "/articles/bank-dividend-six-checkpoints",
+      "industries": [
+        "financials-value-up"
+      ],
+      "theses": [
+        "korea-value-up"
+      ],
+      "companies": [],
+      "valueChains": [
+        "banking-profitability",
+        "capital-adequacy",
+        "shareholder-return"
+      ],
+      "kpis": [
+        "CET1",
+        "ROE",
+        "DPS",
+        "PBR"
+      ],
+      "researchType": "explainer"
+    },
+    {
+      "slug": "bank-roe-cet1-earnings-quality",
+      "route": "/articles/bank-roe-cet1-earnings-quality",
+      "industries": [
+        "financials-value-up"
+      ],
+      "theses": [
+        "korea-value-up"
+      ],
+      "companies": [],
+      "valueChains": [
+        "banking-profitability",
+        "capital-adequacy",
+        "shareholder-return"
+      ],
+      "kpis": [
+        "CET1",
+        "ROE",
+        "DPS",
+        "PBR"
+      ],
+      "researchType": "explainer"
     },
     {
       "slug": "bank-roe-cet1-guide",
@@ -919,6 +1012,30 @@
       "researchType": null
     },
     {
+      "slug": "grid-ess-backlog-quality",
+      "route": "/articles/grid-ess-backlog-quality",
+      "industries": [
+        "energy-nuclear"
+      ],
+      "theses": [
+        "power-supercycle"
+      ],
+      "companies": [],
+      "valueChains": [
+        "신규 수주",
+        "부문 마진",
+        "납기",
+        "현금 회수"
+      ],
+      "kpis": [
+        "북투빌",
+        "부문 마진",
+        "납기",
+        "영업현금흐름"
+      ],
+      "researchType": "explainer"
+    },
+    {
       "slug": "growth-leadership-operating-system",
       "route": "/articles/growth-leadership-operating-system",
       "industries": [],
@@ -1193,6 +1310,29 @@
       "researchType": "compare"
     },
     {
+      "slug": "korea-financials-quarterly-snapshot-log",
+      "route": "/articles/korea-financials-quarterly-snapshot-log",
+      "industries": [
+        "financials-value-up"
+      ],
+      "theses": [
+        "korea-value-up"
+      ],
+      "companies": [],
+      "valueChains": [
+        "banking-profitability",
+        "capital-adequacy",
+        "shareholder-return"
+      ],
+      "kpis": [
+        "CET1",
+        "ROE",
+        "DPS",
+        "PBR"
+      ],
+      "researchType": "compare"
+    },
+    {
       "slug": "korea-shipbuilding-companies-compare",
       "route": "/articles/korea-shipbuilding-companies-compare",
       "industries": [
@@ -1291,6 +1431,52 @@
       "valueChains": [],
       "kpis": [],
       "researchType": null
+    },
+    {
+      "slug": "nuclear-smr-gas-power-comparison",
+      "route": "/articles/nuclear-smr-gas-power-comparison",
+      "industries": [
+        "energy-nuclear"
+      ],
+      "theses": [
+        "power-supercycle"
+      ],
+      "companies": [],
+      "valueChains": [
+        "대형 원전",
+        "SMR",
+        "가스터빈",
+        "재생·저장"
+      ],
+      "kpis": [
+        "설비 이용률",
+        "LCOE",
+        "공급 개시일"
+      ],
+      "researchType": "compare"
+    },
+    {
+      "slug": "nuclear-supply-chain-uranium-enrichment-epc",
+      "route": "/articles/nuclear-supply-chain-uranium-enrichment-epc",
+      "industries": [
+        "energy-nuclear"
+      ],
+      "theses": [
+        "power-supercycle"
+      ],
+      "companies": [],
+      "valueChains": [
+        "채굴",
+        "변환·농축",
+        "핵심 기자재",
+        "EPC"
+      ],
+      "kpis": [
+        "계약가격",
+        "납품·검수",
+        "계약자산"
+      ],
+      "researchType": "explainer"
     },
     {
       "slug": "obsidian-claude-personal-ai-os-2026",
