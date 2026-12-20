@@ -2,7 +2,7 @@
 
 Owner: 행복이 (GPT). Source: official channel @JoyLabResearchKR, ID UCL-5q1LqsWJf1vtuQYGs1hA. Destination: https://aijoylab.kr/briefing/videos only.
 
-The scheduled Action runs lightweight official Atom reconciliation hourly (minute 23 UTC), requiring no paid model/API. A new video's public description must contain a QA_PASS block authored from its matching reviewed master script. This is an extractive, not generative, importer: the block is copied, not inferred. Missing or malformed blocks, foreign/future uploads, possible duplicates and feed errors HOLD. No fabricated duration or views. Feed only covers recent uploads; more than 15 intervening uploads may require manual backfill. The existing latest-video widget still handles unreviewed videos.
+The scheduled Action runs lightweight official Atom reconciliation four times daily (23 minutes past 00, 06, 12 and 18 UTC), requiring no paid model/API. A new video's public description must contain a QA_PASS block authored from its matching reviewed master script. This is an extractive, not generative, importer: the block is copied, not inferred. Missing or malformed blocks, foreign/future uploads, possible duplicates and feed errors HOLD. No fabricated duration or views. Feed only covers recent uploads; more than 15 intervening uploads may require manual backfill. The existing latest-video widget still handles unreviewed videos.
 
 ### Upload kit contract
 
