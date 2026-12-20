@@ -5,6 +5,7 @@ import '../../styles/ai-economics-guide-v1.css';
 import dashboard from '../../data/ai-economics-dashboard.json';
 import researchGraph from '../../data/research-graph-gold-ai-economics-2026-09-20.json';
 import { getCollection } from 'astro:content';
+import PersonalAiAgents from '../../components/PersonalAiAgentsEconomics.astro';
 
 const sequence = [
   { id: 'ai-bubble-vs-compute-supercycle-2026', step: '01', role: 'ECONOMICS', short: 'Economics', note: 'AI 수요의 구조적 성장과 과도한 자본투자·밸류에이션이 동시에 존재할 수 있는지 검증합니다.' },
@@ -67,6 +68,7 @@ const steps = sequence.map((entry) => ({ ...entry, article: byId.get(entry.id) }
   <main class="sg-main" id="research-path">
     <div class="sg-wrap sg-layout">
       <section>
+        <PersonalAiAgents />
         <section class="ae-dashboard" aria-labelledby="ae-dashboard-title">
           <div class="ae-dashboard__head">
             <div>
