@@ -159,7 +159,7 @@ jobs:
           test "$(tr -d '\r\n' < qa-artifacts/adsense-monetization-gate-v1-contract/dashboard/decision.txt)" = "COLLECT"
 
       - name: Media Publishing OS contract
-        run: node scripts/test-media-feed.mjs && node scripts/check-briefing-video-filters.mjs
+        run: node scripts/test-media-feed.mjs && node scripts/check-briefing-video-filters.mjs && node scripts/test-video-archive-sync.mjs && node scripts/sync-video-archive.mjs --validate
 
       - name: Build Astro site
         run: npm run build
