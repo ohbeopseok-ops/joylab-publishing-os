@@ -1,7 +1,7 @@
 {
   "version": 1,
   "generatedFrom": "src/data/articles + config/investment-taxonomy-v1.json",
-  "articleCount": 130,
+  "articleCount": 134,
   "records": [
     {
       "slug": "ai-agent-governance",
@@ -73,6 +73,29 @@
       "valueChains": [],
       "kpis": [],
       "researchType": null
+    },
+    {
+      "slug": "ai-capex-cloud-cash-flow-2026",
+      "route": "/articles/ai-capex-cloud-cash-flow-2026",
+      "industries": [
+        "ai-infrastructure"
+      ],
+      "theses": [
+        "ai-capex"
+      ],
+      "companies": [
+        "Alphabet",
+        "Microsoft",
+        "Amazon"
+      ],
+      "valueChains": [],
+      "kpis": [
+        "클라우드 매출 성장률",
+        "클라우드 부문 영업이익률",
+        "영업현금흐름",
+        "현금 설비지출"
+      ],
+      "researchType": "compare"
     },
     {
       "slug": "ai-data-center-capacity-stack-2026",
@@ -795,6 +818,16 @@
       "researchType": "pillar"
     },
     {
+      "slug": "first-principles-thinking-problem-solving",
+      "route": "/articles/first-principles-thinking-problem-solving",
+      "industries": [],
+      "theses": [],
+      "companies": [],
+      "valueChains": [],
+      "kpis": [],
+      "researchType": null
+    },
+    {
       "slug": "foreign-investor-flow",
       "route": "/articles/foreign-investor-flow",
       "industries": [],
@@ -1007,6 +1040,35 @@
       "researchType": "company"
     },
     {
+      "slug": "kodex-ai-power-core-equipment",
+      "route": "/articles/kodex-ai-power-core-equipment",
+      "industries": [
+        "ai-infrastructure",
+        "energy-nuclear"
+      ],
+      "theses": [
+        "ai-capex",
+        "power-supercycle"
+      ],
+      "companies": [
+        "HD현대일렉트릭",
+        "LS ELECTRIC",
+        "효성중공업"
+      ],
+      "valueChains": [
+        "송전",
+        "변압",
+        "배전"
+      ],
+      "kpis": [
+        "편입 비중",
+        "신규 수주",
+        "영업이익률",
+        "영업현금흐름"
+      ],
+      "researchType": "compare"
+    },
+    {
       "slug": "korea-ai-power-companies-compare",
       "route": "/articles/korea-ai-power-companies-compare",
       "industries": [
@@ -1118,6 +1180,28 @@
       "valueChains": [],
       "kpis": [],
       "researchType": null
+    },
+    {
+      "slug": "micron-fy2027-q1-earnings",
+      "route": "/articles/micron-fy2027-q1-earnings",
+      "industries": [
+        "semiconductor"
+      ],
+      "theses": [
+        "memory-supercycle"
+      ],
+      "companies": [
+        "마이크론"
+      ],
+      "valueChains": [],
+      "kpis": [
+        "D램 평균판매가격",
+        "비트 출하량",
+        "조정 매출총이익률",
+        "순설비투자",
+        "조정 잉여현금흐름"
+      ],
+      "researchType": "company"
     },
     {
       "slug": "money-basics-7-economic-terms",
