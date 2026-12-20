@@ -44,8 +44,6 @@ jobs:
         run: npm run build
 
       - name: Research Image Gate before production deployment
-        env:
-          RESEARCH_IMAGE_BASE_SHA: ${{ github.event.before }}
         run: node scripts/check-research-images.mjs --materialized
 
       # Keep the published PDF available on every deploy. Generate it only on a cold cache

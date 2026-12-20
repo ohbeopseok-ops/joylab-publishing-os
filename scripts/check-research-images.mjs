@@ -103,7 +103,11 @@ for (const file of markdownFiles(articleDir).sort()) {
 
 // New publications must have article-specific imagery. Existing published pages
 // are not retroactively blocked just because a legacy cover is still in use.
-const baseSha = process.env.RESEARCH_IMAGE_BASE_SHA;
+// Fixed pre-policy baseline: later pushes and manual redeployments must not
+// forget a post-cutover article just because this particular commit is unrelated.
+const publicationCutover = '568f3b95a165b408ebce1d7fb6b2f8adb7ff4bad';
+const baseSha = process.env.RESEARCH_IMAGE_BASE_SHA
+  ?? (process.env.GITHUB_ACTIONS === 'true' ? publicationCutover : undefined);
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' });
 const knownFallback = /(?:^|[-_/])(?:default|fallback|placeholder|generic)(?:[-_.\/]|$)/i;
 let newPublications = 0;
@@ -124,12 +128,13 @@ function validatePublicationAsset(articleId, src, role) {
   }
 }
 
-if (baseSha || process.env.GITHUB_EVENT_NAME === 'pull_request' || process.env.GITHUB_EVENT_NAME === 'push') {
+if (baseSha || process.env.GITHUB_ACTIONS === 'true') {
   try {
     if (!/^[a-f0-9]{40}$/i.test(baseSha ?? '') || /^0+$/.test(baseSha)) {
       throw new Error('expected a valid RESEARCH_IMAGE_BASE_SHA for the publication range');
     }
-    // Diff against the checked-out PR merge commit / push head, not a moving ref.
+    git('merge-base', '--is-ancestor', baseSha, 'HEAD');
+    // Compare the checked-out change to the fixed publication baseline.
     const before = new Set(git('ls-tree', '-r', '--name-only', '-z', baseSha, '--', 'src/data/articles').split('\0'));
     const changed = git('diff', '--no-renames', '--diff-filter=AM', '--name-only', '-z', baseSha, 'HEAD', '--', 'src/data/articles')
       .split('\0').filter((file) => file.endsWith('.md'));

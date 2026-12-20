@@ -56,8 +56,6 @@ jobs:
         run: node scripts/check-gold-baseline.mjs
 
       - name: Research Image Gate
-        env:
-          RESEARCH_IMAGE_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: node scripts/check-research-images.mjs
 
       - name: Hero Quality Gate V2
