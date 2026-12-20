@@ -28,6 +28,11 @@
         "workflow": "briefing-market-refresh.yml",
         "cadence": "30 22 * * * UTC (07:30 KST daily)",
         "reason": "Refresh official Treasury observation and, when licensed, independently verify completed US equity session; unchanged observations no-op, data-only draft candidate PR; no full site build in scheduled job."
+      },
+      "youtubeArchiveSync": {
+        "workflow": "youtube-archive-sync.yml",
+        "cadence": "23 */6 * * * UTC (4 runs/day)",
+        "reason": "Discover newly public reviewed uploads within a target six-hour polling interval, no paid API; unchanged data no-op; normal Build only on a new candidate PR. No hourly exception."
       }
     },
     {
