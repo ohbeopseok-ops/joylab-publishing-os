@@ -40,6 +40,10 @@ investmentKpis:
   - shareholder-payout-ratio
   - PBR
 investmentResearchType: company
+heroImage: "/images/research/kb-financial-shareholder-return-hero.webp"
+heroAlt: "해 질 무렵 유리 외벽의 금융사 건물과 앞쪽에 나란히 놓인 세 개의 금빛 원판"
+heroCaption: "배당과 자사주만 따로 보지 않고, 이익과 자본에서 환원 여력이 어떻게 생기는지 살펴봅니다. AI 생성 개념 이미지."
+ogImage: "/images/research/kb-financial-shareholder-return-hero.webp"
 ---
 
 KB금융을 주주환원주로 볼 때 가장 중요한 질문은 **배당을 얼마나 주는가**가 아닙니다.

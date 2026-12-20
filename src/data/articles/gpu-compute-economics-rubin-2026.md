@@ -20,9 +20,10 @@ draft: false
 seoTitle: "GPU 병목의 본질｜NVIDIA Rubin·토큰당 비용·AI 인프라 분석"
 series: "AI Infrastructure"
 readingTime: "약 8분"
-heroImage: "/images/research/joylab-research-default-hero.svg"
-heroAlt: "NVIDIA Rubin GPU와 랙 스케일 AI 인프라 경제성을 분석한 JoyLab Research 대표 이미지"
-ogImage: "/images/research/joylab-research-default-hero.svg"
+heroImage: "/images/research/gpu-compute-economics-rubin-2026-hero.webp"
+heroAlt: "황금빛 조명이 비치는 데이터센터에서 냉각 설비와 서버 랙 여러 대가 연결된 모습"
+ogImage: "/images/research/gpu-compute-economics-rubin-2026-hero.webp"
+heroCaption: "GPU 한 장이 아니라 랙 전체의 전력·냉각·활용률을 함께 봐야 토큰당 비용을 읽을 수 있습니다. AI 생성 개념 이미지."
 ---
 
 ## Research Brief
