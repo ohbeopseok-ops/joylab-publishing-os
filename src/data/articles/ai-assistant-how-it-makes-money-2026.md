@@ -24,10 +24,10 @@ timeSensitive: true
 seoTitle: "개인 AI 비서 수익 모델｜구독료·사용량·거래 수수료 비교"
 canonical: "https://aijoylab.kr/articles/ai-assistant-how-it-makes-money-2026"
 readingTime: "약 8분"
-heroImage: "/images/research/ai-assistant-how-it-makes-money-2026.svg"
+heroImage: "/images/research/generated/ai-assistant-how-it-makes-money-hero.webp"
 heroAlt: "개인 AI 비서를 중심으로 구독료, 사용량, 거래 수수료 세 갈래 수익 흐름이 갈라지는 개념 일러스트"
-heroCaption: "일정 정리 같은 반복 업무는 구독 유지로, 예약·구매 같은 거래는 수수료로 연결될 수 있습니다. JoyLab 개념 일러스트."
-ogImage: "/images/research/ai-assistant-how-it-makes-money-2026.svg"
+heroCaption: "일정 정리 같은 반복 업무는 구독 유지로, 예약·구매 같은 거래는 수수료로 연결될 수 있습니다. AI 생성 개념 이미지."
+ogImage: "/images/research/generated/ai-assistant-how-it-makes-money-hero.webp"
 authorBio: "JoyLab Research는 AI 제품의 공식 발표와 요금 안내를 원문 기준으로 대조하고, 확인된 사실과 해석을 분리해 분석합니다."
 researchMethod: "2026년 12월 20일 KST 기준 OpenAI·Anthropic·Google·Meta·네이버·Manus의 공식 도움말·블로그·보도자료·실적 발표 녹취와 피클의 Google Play 등록 정보를 확인했습니다. 실제 예약·결제는 실행하지 않았고, 수수료율처럼 공식 자료에서 확인되지 않은 항목은 미확인으로 남겼습니다."
 sourceList:
