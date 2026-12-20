@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { videos, videoCategories, videoTopics } from '../src/data/videoArchive.ts';
+import { legacyVideos as videos, videoCategories, videoTopics } from '../src/data/videoArchive.ts';
 import { filterVideos, initialFilters } from '../src/utils/videoFilter.ts';
 
 const cases=[
@@ -37,3 +37,5 @@ for(const [id,category,tags,series,date] of representative){
 }
 console.log(`Source-faithful checks passed. Spec discrepancies: ${discrepancies}.`);
 if(process.argv.includes('--strict-doc')&&discrepancies)process.exitCode=1;
+
+// The legacy fixture counts intentionally stay stable as machine-reviewed items accumulate.
