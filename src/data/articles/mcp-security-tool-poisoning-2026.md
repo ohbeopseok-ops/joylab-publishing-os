@@ -20,9 +20,10 @@ draft: false
 seoTitle: "MCP 보안｜도구 포이즈닝·인증 누락·공급망 위험 분석"
 series: "AI Security"
 readingTime: "약 8분"
-heroImage: "/images/research/joylab-research-default-hero.svg"
-heroAlt: "MCP 서버와 AI 에이전트의 도구 포이즈닝 및 인증 위험을 분석한 JoyLab Research 대표 이미지"
-ogImage: "/images/research/joylab-research-default-hero.svg"
+heroImage: "/images/research/mcp-security-tool-poisoning-2026-hero.webp"
+heroAlt: "중앙 허브와 여러 도구 모듈 사이에서 빛나는 투명한 연결 어댑터"
+heroCaption: "도구를 연결하는 부품 하나도 공급망의 신뢰 범위에 들어옵니다. AI 생성 개념 이미지."
+ogImage: "/images/research/mcp-security-tool-poisoning-2026-hero.webp"
 ---
 
 ## Research Brief

@@ -24,9 +24,10 @@ draft: false
 seoTitle: "AI API 키 탈취가 늘어나는 이유｜연산 권한이 새로운 사이버 자산이 됐다"
 series: "AI Security"
 readingTime: "약 9분"
-heroImage: "/images/research/joylab-research-default-hero.svg"
-heroAlt: "AI API 키와 세션 토큰 탈취, 컴퓨팅 권한 공격을 분석한 JoyLab Research 대표 이미지"
-ogImage: "/images/research/joylab-research-default-hero.svg"
+heroImage: "/images/research/ai-api-key-compute-theft-2026-hero.webp"
+heroAlt: "어두운 저장 장치와 대비되어 황금빛으로 연결된 서버의 AI 연산 가속기"
+heroCaption: "데이터를 꺼내지 않고도 다른 계정의 AI 연산 자원을 쓸 수 있다는 위험을 표현했습니다. AI 생성 개념 이미지."
+ogImage: "/images/research/ai-api-key-compute-theft-2026-hero.webp"
 ---
 
 ## Research Brief

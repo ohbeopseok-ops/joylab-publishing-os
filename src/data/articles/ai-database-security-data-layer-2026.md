@@ -20,9 +20,10 @@ draft: false
 seoTitle: "AI 데이터베이스 보안｜Row·Column 권한과 SQL Firewall이 중요한 이유"
 series: "AI Security"
 readingTime: "약 8분"
-heroImage: "/images/research/joylab-research-default-hero.svg"
-heroAlt: "AI 에이전트와 데이터베이스 사이의 행·열 권한과 SQL Firewall을 분석한 JoyLab Research 대표 이미지"
-ogImage: "/images/research/joylab-research-default-hero.svg"
+heroImage: "/images/research/ai-database-security-data-layer-2026-hero.webp"
+heroAlt: "층층이 쌓인 데이터베이스에서 허용된 한 구획만 황금빛으로 드러나는 모습"
+heroCaption: "에이전트가 아니라 데이터 계층에서 접근할 범위를 결정합니다. AI 생성 개념 이미지."
+ogImage: "/images/research/ai-database-security-data-layer-2026-hero.webp"
 ---
 
 ## Research Brief

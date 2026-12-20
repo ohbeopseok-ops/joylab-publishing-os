@@ -62,5 +62,33 @@
       "alt": "말풍선에서 나온 빛이 황금색 권한 관문을 지나 명령 창, 파일, 클라우드 도구로 갈라지는 그림",
       "caption": "프롬프트가 시스템 행동이 되는 지점은 도구에 실행 권한을 부여할 때입니다. AI 생성 개념 이미지."
     }
+  },
+  "ai-api-key-compute-theft-2026": {
+    "hero": {
+      "src": "/images/research/ai-api-key-compute-theft-2026-hero.webp",
+      "alt": "어두운 저장 장치와 대비되어 황금빛으로 연결된 서버의 AI 연산 가속기",
+      "caption": "데이터를 꺼내지 않고도 다른 계정의 AI 연산 자원을 쓸 수 있다는 위험을 표현했습니다. AI 생성 개념 이미지."
+    }
+  },
+  "mcp-security-tool-poisoning-2026": {
+    "hero": {
+      "src": "/images/research/mcp-security-tool-poisoning-2026-hero.webp",
+      "alt": "중앙 허브와 여러 도구 모듈 사이에서 빛나는 투명한 연결 어댑터",
+      "caption": "도구를 연결하는 부품 하나도 공급망의 신뢰 범위에 들어옵니다. AI 생성 개념 이미지."
+    }
+  },
+  "ai-database-security-data-layer-2026": {
+    "hero": {
+      "src": "/images/research/ai-database-security-data-layer-2026-hero.webp",
+      "alt": "층층이 쌓인 데이터베이스에서 허용된 한 구획만 황금빛으로 드러나는 모습",
+      "caption": "에이전트가 아니라 데이터 계층에서 접근할 범위를 결정합니다. AI 생성 개념 이미지."
+    }
+  },
+  "customer-center-ai-security-guardrails": {
+    "hero": {
+      "src": "/images/research/customer-center-ai-security-guardrails-hero.webp",
+      "alt": "상담용 헤드셋 옆에 일부 정보가 가려진 메시지 카드와 검수 단계가 이어진 모습",
+      "caption": "상담용 AI에서는 개인정보를 가리는 것부터 근거 확인·승인·기록까지 이어져야 합니다. AI 생성 개념 이미지."
+    }
   }
 }
