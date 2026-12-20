@@ -31,7 +31,7 @@ trust:
   humanReviewed: false
   researchedAt: "2026-12-20"
   methodology: ["제미나이 편집 기획을 바탕으로 공식 공시·기준·기술 자료를 대조했습니다.","한 회사나 제품 사례를 업계 전체로 일반화하지 않았습니다."]
-  primarySources: [{"id":"source-1","title":"국제로봇연맹(IFR) World Robotics 2026","publisher":"International Federation of Robotics","url":"https://ifr.org/ifr-press-releases/news/five-million-robots-now-operate-in-factories-globally","supports":["opening"],"accessedAt":"2026-12-20"},{"id":"source-2","title":"Harmonic Drive 기술 자료","publisher":"Harmonic Drive","url":"https://www.harmonicdrive.net/technology/harmonicdrive","supports":["evidence-1"],"accessedAt":"2026-12-20"},{"id":"source-3","title":"DART","publisher":"DART","url":"https://dart.fss.or.kr/","supports":["evidence-2"],"accessedAt":"2026-12-20"}]
+  primarySources: [{"id":"source-1","title":"국제로봇연맹(IFR) World Robotics 2026","publisher":"International Federation of Robotics","url":"https://ifr.org/ifr-press-releases/news/five-million-robots-now-operate-in-factories-globally","supports":["opening"],"accessedAt":"2026-12-20"},{"id":"source-2","title":"Harmonic Drive 기술 자료","publisher":"Harmonic Drive","url":"https://www.harmonicdrive.net/technology/harmonicdrive","supports":["evidence-1"],"accessedAt":"2026-12-20"},{"id":"source-3","title":"DART","publisher":"DART","url":"https://dart.fss.or.kr/","supports":["evidence-2"],"accessedAt":"2026-12-20"},{"id":"source-4","title":"Teradyne 2025 Form 10-K","publisher":"Teradyne / SEC","url":"https://www.sec.gov/Archives/edgar/data/97210/000119312526059002/ter-20251231.htm","supports":["evidence-2"],"accessedAt":"2026-12-20"}]
   originalValue: [{"kind":"checklist","sectionId":"evidence-2","description":"공시와 운영 자료에서 확인할 지표와 한계를 비교했습니다."}]
   counterEvidenceSections: ["evidence-2"]
   conclusionSection: "conclusion"
@@ -68,6 +68,8 @@ trust:
 4. <strong>최대 고객 의존도:</strong> 주요 매출처와 신규 고객 매출 비중을 봅니다. 공급망 참여 발표만 있고 매출과 발주가 보이지 않으면 고객 다변화로 계산하지 않습니다.
 
 공장을 자동화할 때 바퀴 달린 운반 장치나 고정형 로봇팔이 사람형보다 싼 경우도 있습니다. 병목은 ‘휴머노이드에 들어가는가’가 아니라 <strong>고객이 요구한 반복 정밀도·가동 시간·비용을 양산 속도로 맞출 수 있는가</strong>로 봐야 합니다. [DART](https://dart.fss.or.kr/)의 사업보고서 수주 현황과 공급계약 정정 공시는 이 차이를 보는 출발점입니다.
+
+[Teradyne의 2025년 사업보고서](https://www.sec.gov/Archives/edgar/data/97210/000119312526059002/ter-20251231.htm)는 그 차이를 보여줍니다. 로봇 부문은 협동로봇 팔과 자율이동 로봇을 판매하며, 2025년 부문 매출은 두 제품군의 판매 감소로 전년보다 15.5% 줄었습니다. 글로벌 신규 설치 통계를 개별 업체의 매출 증가로 그대로 옮겨 읽을 수 없는 이유입니다.
 
 <span id="conclusion"></span>
 

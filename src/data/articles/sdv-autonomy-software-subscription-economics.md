@@ -31,7 +31,7 @@ trust:
   humanReviewed: false
   researchedAt: "2026-12-20"
   methodology: ["제미나이 편집 기획을 바탕으로 공식 공시·기준·기술 자료를 대조했습니다.","한 회사나 제품 사례를 업계 전체로 일반화하지 않았습니다."]
-  primarySources: [{"id":"source-1","title":"IFRS 15 고객과의 계약에서 생기는 수익","publisher":"IFRS Foundation","url":"https://www.ifrs.org/issued-standards/list-of-standards/ifrs-15-revenue-from-contracts-with-customers/","supports":["evidence-1"],"accessedAt":"2026-12-20"},{"id":"source-2","title":"IFRS IAS 38","publisher":"IFRS Foundation","url":"https://www.ifrs.org/issued-standards/list-of-standards/ias-38-intangible-assets/","supports":["evidence-2"],"accessedAt":"2026-12-20"},{"id":"source-3","title":"테슬라 구독 안내","publisher":"Tesla","url":"https://www.tesla.com/support/full-self-driving-subscriptions","supports":["evidence-3"],"accessedAt":"2026-12-20"},{"id":"source-4","title":"Tesla 2025 Form 10-K","publisher":"Tesla / SEC","url":"https://www.sec.gov/Archives/edgar/data/1318605/000162828026003952/tsla-20251231.htm","supports":["evidence-3"],"accessedAt":"2026-12-20"}]
+  primarySources: [{"id":"source-1","title":"IFRS 15 고객과의 계약에서 생기는 수익","publisher":"IFRS Foundation","url":"https://www.ifrs.org/issued-standards/list-of-standards/ifrs-15-revenue-from-contracts-with-customers/","supports":["evidence-1"],"accessedAt":"2026-12-20"},{"id":"source-2","title":"IFRS IAS 38","publisher":"IFRS Foundation","url":"https://www.ifrs.org/issued-standards/list-of-standards/ias-38-intangible-assets/","supports":["evidence-2"],"accessedAt":"2026-12-20"},{"id":"source-3","title":"테슬라 구독 안내","publisher":"Tesla","url":"https://www.tesla.com/support/full-self-driving-subscriptions","supports":["evidence-3"],"accessedAt":"2026-12-20"},{"id":"source-4","title":"Tesla 2025 Form 10-K","publisher":"Tesla / SEC","url":"https://www.sec.gov/Archives/edgar/data/1318605/000162828026003952/tsla-20251231.htm","supports":["evidence-3"],"accessedAt":"2026-12-20"},{"id":"source-5","title":"Tesla 2026년 3분기 Form 10-Q","publisher":"Tesla / SEC","url":"https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/tsla-20260930.htm","supports":["evidence-3"],"accessedAt":"2026-12-20"}]
   originalValue: [{"kind":"checklist","sectionId":"evidence-2","description":"공시와 운영 자료에서 확인할 지표와 한계를 비교했습니다."}]
   counterEvidenceSections: ["evidence-3"]
   conclusionSection: "conclusion"
@@ -68,6 +68,8 @@ trust:
 ## 사례: 테슬라의 구독 상품과 공시는 같은 숫자가 아니다
 
 테슬라는 공식 지원 페이지에서 FSD (Supervised) 구독 방법을 안내합니다. 이름대로 감독형 기능이며, 이를 무인 운행 허가나 로보택시 유료 운송과 같다고 볼 수 없습니다. 2025년 Form 10-K의 자동차 관련 이연수익 설명에는 FSD 기능 이용뿐 아니라 인터넷 연결, 일부 슈퍼차징 프로그램, OTA 업데이트 등이 함께 포함됩니다. 그 합계를 FSD 구독 매출이나 유료 전환율로 바꿔 읽으면 안 됩니다. [테슬라 구독 안내](https://www.tesla.com/support/full-self-driving-subscriptions) · [Tesla 2025 Form 10-K](https://www.sec.gov/Archives/edgar/data/1318605/000162828026003952/tsla-20251231.htm)
+
+[Tesla 2026년 3분기 Form 10-Q](https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/tsla-20260930.htm)에서도 여러 이행 의무를 합산해 2026년 9월 말 40.8억 달러를 공시했습니다(2025년 말 38.7억 달러). 이는 결산일의 이연수익 잔액이며, FSD 구독만의 매출도 분기 매출도 아닙니다.
 
 반복 매출이 실제 이익의 완충재인지 판단하려면 유지율과 서비스 운영비까지 봐야 합니다. 그 숫자가 분리되지 않는다면 결론은 ‘구독 상품은 확인, 사업부 수익성은 확인 못 함’입니다.
 
