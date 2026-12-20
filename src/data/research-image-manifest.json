@@ -115,9 +115,9 @@
   },
   "ai-data-center-cooling-bottleneck": {
     "hero": {
-      "src": "/images/research/joylab-research-default-hero.svg",
-      "alt": "AI 데이터센터 냉각이 전력 투자의 마지막 병목인 이유 — JoyLab Research Standard v1.0 공통 프리미엄 리서치 대표 이미지",
-      "caption": "JoyLab Research Standard v1.0 기본 Hero. 핵심 논지와 데이터는 Visual Research에서 이어집니다."
+      "src": "/images/research/ai-data-center-cooling-bottleneck-hero.webp",
+      "alt": "서버 랙과 냉각 분배 장치를 연결한 데이터센터 액체 냉각 배관",
+      "caption": "주제를 설명하기 위해 제작한 콘셉트 이미지이며 실제 시설을 촬영한 사진이 아닙니다."
     },
     "supporting": [
       {
@@ -134,9 +134,9 @@
   },
   "ai-power-gas-turbine-return": {
     "hero": {
-      "src": "/images/research/joylab-research-default-hero.svg",
-      "alt": "가스터빈이 다시 중요해진 이유｜AI 데이터센터와 복합화력 발전의 귀환 — JoyLab Research Standard v1.0 공통 프리미엄 리서치 대표 이미지",
-      "caption": "JoyLab Research Standard v1.0 기본 Hero. 핵심 논지와 데이터는 Visual Research에서 이어집니다."
+      "src": "/images/research/ai-power-gas-turbine-return-hero.webp",
+      "alt": "복합화력 발전에 쓰이는 산업용 가스터빈의 금속 회전 날개와 정비 설비",
+      "caption": "주제를 설명하기 위해 제작한 콘셉트 이미지이며 실제 시설을 촬영한 사진이 아닙니다."
     },
     "supporting": [
       {
@@ -153,9 +153,9 @@
   },
   "ai-power-grid-transformer-distribution": {
     "hero": {
-      "src": "/images/research/joylab-research-default-hero.svg",
-      "alt": "AI 전력기기 투자 가이드｜송전·변압·배전에서 병목을 찾는 법 — JoyLab Research Standard v1.0 공통 프리미엄 리서치 대표 이미지",
-      "caption": "JoyLab Research Standard v1.0 기본 Hero. 핵심 논지와 데이터는 Visual Research에서 이어집니다."
+      "src": "/images/research/ai-power-grid-transformer-distribution-hero.webp",
+      "alt": "송전선·대형 변압기·배전 설비가 모인 초고압 변전소",
+      "caption": "주제를 설명하기 위해 제작한 콘셉트 이미지이며 실제 시설을 촬영한 사진이 아닙니다."
     },
     "supporting": [
       {
@@ -172,9 +172,9 @@
   },
   "ai-power-next-bottleneck": {
     "hero": {
-      "src": "/images/research/joylab-research-default-hero.svg",
-      "alt": "GPU 다음 병목은 발전소다｜AI 데이터센터 전력 수요가 바꾸는 투자 지도 — JoyLab Research Standard v1.0 공통 프리미엄 리서치 대표 이미지",
-      "caption": "JoyLab Research Standard v1.0 기본 Hero. 핵심 논지와 데이터는 Visual Research에서 이어집니다."
+      "src": "/images/research/ai-power-next-bottleneck-hero.webp",
+      "alt": "데이터센터 캠퍼스 뒤로 송전선이 이어진 발전소와 발전 설비",
+      "caption": "주제를 설명하기 위해 제작한 콘셉트 이미지이며 실제 시설을 촬영한 사진이 아닙니다."
     },
     "supporting": [
       {
@@ -296,9 +296,9 @@
   },
   "bess-ups-bbu-data-center": {
     "hero": {
-      "src": "/images/research/joylab-research-default-hero.svg",
-      "alt": "BESS·UPS·BBU 차이｜AI 데이터센터가 정전에 대비하는 3중 안전망 — JoyLab Research Standard v1.0 공통 프리미엄 리서치 대표 이미지",
-      "caption": "JoyLab Research Standard v1.0 기본 Hero. 핵심 논지와 데이터는 Visual Research에서 이어집니다."
+      "src": "/images/research/bess-ups-bbu-data-center-hero.webp",
+      "alt": "데이터센터 전력실의 배터리 저장장치와 무정전전원장치, 랙 전원 모듈",
+      "caption": "주제를 설명하기 위해 제작한 콘셉트 이미지이며 실제 시설을 촬영한 사진이 아닙니다."
     },
     "supporting": [
       {
@@ -1641,9 +1641,9 @@
   },
   "submarine-cables-ai-infrastructure": {
     "hero": {
-      "src": "/images/research/global-connectivity/submarine-cables-ai-infrastructure-hero.svg",
-      "alt": "AI 데이터센터와 클라우드 리전, 해저 광케이블이 글로벌 사용자를 연결하는 구조를 보여주는 JoyLab 대표 이미지",
-      "caption": "AI 인프라는 GPU에서 끝나지 않고 데이터센터 밖의 Global Network까지 이어집니다."
+      "src": "/images/research/submarine-cables-ai-infrastructure-hero.webp",
+      "alt": "해저 통신을 연결하는 광섬유 케이블과 바닷속 경로",
+      "caption": "주제를 설명하기 위해 제작한 콘셉트 이미지이며 실제 시설을 촬영한 사진이 아닙니다."
     },
     "supporting": [
       {
@@ -2567,6 +2567,25 @@
         "src": "/images/research/update-rhythm/korea-financials-quarterly-snapshot-log-journal-states.svg",
         "alt": "기록을 덮어쓰지 않는 세 가지 상태: CHANGED: 새 값, UNCHANGED: 다시 확인, INVALIDATED: 정정·폐기, 근거 URL과 확인일을 함께",
         "caption": "공시 예정일과 실제 이행일을 나눠 기록합니다."
+      }
+    ]
+  },
+  "financials-quarterly-update-checklist": {
+    "hero": {
+      "src": "/images/research/financials-quarterly-update-checklist-hero.webp",
+      "alt": "짙은 남색 책상에 펼친 기록표와 계산기, 금속 동전",
+      "caption": "분기 실적과 주주환원 공시를 한 장에 정리하는 금융 리서치 노트. AI 생성 개념 이미지."
+    },
+    "supporting": [
+      {
+        "src": "/images/research/financials-quarterly/reading-order.svg",
+        "alt": "자본과 이익, 주주환원, 시장 가격 순서로 여섯 지표를 읽는 흐름",
+        "caption": "CET1·ROE부터 자본 여력을 보고, 배당·매입·소각을 거쳐 PBR을 읽습니다."
+      },
+      {
+        "src": "/images/research/financials-quarterly/buyback-states.svg",
+        "alt": "자사주 결의, 취득 완료, 소각 완료를 나눠 기록하는 세 단계",
+        "caption": "같은 자사주가 지나가는 세 단계입니다. 발표만으로 소각 완료로 분류하지 않습니다."
       }
     ]
   }

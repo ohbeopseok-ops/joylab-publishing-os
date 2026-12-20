@@ -15,6 +15,10 @@ draft: false
 seoTitle: "AI 전력기기 투자 가이드｜송전·변압·배전 병목 읽는 법"
 series: "AI 전력 투자 가이드"
 readingTime: "약 9분"
+heroImage: "/images/research/ai-power-grid-transformer-distribution-hero.webp"
+heroAlt: "송전선·대형 변압기·배전 설비가 모인 초고압 변전소"
+heroCaption: "주제를 설명하기 위해 제작한 콘셉트 이미지이며 실제 시설을 촬영한 사진이 아닙니다."
+ogImage: "/images/research/ai-power-grid-transformer-distribution-hero.webp"
 ---
 
 AI 데이터센터 전력 투자에서 발전소만 보면 절반만 보는 것입니다.

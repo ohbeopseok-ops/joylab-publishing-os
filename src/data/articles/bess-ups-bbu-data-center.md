@@ -15,6 +15,10 @@ draft: false
 seoTitle: "BESS·UPS·BBU 차이｜AI 데이터센터 전력 백업 구조"
 series: "AI 전력 투자 가이드"
 readingTime: "약 9분"
+heroImage: "/images/research/bess-ups-bbu-data-center-hero.webp"
+heroAlt: "데이터센터 전력실의 배터리 저장장치와 무정전전원장치, 랙 전원 모듈"
+heroCaption: "주제를 설명하기 위해 제작한 콘셉트 이미지이며 실제 시설을 촬영한 사진이 아닙니다."
+ogImage: "/images/research/bess-ups-bbu-data-center-hero.webp"
 ---
 
 AI 데이터센터의 전력 문제는 "얼마나 많이 쓰는가"만으로 끝나지 않습니다.

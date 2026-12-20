@@ -15,6 +15,10 @@ draft: false
 seoTitle: "GPU 다음 병목은 발전소다｜AI 데이터센터 전력 투자 지도"
 series: "AI 전력 투자 가이드"
 readingTime: "약 10분"
+heroImage: "/images/research/ai-power-next-bottleneck-hero.webp"
+heroAlt: "데이터센터 캠퍼스 뒤로 송전선이 이어진 발전소와 발전 설비"
+heroCaption: "주제를 설명하기 위해 제작한 콘셉트 이미지이며 실제 시설을 촬영한 사진이 아닙니다."
+ogImage: "/images/research/ai-power-next-bottleneck-hero.webp"
 ---
 
 AI 투자에서 가장 익숙한 병목은 GPU와 HBM입니다. 그런데 데이터센터가 실제로 돌아가려면 칩보다 먼저 해결해야 하는 물리적 조건이 하나 있습니다. **전력입니다.**
