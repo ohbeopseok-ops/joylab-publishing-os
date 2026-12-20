@@ -39,7 +39,7 @@ All rows have baseline technical DOM PASS. R = editorial improvement/verificatio
 | /research-map | 4,286 | 38 | CollectionPage schema and three graph domains | Explain graph evidence and how to start; distinguish relationship vs causation |
 | /about | 2,667 | 6 | Founder, standards, official channels | Add factual experience and correction/review policy after owner confirmation; link from home/articles |
 
-The existing homepage title is brand/category-led; do not select a final search keyword without query/page impressions and CTR. A candidate editorial change is a query-driven title only after adequate GSC recovery data. Do not make universal word-count claims or promise AI citation via llms.txt. A self-contained summary can aid readers; test it against actual retrieval and engagement rather than treating a length target as ranking requirement.
+The existing homepage title is brand/category-led; do not select a final search keyword without query/page impressions and CTR. A candidate editorial change is a query-driven title only after adequate GSC recovery data. Do not make universal word-count claims or promise AI citation via llms.txt. Google explicitly says it does not use llms.txt for Search or generative AI visibility; see [Google AI optimization guide](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide?hl=ko) and [people-first content guidance](https://developers.google.com/search/docs/fundamentals/creating-helpful-content). A self-contained summary can aid readers; test it against actual retrieval and engagement rather than treating a length target as ranking requirement.
 
 ## 3. Search visibility vs deployment timeline
 
@@ -82,7 +82,7 @@ Run locally:
     npm run build
     npm run seo:index-quality
 
-No network, credentials, external API, publication or cost. The existing npm postbuild first keeps its distribution-mobile generation, then runs this self-test and gate. This covers existing Build and Cloudflare deploy workflows using npm run build, **before** the deploy step; the existing independent Indexability and Search Growth gates remain unchanged. The gate writes qa-artifacts/seo-index-quality-v1/report.json (local/CI runner; not public dist) and logs P0 outcomes and summary. This initial implementation does not change artifact upload workflow or branch protection.
+No network, credentials, external API, publication or cost. The existing npm postbuild first keeps its distribution-mobile generation, then runs this self-test and gate. This covers existing Build and Cloudflare deploy workflows using npm run build, **before** the deploy step; the existing independent Indexability and Search Growth gates remain unchanged. The gate writes qa-artifacts/seo-index-quality-v1/report.json (local/CI runner; not public dist) and logs P0 outcomes and summary. The existing Build workflow uploads the SEO report artifact with 30-day retention (if generated), without changing required check names, branch protection or deploy permissions.
 
 BLOCK (nonzero exit): missing/empty sitemap, invalid/duplicate sitemap URL, missing built canonical HTML, canonical mismatch/count or robots/googlebot noindex/none on any sitemap entry, missing pilot in sitemap, missing robots.txt or sitemap directive, missing title/description/H1 or empty body on P0 pages. On other pages, missing title/description/H1 are REVIEW initially to avoid introducing an unmeasured backwards incompatibility. Deliberately retiring a P0 URL requires a documented redirect/replacement and pilot list update in a reviewed PR.
 
