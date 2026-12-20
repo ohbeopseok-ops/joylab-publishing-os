@@ -21,6 +21,17 @@ const all = (await getCollection('articles')).filter((item) => !item.data.draft)
 const byId = new Map(all.map((item) => [item.id, item]));
 const articles = order.map((id) => byId.get(id)).filter(Boolean);
 
+const updateRhythm = [
+  ['financials-quarterly-update-checklist', '01', '분기 점검표'],
+  ['bank-buyback-vs-cancellation', '02', '공시 해설'],
+  ['bank-roe-cet1-earnings-quality', '03', '수익성과 자본'],
+  ['korea-financials-quarterly-snapshot-log', '04', '분기 기록'],
+  ['bank-dividend-six-checkpoints', '05', '처음 읽기']
+].flatMap(([id, number, label]) => {
+  const article = byId.get(id);
+  return article ? [{ article, number, label }] : [];
+});
+
 const lenses = [
   ['ROE','수익성','자본을 얼마나 효율적으로 이익으로 바꾸는가'],
   ['CET1','자본','성장·손실·주주환원을 감당할 여력이 있는가'],
@@ -111,6 +122,27 @@ const lenses = [
         </div>
         <a href="/articles/korea-financial-holdings-compare">4대 금융지주 비교 열기 →</a>
       </section>
+
+      {updateRhythm.length > 0 && (
+        <section class="fvg-series" aria-labelledby="update-rhythm-title">
+          <div class="fvg-section-head">
+            <div><small>UPDATE RHYTHM</small><h2 id="update-rhythm-title">분기마다 다시 읽는 금융·주주환원</h2></div>
+            <p>처음이라면 배당 체크포인트부터, 새 실적이 나오면 분기 기록부터 확인하세요.</p>
+          </div>
+          <div class="fvg-series-grid">
+            {updateRhythm.map(({ article, number, label }) => (
+              <article>
+                <div class="fvg-series-no">{number}</div>
+                <div>
+                  <small>{label}</small>
+                  <h3><a href={`/articles/${article.id}`}>{article.data.cardTitle ?? article.data.title}</a></h3>
+                  <p>{article.data.cardDescription ?? article.data.description}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
 
       <section class="fvg-update">
         <small>QUARTERLY UPDATE CONTRACT</small>

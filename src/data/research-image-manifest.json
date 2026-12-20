@@ -2493,5 +2493,81 @@
         "caption": "원가 변경 → 청구 → 회수"
       }
     ]
+  },
+  "bank-buyback-vs-cancellation": {
+    "hero": {
+      "src": "/images/research/bank-buyback-vs-cancellation-hero.webp",
+      "alt": "결의, 취득, 보유, 소각을 나눈 네 단계 카드",
+      "caption": "JoyLab Research 제작 · 결의, 취득, 보유, 소각을 나눈 네 단계 카드."
+    },
+    "supporting": [
+      {
+        "src": "/images/research/update-rhythm/bank-buyback-vs-cancellation-filing-states.svg",
+        "alt": "공시에서 구분할 네 단계: 계획: 한도·기간, 취득: 실제 거래, 보유: 자기주식 변동, 소각: 이행일과 수량",
+        "caption": "신탁 종료는 소각 완료가 아닙니다."
+      },
+      {
+        "src": "/images/research/update-rhythm/bank-buyback-vs-cancellation-disclosure-cases.svg",
+        "alt": "같은 날 확인해도 상태는 다릅니다: KB 7월 신탁: 취득 완료, KB: 2026.12.23 소각 예정, 신한 7월 결의: 취득 완료, 신한: 2026.11.04 소각 완료",
+        "caption": "자료 확인 2026.12.20 · 각 회사의 다른 프로그램은 제외"
+      }
+    ]
+  },
+  "bank-dividend-six-checkpoints": {
+    "hero": {
+      "src": "/images/research/bank-dividend-six-checkpoints-hero.webp",
+      "alt": "동일한 배당금에서 주가 하락 시 배당수익률이 4%에서 5%가 되는 가상 예시",
+      "caption": "JoyLab Research 제작 · 동일한 배당금에서 주가 하락 시 배당수익률이 4%에서 5%가 되는 가상 예시."
+    },
+    "supporting": [
+      {
+        "src": "/images/research/update-rhythm/bank-dividend-six-checkpoints-yield-math.svg",
+        "alt": "주당배당금이 같아도 수익률은 바뀝니다: 가상 주가: 50,000원, 2,000원 ÷ 50,000원 = 4%, 가상 주가: 40,000원, 2,000원 ÷ 40,000원 = 5%",
+        "caption": "계산 설명용 사례 · 실제 종목이나 수익률 예측이 아닙니다."
+      },
+      {
+        "src": "/images/research/update-rhythm/bank-dividend-six-checkpoints-six-checks.svg",
+        "alt": "배당 뉴스 뒤에 확인할 순서: CET1 · ROE: 여력과 이익, DPS: 금액과 기준일, 자사주: 취득과 소각, 충당금·RWA · PBR",
+        "caption": "공시 원장에는 확인한 값과 확인이 필요한 값을 나눠 적습니다."
+      }
+    ]
+  },
+  "bank-roe-cet1-earnings-quality": {
+    "hero": {
+      "src": "/images/research/bank-roe-cet1-earnings-quality-hero.webp",
+      "alt": "ROE와 CET1의 서로 다른 분모를 비교한 개념도",
+      "caption": "JoyLab Research 제작 · ROE와 CET1의 서로 다른 분모를 비교한 개념도."
+    },
+    "supporting": [
+      {
+        "src": "/images/research/update-rhythm/bank-roe-cet1-earnings-quality-two-ratios.svg",
+        "alt": "이익과 자본비율은 다른 질문입니다: ROE: 기간 중 이익, 분모: 평균 자기자본, CET1: 시점의 규제자본, 분모: 위험가중자산",
+        "caption": "누적 실적과 기말 자본을 구분합니다."
+      },
+      {
+        "src": "/images/research/update-rhythm/bank-roe-cet1-earnings-quality-earnings-bridge.svg",
+        "alt": "같은 우리금융 실적, 다른 비교 기준: 기간: 2026년 1~9월, 보고치: 전년 동기 대비 -4.9%, 회사 조정: +18.7%, 제외 항목을 확인",
+        "caption": "출처: 우리금융 2026.10.23 실적 발표 · 조정치와 보고치 별도"
+      }
+    ]
+  },
+  "korea-financials-quarterly-snapshot-log": {
+    "hero": {
+      "src": "/images/research/korea-financials-quarterly-snapshot-log-hero.webp",
+      "alt": "4대 금융지주의 2026년 3분기 추적표를 표현한 삽화",
+      "caption": "JoyLab Research 제작 · 4대 금융지주의 2026년 3분기 추적표를 표현한 삽화."
+    },
+    "supporting": [
+      {
+        "src": "/images/research/update-rhythm/korea-financials-quarterly-snapshot-log-periods.svg",
+        "alt": "스냅샷은 숫자마다 기준일이 다릅니다: CET1: 2026년 9월 말, ROE: 2026년 1~9월 누적, DPS: 2026년 3분기, 자사주: 후속 공시까지",
+        "caption": "PBR: 같은 기준의 주가와 BPS 확인 전 보류"
+      },
+      {
+        "src": "/images/research/update-rhythm/korea-financials-quarterly-snapshot-log-journal-states.svg",
+        "alt": "기록을 덮어쓰지 않는 세 가지 상태: CHANGED: 새 값, UNCHANGED: 다시 확인, INVALIDATED: 정정·폐기, 근거 URL과 확인일을 함께",
+        "caption": "공시 예정일과 실제 이행일을 나눠 기록합니다."
+      }
+    ]
   }
 }
