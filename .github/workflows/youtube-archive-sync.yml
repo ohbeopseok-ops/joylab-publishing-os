@@ -1,8 +1,8 @@
 name: YouTube Archive Sync V1
 on:
   schedule:
-    # Lightweight feed check; target discovery within ~1h, not a scheduled site build.
-    - cron: '23 * * * *'
+    # Lightweight feed check; target discovery within ~6h, not a scheduled site build.
+    - cron: '23 */6 * * *'
   workflow_dispatch:
     inputs:
       dry_run:
