@@ -176,6 +176,8 @@ AI 거품론과 컴퓨팅 슈퍼사이클은 반대말이 아니다.
 
 ---
 
+<strong>후속편:</strong> [AI 투자는 언제 현금이 되나｜빅테크 3사의 실적표로 거품론 다시 보기](/articles/ai-capex-cloud-cash-flow-2026)
+
 ## Research Cluster｜AI Economics → Infrastructure → Semiconductor → Security
 
 이 글은 JoyLab의 **AI Economics Research Cluster**에 포함됩니다.
