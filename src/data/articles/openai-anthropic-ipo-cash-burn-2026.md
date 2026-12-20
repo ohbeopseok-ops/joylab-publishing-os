@@ -21,9 +21,10 @@ draft: false
 seoTitle: "오픈AI·앤트로픽 IPO와 현금소진｜AI 기업 수익성 분석"
 series: "AI Economics"
 readingTime: "약 9분"
-heroImage: "/images/research/joylab-research-default-hero.svg"
-heroAlt: "OpenAI와 Anthropic의 IPO, 현금소진, AI 수익성을 분석한 JoyLab Research 대표 이미지"
-ogImage: "/images/research/joylab-research-default-hero.svg"
+heroImage: "/images/research/openai-anthropic-ipo-cash-burn-2026-hero.webp"
+heroAlt: "성장 계단과 현금 흐름을 상징하는 금빛 원판을 비교하는 저울"
+heroCaption: "성장 속도와 현금흐름은 다른 지표입니다. 기업공개 논의가 투자자의 질문을 어떻게 바꾸는지 표현했습니다. AI 생성 개념 이미지."
+ogImage: "/images/research/openai-anthropic-ipo-cash-burn-2026-hero.webp"
 ---
 
 ## Research Brief

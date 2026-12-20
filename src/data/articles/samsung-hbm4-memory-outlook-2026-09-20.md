@@ -29,9 +29,10 @@ investmentCompanies:
   - "Samsung Electronics"
 investmentResearchType: company
 readingTime: "약 8분"
-heroImage: "/images/research/joylab-research-default-hero.svg"
-heroAlt: "삼성전자 HBM4와 HBM4E, AI 메모리 업황을 분석한 JoyLab Research 대표 이미지"
-ogImage: "/images/research/joylab-research-default-hero.svg"
+heroImage: "/images/research/samsung-hbm4-memory-outlook-2026-09-20-hero.webp"
+heroAlt: "서로 다른 푸른색과 금빛으로 표현한 고대역폭 메모리 적층 구조 두 개"
+heroCaption: "HBM4와 HBM4E의 차이를 논의하기 위한 메모리 적층 개념도입니다. 실제 제품이나 사양을 재현한 것은 아닙니다. AI 생성 개념 이미지."
+ogImage: "/images/research/samsung-hbm4-memory-outlook-2026-09-20-hero.webp"
 ---
 
 ## Research Brief
