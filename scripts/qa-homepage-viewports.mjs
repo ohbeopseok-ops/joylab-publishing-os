@@ -161,6 +161,11 @@ for (const viewport of viewports) {
         archiveDescriptionClamp: archiveDescription ? getComputedStyle(archiveDescription).webkitLineClamp : null,
         searchPlaceholder: search?.getAttribute('placeholder') || '',
         tagDefaultLabel: tag?.querySelector('option')?.textContent?.trim() || '',
+        tagAllAvailable: tag?.querySelector('option')?.value === '',
+        archiveTopicAndType: ['#pilot-topic-filter', '#pilot-type-filter'].every((selector) => {
+          const select = document.querySelector(selector);
+          return select?.tagName === 'SELECT' && select.options.length > 1 && select.options[0].value === '' && visible(selector);
+        }),
         sectionLabels: {
           editorial: text('#feature-section-title'),
           major: majorHeading?.textContent?.trim() || '',
@@ -196,7 +201,7 @@ for (const viewport of viewports) {
     checks.featureVisualIdentity = metrics.fidelity.featureIsNavy === true; 
     checks.featuredContentIntegrity = metrics.fidelity.featuredStructureValid === true && metrics.fidelity.featuredArticleCount === 3;
     checks.archiveDescriptionThreeLines = metrics.fidelity.archiveDescriptionClamp === '3';
-    checks.archiveSearchGeneralized = metrics.fidelity.searchPlaceholder === '기업·기술·시장·업무·리더십 키워드 검색' && metrics.fidelity.tagDefaultLabel === '전체 주제';
+    checks.archiveSearchGeneralized = metrics.fidelity.searchPlaceholder === '기업·기술·시장·업무·리더십 키워드 검색' && metrics.fidelity.tagDefaultLabel === '전체 태그' && metrics.fidelity.tagAllAvailable && metrics.fidelity.archiveTopicAndType;
     checks.researchHierarchyClear = metrics.fidelity.sectionLabels.editorial === '주요 리서치' && metrics.fidelity.sectionLabels.major === '주요 리서치' && metrics.fidelity.sectionLabels.latest === '최신 업데이트' && metrics.fidelity.sectionLabels.archive === '전체 리서치';
     checks.tenSecondComprehension = metrics.tenSecondFlow.identityCue === true && metrics.tenSecondFlow.whatToReadCue === true && metrics.tenSecondFlow.whereToStartCue === true && metrics.tenSecondFlow.featuredStructureValid === true;
   }
