@@ -23,9 +23,10 @@ draft: false
 seoTitle: "AI 거품론 vs 컴퓨팅 슈퍼사이클｜AI CAPEX와 수익성 분석"
 series: "AI Economics"
 readingTime: "약 9분"
-heroImage: "/images/research/joylab-research-default-hero.svg"
-heroAlt: "AI 거품론과 컴퓨팅 슈퍼사이클을 비교 분석한 JoyLab Research 대표 이미지"
-ogImage: "/images/research/joylab-research-default-hero.svg"
+heroImage: "/images/research/ai-bubble-vs-compute-supercycle-2026-hero.webp"
+heroAlt: "서버 랙 위에 떠오른 투명한 유리 거품을 대비시킨 개념 일러스트"
+heroCaption: "자산 가격이 과열돼도 컴퓨팅 인프라 수요는 성장할 수 있다는 논지를 표현했습니다. AI 생성 개념 이미지."
+ogImage: "/images/research/ai-bubble-vs-compute-supercycle-2026-hero.webp"
 ---
 
 ## Research Brief
