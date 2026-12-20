@@ -1,0 +1,51 @@
+{
+  "key": "micron-fy2027-q1",
+  "articleId": "micron-fy2027-q1-earnings",
+  "companyName": "Micron Technology",
+  "eyebrow": "MICRON TECHNOLOGY · 실적 분석",
+  "description": "메모리 가격과 출하량에서 마진, 설비투자 후 현금까지 확인합니다.",
+  "hubHref": "/guides/semiconductor-investing",
+  "hubLabel": "반도체 투자 가이드 →",
+  "reason": "FY2027 1분기 메모리 실적 판단",
+  "signalNode": "memory-execution",
+  "signalId": "dram-pricing",
+  "nodes": [
+    {
+      "id": "memory-demand",
+      "type": "demand",
+      "label": "메모리 수요"
+    },
+    {
+      "id": "memory-execution",
+      "type": "value_chain",
+      "label": "가격·출하",
+      "signals": [
+        {
+          "id": "dram-pricing",
+          "label": "D램",
+          "note": "판매가격과 비트 출하량을 같이 봅니다."
+        },
+        {
+          "id": "nand-volume",
+          "label": "낸드",
+          "note": "단가 상승이 물량 증가를 뜻하지는 않습니다."
+        },
+        {
+          "id": "hbm4-mix",
+          "label": "HBM4",
+          "note": "제품 전환이 제조원가를 감안한 이익률 개선으로 이어지는지 확인합니다."
+        }
+      ]
+    },
+    {
+      "id": "gross-margin",
+      "type": "earnings",
+      "label": "매출총이익률"
+    },
+    {
+      "id": "cash-after-capex",
+      "type": "valuation",
+      "label": "투자 후 현금"
+    }
+  ]
+}
