@@ -94,3 +94,9 @@
   .investment-hub-v2 .fmmap__flow{grid-template-columns:1fr}
   .investment-hub-v2 .fmmap__arrow{transform:rotate(90deg);min-height:22px}
 }
+
+/* Keep the count and primary action aligned; keep long series links in their own row. */
+.investment-hub-v2 .ih-mobility-reading{margin:12px 0 0;padding:0 0 0 1.3em;font-size:.82rem;line-height:1.6;}
+.investment-hub-v2 .ih-mobility-reading li+li{margin-top:4px;}
+.investment-hub-v2 .ih-mobility-reading a{font-weight:650;color:#1559a6;overflow-wrap:anywhere;text-underline-offset:2px;}
+.investment-hub-v2 .ih-mobility-reading a:hover,.investment-hub-v2 .ih-mobility-reading a:focus-visible{text-decoration:underline;}
