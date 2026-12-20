@@ -38,6 +38,10 @@ investmentKpis:
   - shareholder-payout-ratio
   - PBR
 investmentResearchType: pillar
+heroImage: "/images/research/financials-value-up-investing-guide-hero.webp"
+heroAlt: "짙은 남색 책상 위 저울이 자본을 상징하는 블록과 금빛 원판의 균형을 보여주는 모습"
+heroCaption: "수익성, 자본 여력, 주주환원과 밸류에이션을 함께 보는 관점을 표현했습니다. AI 생성 개념 이미지."
+ogImage: "/images/research/financials-value-up-investing-guide-hero.webp"
 ---
 
 금융주는 단순히 **배당을 많이 주는 주식**으로 보면 핵심을 놓치기 쉽습니다.

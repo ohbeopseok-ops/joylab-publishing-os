@@ -35,6 +35,10 @@ investmentKpis:
   - NIM
   - credit-cost
 investmentResearchType: explainer
+heroImage: "/images/research/bank-roe-cet1-guide-hero.webp"
+heroAlt: "서로 다른 높이의 계단형 블록과 그 아래 자본 완충력을 나타내는 받침대"
+heroCaption: "이익을 내는 힘과 손실에 대비할 자본 여력은 서로 다른 방향으로 움직일 수 있습니다. AI 생성 개념 이미지."
+ogImage: "/images/research/bank-roe-cet1-guide-hero.webp"
 ---
 
 은행·금융지주를 볼 때 자주 생기는 혼란이 있습니다.

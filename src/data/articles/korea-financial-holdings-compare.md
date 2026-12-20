@@ -46,6 +46,10 @@ investmentKpis:
   - shareholder-payout-ratio
   - PBR
 investmentResearchType: compare
+heroImage: "/images/research/korea-financial-holdings-compare-hero.webp"
+heroAlt: "비슷한 크기의 금융사 건물 모형 네 개를 동일한 높이에 배치한 그림"
+heroCaption: "KB·신한·하나·우리의 수익성·자본·환원·밸류에이션을 같은 기준에 놓고 비교합니다. AI 생성 개념 이미지."
+ogImage: "/images/research/korea-financial-holdings-compare-hero.webp"
 ---
 
 금융지주 비교에서 가장 위험한 방식은 **배당수익률이나 PBR 하나만 놓고 순위를 만드는 것**입니다.

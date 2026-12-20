@@ -34,6 +34,10 @@ investmentKpis:
   - ROE
   - PBR
 investmentResearchType: explainer
+heroImage: "/images/research/total-shareholder-return-buyback-cancellation-guide-hero.webp"
+heroAlt: "금빛 원판 더미 옆에 검은 주식 조각 하나가 빠져 빈자리가 남은 배열"
+heroCaption: "현금 배당과 달리 소각은 남아 있는 주식 수를 줄입니다. AI 생성 개념 이미지."
+ogImage: "/images/research/total-shareholder-return-buyback-cancellation-guide-hero.webp"
 ---
 
 금융주에서 주주환원을 볼 때 가장 흔한 실수는 **배당수익률 하나만 보는 것**입니다.
