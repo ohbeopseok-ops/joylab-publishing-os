@@ -1,7 +1,7 @@
 ---
 title: "HBM3E → HBM4 → zHBM｜AI 메모리는 어디까지 진화하나"
 description: "HBM3E에서 HBM4로 넓어진 인터페이스와 대역폭, 그리고 AI 가속기 위에 메모리를 수직 적층하는 삼성 zHBM 개념까지 기술 진화를 정리합니다."
-seoTitle: "HBM3E → HBM4 → zHBM 차이｜AI 메모리 기술 진화 총정리 | JoyLab"
+seoTitle: "HBM3E → HBM4 → zHBM 차이｜AI 메모리 기술 진화 총정리"
 canonical: "https://aijoylab.kr/articles/hbm3e-hbm4-zhbm"
 category: "투자·경제"
 tags: ["HBM3E", "HBM4", "zHBM", "AI메모리", "삼성전자", "반도체"]
