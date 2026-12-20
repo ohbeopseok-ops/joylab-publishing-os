@@ -25,7 +25,7 @@ for(const [filters,sourceCount,specCount=sourceCount] of cases){
 const representative=[
   ['voice-computer-three-conditions','50대 AI활용 교실',['AI'],undefined,'2026.12.19'],
   ['micron-earnings-sold-off','시장 읽기',['반도체'],'뉴스 데스크','2026.12.19'],
-  ['spy-tlt-6-4','자산배분',['금리','ETF'],undefined,'2026.12.18'],
+  ['spy-tlt-6-4','자산배분',['금리','ETF'],undefined,'2026.12.20'],
   [videos.find(v=>v.title.startsWith('데니스 설거지'))?.id,'시장 읽기',['엔비디아','투자 원칙'],undefined,'2026.12.13'],
   [videos.find(v=>v.title==='ETF 처음 시작할 때, 세 가지만 사는 이유')?.id,'ETF 기초',['ETF'],undefined,'2026.12.11'],
   ['dividend-cashflow','자산배분',['배당'],undefined,'2026.11.26']
