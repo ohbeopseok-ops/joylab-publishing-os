@@ -20,9 +20,9 @@ draft: false
 seoTitle: "AI 데이터센터 병목｜GPU 이후 전력·계통·냉각 Capacity Stack"
 series: "AI Infrastructure"
 readingTime: "약 8분"
-heroImage: "/images/research/joylab-research-default-hero.svg"
-heroAlt: "AI 데이터센터의 GPU·전력·계통·냉각 Capacity Stack을 분석한 JoyLab Research 대표 이미지"
-ogImage: "/images/research/joylab-research-default-hero.svg"
+heroImage: "/images/research/ai-data-center-capacity-stack-2026-hero.webp"
+heroAlt: "가동을 기다리는 데이터센터 서버 랙과 전력 분배 장비, 냉각 배관"
+ogImage: "/images/research/ai-data-center-capacity-stack-2026-hero.webp"
 ---
 
 ## Research Brief
