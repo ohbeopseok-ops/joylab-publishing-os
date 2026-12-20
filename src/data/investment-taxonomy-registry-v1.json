@@ -1,7 +1,7 @@
 {
   "version": 1,
   "generatedFrom": "src/data/articles + config/investment-taxonomy-v1.json",
-  "articleCount": 139,
+  "articleCount": 140,
   "records": [
     {
       "slug": "ai-agent-governance",
@@ -53,6 +53,16 @@
     {
       "slug": "ai-api-key-compute-theft-2026",
       "route": "/articles/ai-api-key-compute-theft-2026",
+      "industries": [],
+      "theses": [],
+      "companies": [],
+      "valueChains": [],
+      "kpis": [],
+      "researchType": null
+    },
+    {
+      "slug": "ai-assistant-how-it-makes-money-2026",
+      "route": "/articles/ai-assistant-how-it-makes-money-2026",
       "industries": [],
       "theses": [],
       "companies": [],
