@@ -1,7 +1,7 @@
 {
   "version": 1,
   "generatedFrom": "src/data/articles + config/investment-taxonomy-v1.json",
-  "articleCount": 135,
+  "articleCount": 139,
   "records": [
     {
       "slug": "ai-agent-governance",
@@ -771,6 +771,28 @@
       "researchType": null
     },
     {
+      "slug": "ev-battery-margin-investment-checklist",
+      "route": "/articles/ev-battery-margin-investment-checklist",
+      "industries": [
+        "mobility-robotics"
+      ],
+      "theses": [
+        "physical-ai"
+      ],
+      "companies": [],
+      "valueChains": [
+        "전기차",
+        "배터리"
+      ],
+      "kpis": [
+        "가동률",
+        "ASP",
+        "영업이익률",
+        "재고"
+      ],
+      "researchType": "explainer"
+    },
+    {
       "slug": "fairness-system-explainable-standards",
       "route": "/articles/fairness-system-explainable-standards",
       "industries": [],
@@ -1009,6 +1031,28 @@
       "valueChains": [],
       "kpis": [],
       "researchType": null
+    },
+    {
+      "slug": "industrial-robot-actuator-gearbox-bottlenecks",
+      "route": "/articles/industrial-robot-actuator-gearbox-bottlenecks",
+      "industries": [
+        "mobility-robotics"
+      ],
+      "theses": [
+        "physical-ai"
+      ],
+      "companies": [],
+      "valueChains": [
+        "산업용 로봇",
+        "휴머노이드"
+      ],
+      "kpis": [
+        "신규 수주",
+        "수주잔고",
+        "부품별 마진",
+        "고객 집중도"
+      ],
+      "researchType": "explainer"
     },
     {
       "slug": "kb-financial-shareholder-return",
@@ -1335,6 +1379,28 @@
       "researchType": null
     },
     {
+      "slug": "robotics-autonomy-commercialization-risk-checklist",
+      "route": "/articles/robotics-autonomy-commercialization-risk-checklist",
+      "industries": [
+        "mobility-robotics"
+      ],
+      "theses": [
+        "physical-ai"
+      ],
+      "companies": [],
+      "valueChains": [
+        "양산 리스크",
+        "상용화"
+      ],
+      "kpis": [
+        "양산 일정",
+        "운행 허가",
+        "보증충당부채",
+        "잠재 희석"
+      ],
+      "researchType": "explainer"
+    },
+    {
       "slug": "samsung-daily-analysis-2026-09-28",
       "route": "/articles/samsung-daily-analysis-2026-09-28",
       "industries": [
@@ -1482,6 +1548,28 @@
       "valueChains": [],
       "kpis": [],
       "researchType": null
+    },
+    {
+      "slug": "sdv-autonomy-software-subscription-economics",
+      "route": "/articles/sdv-autonomy-software-subscription-economics",
+      "industries": [
+        "mobility-robotics"
+      ],
+      "theses": [
+        "physical-ai"
+      ],
+      "companies": [],
+      "valueChains": [
+        "SDV",
+        "OTA"
+      ],
+      "kpis": [
+        "SW 매출",
+        "유료 전환율",
+        "ARPU",
+        "개발비"
+      ],
+      "researchType": "explainer"
     },
     {
       "slug": "semiconductor-cycle",
