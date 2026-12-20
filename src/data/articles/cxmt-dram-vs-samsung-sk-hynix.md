@@ -12,10 +12,11 @@ featured: false
 draft: false
 series: "미·중 반도체 전쟁"
 seriesOrder: 4
-heroImage: "/images/research/joylab-research-default-hero.svg"
-heroAlt: "cxmt dram vs samsung sk hynix를 분석한 JoyLab Research 대표 이미지"
-ogImage: "/images/research/joylab-research-default-hero.svg"
+heroImage: "/images/research/cxmt-dram-vs-samsung-sk-hynix-hero.webp"
+heroAlt: "측정 장비 아래 나란히 놓인 푸른색과 금빛 DRAM 웨이퍼 두 장"
+ogImage: "/images/research/cxmt-dram-vs-samsung-sk-hynix-hero.webp"
 readingTime: "약 7분"
+heroCaption: "DRAM 경쟁력은 생산량뿐 아니라 공정과 수율, 제품 구성까지 비교해야 합니다. AI 생성 개념 이미지."
 ---
 
 ## CXMT는 더 이상 작은 중국 로컬 업체가 아니다

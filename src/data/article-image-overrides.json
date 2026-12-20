@@ -1,4 +1,58 @@
 {
+  "ai-agent-hbm-demand": {
+    "hero": {
+      "src": "/images/research/ai-agent-hbm-demand-hero.webp",
+      "alt": "AI 가속기 옆에 놓인 HBM 적층 메모리와 그 사이 데이터 경로를 표현한 그림",
+      "caption": "반복 추론과 긴 컨텍스트는 GPU 옆 메모리의 용량과 대역폭에 부담을 줍니다. AI 생성 개념 이미지."
+    }
+  },
+  "what-is-hbm": {
+    "hero": {
+      "src": "/images/research/what-is-hbm-hero.webp",
+      "alt": "얇은 D램 칩이 수직으로 쌓이고 금빛 기둥으로 연결된 HBM 구조 그림",
+      "caption": "D램을 세로로 쌓고 층 사이를 연결하는 HBM의 구조를 단순화했습니다. AI 생성 개념 이미지."
+    },
+    "supporting": [
+      {
+        "src": "/images/research/curated/semiconductor-ai-memory-stack.svg",
+        "alt": "AI 메모리 스택 구조",
+        "caption": "GPU→HBM→패키징→서버 수요가 하나의 체인으로 움직입니다."
+      },
+      {
+        "src": "/images/research/curated/semiconductor-cycle-signal.svg",
+        "alt": "메모리 사이클 신호",
+        "caption": "기술 우위가 실제 이익으로 전환되는 시점을 가격·재고·출하에서 확인합니다."
+      }
+    ]
+  },
+  "ai-infrastructure-hbm-mlcc-power-grid-2026": {
+    "hero": {
+      "src": "/images/research/ai-infrastructure-hbm-mlcc-power-grid-2026-hero.webp",
+      "alt": "서버 기판의 세라믹 커패시터에서 변전소와 송전탑으로 이어지는 그림",
+      "caption": "AI 인프라의 공급 제약은 메모리뿐 아니라 서버 부품과 송배전 설비까지 이어집니다. AI 생성 개념 이미지."
+    }
+  },
+  "cxmt-dram-vs-samsung-sk-hynix": {
+    "hero": {
+      "src": "/images/research/cxmt-dram-vs-samsung-sk-hynix-hero.webp",
+      "alt": "측정 장비 아래 나란히 놓인 푸른색과 금빛 DRAM 웨이퍼 두 장",
+      "caption": "DRAM 경쟁력은 생산량뿐 아니라 공정과 수율, 제품 구성까지 비교해야 합니다. AI 생성 개념 이미지."
+    }
+  },
+  "ymtc-nand-vs-samsung-sk-hynix": {
+    "hero": {
+      "src": "/images/research/ymtc-nand-vs-samsung-sk-hynix-hero.webp",
+      "alt": "촘촘히 쌓인 메모리 층을 수직 채널이 관통하는 3D NAND 단면 그림",
+      "caption": "수직 채널과 메모리 적층을 표현한 3D NAND의 단면입니다. AI 생성 개념 이미지."
+    }
+  },
+  "samsung-xian-vs-sk-hynix-wuxi": {
+    "hero": {
+      "src": "/images/research/samsung-xian-vs-sk-hynix-wuxi-hero.webp",
+      "alt": "해 질 무렵 서로 다른 구조의 반도체 생산 단지 두 곳을 나란히 보여주는 항공 조감 일러스트",
+      "caption": "시안과 우시의 실제 공장을 촬영한 사진이 아닌, 두 생산 거점의 역할을 비교하기 위한 AI 생성 개념 이미지입니다."
+    }
+  },
   "aside-windows-launch": {
     "hero": {
       "src": "/images/research/joylab-research-default-hero.svg",

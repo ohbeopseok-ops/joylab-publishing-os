@@ -23,9 +23,10 @@ draft: false
 seoTitle: "AI 인프라 HBM 다음은 MLCC·전력망｜삼성전기 AI 서버 수혜 분석"
 series: "AI 인프라 리서치"
 readingTime: "약 8분"
-heroImage: "/images/research/joylab-research-default-hero.svg"
-heroAlt: "HBM에서 MLCC와 전력망으로 확장되는 AI 인프라 밸류체인을 분석한 JoyLab Research 대표 이미지"
-ogImage: "/images/research/joylab-research-default-hero.svg"
+heroImage: "/images/research/ai-infrastructure-hbm-mlcc-power-grid-2026-hero.webp"
+heroAlt: "서버 기판의 세라믹 커패시터에서 변전소와 송전탑으로 이어지는 그림"
+ogImage: "/images/research/ai-infrastructure-hbm-mlcc-power-grid-2026-hero.webp"
+heroCaption: "AI 인프라의 공급 제약은 메모리뿐 아니라 서버 부품과 송배전 설비까지 이어집니다. AI 생성 개념 이미지."
 ---
 
 ## Research Brief
