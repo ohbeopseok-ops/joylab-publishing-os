@@ -82,6 +82,18 @@ const companies = companySequence.map((entry) => ({ ...entry, article: byId.get(
           <p>수요 전망만 보지 않고, 실제 전력을 만들고 이동시키고 안정화하는 각 구간의 병목이 기업 실적으로 어떻게 전달되는지 확인합니다.</p>
         </div>
 
+        {byId.get('kodex-ai-power-core-equipment') && (
+          <article class="sg-card is-key">
+            <div class="sg-card__no">ETF</div>
+            <div>
+              <div class="sg-card__role">최신 리서치 · 국내 전력기기 ETF</div>
+              <h3><a href="/articles/kodex-ai-power-core-equipment">{byId.get('kodex-ai-power-core-equipment')!.data.title}</a></h3>
+              <p>ETF에 어떤 전력기기 기업이 얼마나 들어 있는지, 기존 보유주와 겹치는 비중은 어떻게 계산하는지 확인합니다.</p>
+              <div class="sg-card__foot"><a class="sg-card__cta" href="/articles/kodex-ai-power-core-equipment">ETF 분석 읽기 →</a></div>
+            </div>
+          </article>
+        )}
+
         <div class="sg-path">
           {published.map(({ article, step, role, note }, index) => (
             <article class={`sg-card ${index === 0 ? 'is-key' : ''}`}>
