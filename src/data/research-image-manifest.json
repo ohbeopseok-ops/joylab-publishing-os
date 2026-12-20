@@ -2322,5 +2322,24 @@
         "caption": "투자·비용 인식·매출과 대금 회수는 다른 사건입니다. 순서와 간격은 계약과 운용 조건에 따라 달라집니다."
       }
     ]
+  },
+  "physical-ai-mobility-robotics-investment-map": {
+    "hero": {
+      "src": "/images/research/physical-ai-mobility-robotics-investment-map-hero.webp",
+      "alt": "같은 공장 안에 놓인 전기차 섀시와 부품을 집는 산업용 로봇 팔",
+      "caption": "전기차와 로봇은 모터·센서·제어 기술을 일부 공유하지만 매출이 생기는 경로는 다릅니다. AI 생성 개념 이미지."
+    },
+    "supporting": [
+      {
+        "src": "/images/research/physical-ai-mobility-robotics-investment-map-tech.webp",
+        "alt": "자동차와 로봇의 공통 기술을 인지, 판단, 구동, 동력 네 범주로 정리한 개념도",
+        "caption": "전기차와 로봇은 일부 기술을 공유하되 시장과 채택 기준은 다릅니다."
+      },
+      {
+        "src": "/images/research/physical-ai-mobility-robotics-investment-map-evidence.webp",
+        "alt": "기술 발표, 현장 실증, 반복 주문, 매출과 현금을 나눈 네 단계 검증표",
+        "caption": "시장 설치 통계와 기업 실증을 개별 제품 매출로 해석하지 않습니다."
+      }
+    ]
   }
 }

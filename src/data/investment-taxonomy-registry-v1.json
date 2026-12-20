@@ -1,7 +1,7 @@
 {
   "version": 1,
   "generatedFrom": "src/data/articles + config/investment-taxonomy-v1.json",
-  "articleCount": 134,
+  "articleCount": 135,
   "records": [
     {
       "slug": "ai-agent-governance",
@@ -1273,6 +1273,32 @@
       "valueChains": [],
       "kpis": [],
       "researchType": null
+    },
+    {
+      "slug": "physical-ai-mobility-robotics-investment-map",
+      "route": "/articles/physical-ai-mobility-robotics-investment-map",
+      "industries": [
+        "mobility-robotics"
+      ],
+      "theses": [
+        "physical-ai"
+      ],
+      "companies": [],
+      "valueChains": [
+        "전동화",
+        "SDV",
+        "자율주행",
+        "산업용 로봇",
+        "휴머노이드"
+      ],
+      "kpis": [
+        "부문별 매출",
+        "현금 설비지출",
+        "연구개발비",
+        "수주·양산 일정",
+        "반복 주문"
+      ],
+      "researchType": "pillar"
     },
     {
       "slug": "python-vs-rust-ai-infrastructure-2026",
