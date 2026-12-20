@@ -120,5 +120,11 @@
       {"index": 0, "afterHeading": "AI / THEME EXPOSURE"},
       {"index": 1, "afterHeading": "VALUE CHAIN POSITION"}
     ]
+  },
+  "ai-capex-cloud-cash-flow-2026": {
+    "supporting": [
+      {"index": 0, "afterHeading": "세 회사는 같은 기간으로"},
+      {"index": 1, "afterHeading": "서버값을 낸 날과 서버가 돈을 버는 날"}
+    ]
   }
 }
