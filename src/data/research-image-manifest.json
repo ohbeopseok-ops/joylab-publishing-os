@@ -115,9 +115,9 @@
   },
   "ai-data-center-cooling-bottleneck": {
     "hero": {
-      "src": "/images/research/joylab-research-default-hero.svg",
-      "alt": "AI 데이터센터 냉각이 전력 투자의 마지막 병목인 이유 — JoyLab Research Standard v1.0 공통 프리미엄 리서치 대표 이미지",
-      "caption": "JoyLab Research Standard v1.0 기본 Hero. 핵심 논지와 데이터는 Visual Research에서 이어집니다."
+      "src": "/images/research/ai-data-center-cooling-bottleneck-hero.webp",
+      "alt": "서버 랙과 냉각 분배 장치를 연결한 데이터센터 액체 냉각 배관",
+      "caption": "주제를 설명하기 위해 제작한 콘셉트 이미지이며 실제 시설을 촬영한 사진이 아닙니다."
     },
     "supporting": [
       {
@@ -134,9 +134,9 @@
   },
   "ai-power-gas-turbine-return": {
     "hero": {
-      "src": "/images/research/joylab-research-default-hero.svg",
-      "alt": "가스터빈이 다시 중요해진 이유｜AI 데이터센터와 복합화력 발전의 귀환 — JoyLab Research Standard v1.0 공통 프리미엄 리서치 대표 이미지",
-      "caption": "JoyLab Research Standard v1.0 기본 Hero. 핵심 논지와 데이터는 Visual Research에서 이어집니다."
+      "src": "/images/research/ai-power-gas-turbine-return-hero.webp",
+      "alt": "복합화력 발전에 쓰이는 산업용 가스터빈의 금속 회전 날개와 정비 설비",
+      "caption": "주제를 설명하기 위해 제작한 콘셉트 이미지이며 실제 시설을 촬영한 사진이 아닙니다."
     },
     "supporting": [
       {
@@ -153,9 +153,9 @@
   },
   "ai-power-grid-transformer-distribution": {
     "hero": {
-      "src": "/images/research/joylab-research-default-hero.svg",
-      "alt": "AI 전력기기 투자 가이드｜송전·변압·배전에서 병목을 찾는 법 — JoyLab Research Standard v1.0 공통 프리미엄 리서치 대표 이미지",
-      "caption": "JoyLab Research Standard v1.0 기본 Hero. 핵심 논지와 데이터는 Visual Research에서 이어집니다."
+      "src": "/images/research/ai-power-grid-transformer-distribution-hero.webp",
+      "alt": "송전선·대형 변압기·배전 설비가 모인 초고압 변전소",
+      "caption": "주제를 설명하기 위해 제작한 콘셉트 이미지이며 실제 시설을 촬영한 사진이 아닙니다."
     },
     "supporting": [
       {
@@ -172,9 +172,9 @@
   },
   "ai-power-next-bottleneck": {
     "hero": {
-      "src": "/images/research/joylab-research-default-hero.svg",
-      "alt": "GPU 다음 병목은 발전소다｜AI 데이터센터 전력 수요가 바꾸는 투자 지도 — JoyLab Research Standard v1.0 공통 프리미엄 리서치 대표 이미지",
-      "caption": "JoyLab Research Standard v1.0 기본 Hero. 핵심 논지와 데이터는 Visual Research에서 이어집니다."
+      "src": "/images/research/ai-power-next-bottleneck-hero.webp",
+      "alt": "데이터센터 캠퍼스 뒤로 송전선이 이어진 발전소와 발전 설비",
+      "caption": "주제를 설명하기 위해 제작한 콘셉트 이미지이며 실제 시설을 촬영한 사진이 아닙니다."
     },
     "supporting": [
       {
@@ -296,9 +296,9 @@
   },
   "bess-ups-bbu-data-center": {
     "hero": {
-      "src": "/images/research/joylab-research-default-hero.svg",
-      "alt": "BESS·UPS·BBU 차이｜AI 데이터센터가 정전에 대비하는 3중 안전망 — JoyLab Research Standard v1.0 공통 프리미엄 리서치 대표 이미지",
-      "caption": "JoyLab Research Standard v1.0 기본 Hero. 핵심 논지와 데이터는 Visual Research에서 이어집니다."
+      "src": "/images/research/bess-ups-bbu-data-center-hero.webp",
+      "alt": "데이터센터 전력실의 배터리 저장장치와 무정전전원장치, 랙 전원 모듈",
+      "caption": "주제를 설명하기 위해 제작한 콘셉트 이미지이며 실제 시설을 촬영한 사진이 아닙니다."
     },
     "supporting": [
       {
@@ -1641,9 +1641,9 @@
   },
   "submarine-cables-ai-infrastructure": {
     "hero": {
-      "src": "/images/research/global-connectivity/submarine-cables-ai-infrastructure-hero.svg",
-      "alt": "AI 데이터센터와 클라우드 리전, 해저 광케이블이 글로벌 사용자를 연결하는 구조를 보여주는 JoyLab 대표 이미지",
-      "caption": "AI 인프라는 GPU에서 끝나지 않고 데이터센터 밖의 Global Network까지 이어집니다."
+      "src": "/images/research/submarine-cables-ai-infrastructure-hero.webp",
+      "alt": "해저 통신을 연결하는 광섬유 케이블과 바닷속 경로",
+      "caption": "주제를 설명하기 위해 제작한 콘셉트 이미지이며 실제 시설을 촬영한 사진이 아닙니다."
     },
     "supporting": [
       {

@@ -15,6 +15,10 @@ draft: false
 seoTitle: "AI 데이터센터 냉각이 마지막 병목인 이유｜액체냉각 투자 가이드"
 series: "AI 전력 투자 가이드"
 readingTime: "약 9분"
+heroImage: "/images/research/ai-data-center-cooling-bottleneck-hero.webp"
+heroAlt: "서버 랙과 냉각 분배 장치를 연결한 데이터센터 액체 냉각 배관"
+heroCaption: "주제를 설명하기 위해 제작한 콘셉트 이미지이며 실제 시설을 촬영한 사진이 아닙니다."
+ogImage: "/images/research/ai-data-center-cooling-bottleneck-hero.webp"
 ---
 
 AI 데이터센터에서 전력은 서버에 들어가는 순간 끝나지 않습니다.
