@@ -65,6 +65,8 @@ CET1 비율은 **규제상 보통주자본 ÷ 위험가중자산(RWA)**입니다
 
 DPS(주당배당금)나 자사주 여력을 판단하기 전에 마지막 칸까지 채웁니다. 높은 ROE 한 번으로 배당의 반복을 가정하거나, CET1 한 분기 상승만으로 주가순자산비율(PBR)의 재평가를 단정할 수는 없습니다. [ROE·CET1 기본편](/articles/bank-roe-cet1-guide)과 [금융·주주환원 허브](/guides/financials-value-up)에서 관련 내용을 확인할 수 있습니다.
 
+[투자·경제 가이드](/guides/investing)에서 다른 산업 리서치도 이어 볼 수 있습니다.
+
 매입과 소각의 차이는 [2편: 자사주 공시 읽기](/articles/bank-buyback-vs-cancellation), 회사별 숫자는 [4편: 분기 스냅샷](/articles/korea-financials-quarterly-snapshot-log)에 정리했습니다.
 
 > 투자 유의: 수치 및 사례는 공개 자료의 해석이며 미래 실적이나 투자 성과를 보장하지 않습니다. 투자 판단과 결과에 대한 책임은 투자자 본인에게 있습니다.

@@ -67,6 +67,8 @@ trust: {"author":"JoyLab","authorPerspective":"공개 공시를 기준일, 계�
 
 ‘이사회 결의일 / 실제 매입 금액·수량 / 소각 상태·날짜 / 마지막 근거’ 순서로 저장합니다. 계획액과 실제 집행액은 다른 칸, 같은 주식의 매입과 소각은 같은 건입니다. 현금 환원을 추적한다면 동일한 주식의 매입액과 소각금액을 합산하지 않습니다. [총주주환원율 해설](/articles/total-shareholder-return-buyback-cancellation-guide)에서 환원 지표의 분모와 기간을, [금융·주주환원 허브](/guides/financials-value-up)에서 전체 흐름을 이어 읽을 수 있습니다.
 
+[투자·경제 가이드](/guides/investing)에서 다른 산업 리서치도 이어 볼 수 있습니다.
+
 이익과 자본 여력은 [3편: ROE·CET1 변동 해설](/articles/bank-roe-cet1-earnings-quality)에서, 실제 공시 상태는 [4편: 분기 스냅샷](/articles/korea-financials-quarterly-snapshot-log)에서 이어 봅니다.
 
 > 투자 유의: 이 글은 특정 종목의 가치 또는 수익률을 보장하지 않습니다. 투자 판단과 결과에 대한 책임은 투자자 본인에게 있습니다.
