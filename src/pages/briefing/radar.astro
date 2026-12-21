@@ -6,6 +6,7 @@ import '../../styles/briefing-radar.css';
 
 const DISCLAIMER =
   '본 화면은 투자 권유가 아니며, 공개 종가 기반의 이동평균선 기술 지표 참고 자료입니다. 모든 투자 판단과 책임은 본인에게 있습니다.';
+const SHORT_DISCLAIMER = '참고용 데이터이며 자동 주문·투자 권유가 아닙니다.';
 
 type RadarItem = {
   code: string;
@@ -22,6 +23,12 @@ type RadarItem = {
   atr14: number;
   atr_pct: number;
   atr_ref: number;
+  day_low: number | null;
+  day_high: number | null;
+  day_pos_pct: number | null;
+  vol_today: number | null;
+  vol_avg5: number | null;
+  vol_ratio: number | null;
   status: string;
   cat: 'near' | 'ext' | 'below' | 'deep';
   tags: string[];
@@ -75,6 +82,73 @@ const CAT_BADGE: Record<RadarItem['cat'], string> = {
   below: '60일선 하회',
   deep: '이격 심화'
 };
+
+/* ── 단타·숏텀 (피클 미니앱과 동일 규칙) ── */
+type ShortBadge = 'pullback' | 'swing' | 'watch' | 'chase' | 'reverse' | 'nobudget';
+const DEFAULT_BUDGET = 1_200_000;
+const SHORT_BADGE_LABEL: Record<ShortBadge, string> = {
+  pullback: '눌림단타',
+  swing: '안정스윙',
+  watch: '관망',
+  chase: '추격주의',
+  reverse: '역추세',
+  nobudget: '예산부족'
+};
+const SHORT_BADGE_ORDER: ShortBadge[] = ['pullback', 'swing', 'watch', 'chase', 'reverse', 'nobudget'];
+
+// 우선순위: 예산부족 → 눌림단타 → 안정스윙 → 추격주의 → 역추세 → 관망 (먼저 일치하는 규칙 적용)
+function baseShortBadge(it: RadarItem): ShortBadge {
+  const gap = it.gap_pct;
+  const pos = it.day_pos_pct;
+  const vr = it.vol_ratio;
+  if (gap >= 0 && vr != null && vr >= 1.2 && pos != null && pos <= 40) return 'pullback';
+  if (gap >= 0 && gap <= 3.0) return 'swing';
+  if ((pos != null && pos >= 85) || gap >= 6.0) return 'chase';
+  if (gap < 0) return 'reverse';
+  return 'watch';
+}
+function shortBadge(it: RadarItem, budget: number): ShortBadge {
+  return budget < it.price ? 'nobudget' : baseShortBadge(it);
+}
+function buyCalc(price: number, budget: number) {
+  const shares = price > 0 ? Math.floor(budget / price) : 0;
+  const invest = shares * price;
+  return { shares, invest, balance: budget - invest };
+}
+function stopInfo(it: RadarItem, badge: ShortBadge) {
+  const kind: 'day_low' | 'ma60' | 'none' =
+    badge === 'pullback' || badge === 'chase' ? 'day_low' : badge === 'swing' || badge === 'watch' ? 'ma60' : 'none';
+  if (kind === 'none') return { kind, label: '', ref: null as number | null, lossPct: null as number | null };
+  const ref = kind === 'day_low' ? it.day_low : it.ma60;
+  const label = kind === 'day_low' ? '당일 저점' : '60일선';
+  if (ref == null || !it.price) return { kind, label, ref: null as number | null, lossPct: null as number | null };
+  return { kind, label, ref, lossPct: ((ref - it.price) / it.price) * 100 };
+}
+function lossText(pct: number | null) {
+  if (pct == null) return '—';
+  const s = Math.abs(pct).toFixed(2);
+  if (pct > 0) return `+${s}%`;
+  if (pct < 0) return `−${s}%`;
+  return '0.00%';
+}
+
+const shortEntries = items
+  .map((it) => ({ it, base: baseShortBadge(it), badge: shortBadge(it, DEFAULT_BUDGET) }))
+  .sort((a, b) => {
+    const d = SHORT_BADGE_ORDER.indexOf(a.badge) - SHORT_BADGE_ORDER.indexOf(b.badge);
+    if (d !== 0) return d;
+    return b.it.gap_pct - a.it.gap_pct;
+  });
+
+const shortCounts: Record<ShortBadge, number> = {
+  pullback: 0,
+  swing: 0,
+  watch: 0,
+  chase: 0,
+  reverse: 0,
+  nobudget: 0
+};
+for (const entry of shortEntries) shortCounts[entry.badge] += 1;
 
 function esc(value: string) {
   return value
@@ -200,14 +274,72 @@ function cardHtml(it: RadarItem) {
   );
 }
 
+function shortCardHtml(entry: { it: RadarItem; base: ShortBadge; badge: ShortBadge }) {
+  const it = entry.it;
+  const name = esc(it.name);
+  const code = esc(it.code);
+  const buy = buyCalc(it.price, DEFAULT_BUDGET);
+  const stop = stopInfo(it, entry.badge);
+  const pos = it.day_pos_pct;
+  const posText = pos == null ? '—' : `${pos.toFixed(1)}%`;
+  const posWidth = pos == null ? 0 : Math.max(0, Math.min(100, pos));
+  const posCls = pos == null ? 'mid' : pos <= 40 ? 'low' : pos >= 85 ? 'high' : 'mid';
+  const vr = it.vol_ratio;
+  const vrText = vr == null ? '—' : `${vr.toFixed(2)}배`;
+  const vrCls = vr != null && vr >= 1.2 ? ' hot' : '';
+  const stopHtml =
+    stop.kind === 'none'
+      ? entry.badge === 'reverse'
+        ? '<span class="dim">역추세(60일선 하단) — 손절선 참고 대상 아님</span>'
+        : '<span class="dim">예산 부족으로 매수 불가(0주) — 참고 손절선 없음</span>'
+      : stop.ref == null
+        ? '—'
+        : `${esc(stop.label)} <b>${comma(stop.ref)}원</b><span class="loss"> · 예상 손실률 ${lossText(stop.lossPct)}</span>`;
+  return (
+    `<article class="st-card" data-code="${code}" data-name="${name}" data-price="${it.price}" ` +
+    `data-base="${entry.base}" data-badge="${entry.badge}" data-gap="${it.gap_pct.toFixed(4)}" ` +
+    `data-daylow="${it.day_low == null ? '' : it.day_low}" data-ma60="${it.ma60}" ` +
+    `data-search="${name.toLowerCase()} ${code}">` +
+    '  <div class="st-head">' +
+    '    <div class="st-id">' +
+    `      <h3 class="st-name">${name}<span class="s-code">${code}</span></h3>` +
+    '    </div>' +
+    `    <span class="st-badge ${entry.badge}" data-badge-label>${SHORT_BADGE_LABEL[entry.badge]}</span>` +
+    '  </div>' +
+    '  <div class="st-price-row">' +
+    `    <div class="st-price">${comma(it.price)}<small>원</small></div>` +
+    `    ${changeHtml(it.change, it.change_pct)}` +
+    '  </div>' +
+    '  <div class="st-buy">' +
+    '    <div class="st-buy-grid">' +
+    `      <div><span>가능 주수</span><b class="shares-val${buy.shares === 0 ? ' zero' : ''}" data-f="shares">${buy.shares}주</b></div>` +
+    `      <div><span>실제 투입금</span><b data-f="invest">${comma(buy.invest)}원</b></div>` +
+    `      <div><span>잔액</span><b data-f="balance">${comma(buy.balance)}원</b></div>` +
+    '    </div>' +
+    '  </div>' +
+    '  <dl class="st-metrics">' +
+    `    <div><dt>이격도</dt><dd class="${retClass(it.gap_pct)}">${pctText(it.gap_pct)}</dd></div>` +
+    `    <div><dt>일중위치</dt><dd>${posText}<span class="st-bar" aria-hidden="true"><i class="${posCls}" style="width:${posWidth.toFixed(1)}%"></i></span></dd></div>` +
+    `    <div><dt>거래량 배수</dt><dd class="vr-val${vrCls}">${vrText}</dd></div>` +
+    '  </dl>' +
+    `  <p class="st-stop"><span class="st-stop-lab">참고 손절선</span><span class="st-stop-val" data-f="stop">${stopHtml}</span></p>` +
+    '</article>'
+  );
+}
+
 const nearItems = items.filter((it) => it.cat === 'near');
 const abovePctText = breadth.above_pct.toFixed(1);
 const aboveLine = `${counts.all}종목 중 ${breadth.above_count}종목 (${breadth.above_count}/${counts.all})`;
 const kGap = Math.abs(breadth.kospi200_gap_pct);
 const summarySub2 = `KOSPI 200 200일선 대비 ${breadth.kospi200_gap_pct < 0 ? '−' : '+'}${kGap.toFixed(2)}%`;
 
+const shortSummaryHtml = SHORT_BADGE_ORDER.map(
+  (b) =>
+    `<span class="st-chip"><i class="dot ${b}" aria-hidden="true"></i>${SHORT_BADGE_LABEL[b]} <b data-count="${b}">${shortCounts[b]}</b></span>`
+).join('');
+
 const pageTitle = `60일선 레이더 — ${data.as_of_label} 기준 | JoyLab`;
-const pageDescription = `공개 일봉 종가 기준으로 ${data.total}개 관찰 종목의 60일선 이격도와 1개월 수익률, 1.5 ATR 변동성 참고선을 한 화면에 정리했습니다. 매일 장 마감 후 갱신합니다.`;
+const pageDescription = `공개 일봉 종가 기준으로 ${data.total}개 관찰 종목의 60일선 이격도와 1개월 수익률, 1.5 ATR 변동성 참고선을 한 화면에 정리했습니다. 단타·숏텀 탭에서는 예산 기준 매수 계산과 일중위치·거래량 배수를 함께 봅니다. 매일 장 마감 후 갱신합니다.`;
 ---
 
 <BaseLayout title={pageTitle} description={pageDescription} canonical="https://aijoylab.kr/briefing/radar" bodyClass="radar-page">
@@ -224,101 +356,183 @@ const pageDescription = `공개 일봉 종가 기준으로 ${data.total}개 관�
       <p class="meta-line">기준: {data.as_of_label} · 공개 관찰 {data.total}종목 · 60일선 이격도 · 1M 수익률 · 1.5 ATR 참고선</p>
     </section>
 
-    <div class="notice" role="note">
-      <b>안내</b>
-      <p>{DISCLAIMER}</p>
+    <div class="view-switch" role="tablist" aria-label="레이더 화면 전환">
+      <button type="button" class="view-tab on" id="viewTabMa60" role="tab" aria-selected="true" aria-controls="panelMa60" data-view="ma60" tabindex="0">60일선 레이더</button>
+      <button type="button" class="view-tab" id="viewTabShort" role="tab" aria-selected="false" aria-controls="panelShort" data-view="short" tabindex="-1">단타·숏텀</button>
     </div>
 
-    <section class="summary" aria-label="시장 요약">
-      <article class="sum-card">
-        <div class="sum-label">60일선 위 비율</div>
-        <div class="sum-value">{abovePctText}<small>%</small></div>
-        <div class="sum-sub">{aboveLine}</div>
-        <div class="sum-bar" aria-hidden="true"><i style={`width:${abovePctText}%`}></i></div>
-      </article>
-      <article class="sum-card">
-        <div class="sum-label">시장 체제</div>
-        <div class="sum-value text"><span class="rdot" aria-hidden="true"></span>{breadth.regime_label}</div>
-        <div class="sum-sub">{summarySub2}</div>
-      </article>
-      <article class="sum-card span">
-        <div class="sum-label">60일선 근접 (0~3%)</div>
-        <div class="sum-value">{counts.near}<small>종목</small></div>
-        <div class="sum-sub" set:html={nearItems.map((x) => `<span class="nm">${esc(x.name)}</span>`).join(' · ')}></div>
-      </article>
-    </section>
+    <div class="view-panel" id="panelMa60" role="tabpanel" aria-labelledby="viewTabMa60">
 
-    <section class="list-section" aria-label="관찰 종목 필터와 정렬">
-      <div class="list-head">
-        <div class="home-section-title"><h2>관찰 종목</h2></div>
-        <p class="result-line"><strong id="resultCount">{counts.all}</strong>종목 표시 중 · <span class="ord" id="orderLabel">이격도 높은순</span></p>
+      <div class="notice" role="note">
+        <b>안내</b>
+        <p>{DISCLAIMER}</p>
       </div>
-      <div class="controls">
-        <div class="tabs" role="group" aria-label="상태 필터">
-          <button type="button" class="tab on" data-cat="all" aria-pressed="true">전체 <em>{counts.all}</em></button>
-          <button type="button" class="tab" data-cat="near" aria-pressed="false">60일선 근접 <em>{counts.near}</em></button>
-          <button type="button" class="tab" data-cat="ext" aria-pressed="false">이격 확대 <em>{counts.ext}</em></button>
-          <button type="button" class="tab" data-cat="watch" aria-pressed="false">하회·관찰 <em>{counts.watch}</em></button>
+
+      <section class="summary" aria-label="시장 요약">
+        <article class="sum-card">
+          <div class="sum-label">60일선 위 비율</div>
+          <div class="sum-value">{abovePctText}<small>%</small></div>
+          <div class="sum-sub">{aboveLine}</div>
+          <div class="sum-bar" aria-hidden="true"><i style={`width:${abovePctText}%`}></i></div>
+        </article>
+        <article class="sum-card">
+          <div class="sum-label">시장 체제</div>
+          <div class="sum-value text"><span class="rdot" aria-hidden="true"></span>{breadth.regime_label}</div>
+          <div class="sum-sub">{summarySub2}</div>
+        </article>
+        <article class="sum-card span">
+          <div class="sum-label">60일선 근접 (0~3%)</div>
+          <div class="sum-value">{counts.near}<small>종목</small></div>
+          <div class="sum-sub" set:html={nearItems.map((x) => `<span class="nm">${esc(x.name)}</span>`).join(' · ')}></div>
+        </article>
+      </section>
+
+      <section class="list-section" aria-label="관찰 종목 필터와 정렬">
+        <div class="list-head">
+          <div class="home-section-title"><h2>관찰 종목</h2></div>
+          <p class="result-line"><strong id="resultCount">{counts.all}</strong>종목 표시 중 · <span class="ord" id="orderLabel">이격도 높은순</span></p>
         </div>
-        <div class="tools">
-          <label class="search" for="searchInput">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.5 4.5"></path></svg>
-            <input id="searchInput" type="search" placeholder="종목명 또는 6자리 코드 검색" autocomplete="off" aria-label="종목 검색" />
-          </label>
-          <div class="sort" role="group" aria-label="정렬">
-            <button type="button" class="sort-btn on" data-sort="gap" aria-pressed="true">이격도순</button>
-            <button type="button" class="sort-btn" data-sort="ret1m" aria-pressed="false">1M 수익률순</button>
-            <button type="button" class="dir-btn" id="dirBtn" aria-label="정렬 방향: 높은순">높은순 ↓</button>
+        <div class="controls">
+          <div class="tabs" role="group" aria-label="상태 필터">
+            <button type="button" class="tab on" data-cat="all" aria-pressed="true">전체 <em>{counts.all}</em></button>
+            <button type="button" class="tab" data-cat="near" aria-pressed="false">60일선 근접 <em>{counts.near}</em></button>
+            <button type="button" class="tab" data-cat="ext" aria-pressed="false">이격 확대 <em>{counts.ext}</em></button>
+            <button type="button" class="tab" data-cat="watch" aria-pressed="false">하회·관찰 <em>{counts.watch}</em></button>
+          </div>
+          <div class="tools">
+            <label class="search" for="searchInput">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.5 4.5"></path></svg>
+              <input id="searchInput" type="search" placeholder="종목명 또는 6자리 코드 검색" autocomplete="off" aria-label="종목 검색" />
+            </label>
+            <div class="sort" role="group" aria-label="정렬">
+              <button type="button" class="sort-btn on" data-sort="gap" aria-pressed="true">이격도순</button>
+              <button type="button" class="sort-btn" data-sort="ret1m" aria-pressed="false">1M 수익률순</button>
+              <button type="button" class="dir-btn" id="dirBtn" aria-label="정렬 방향: 높은순">높은순 ↓</button>
+            </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <div class="list" id="stockList" aria-label={`60일선 관찰 ${counts.all}종목`}>
-      {items.map((it) => <Fragment set:html={cardHtml(it)} />)}
-      <div class="empty" id="emptyState" hidden>
-        <b>검색 결과가 없습니다</b>
-        <p>다른 종목명이나 6자리 코드를 입력해 보세요.</p>
-        <button type="button" id="resetBtn">필터 초기화</button>
+      <div class="list" id="stockList" aria-label={`60일선 관찰 ${counts.all}종목`}>
+        {items.map((it) => <Fragment set:html={cardHtml(it)} />)}
+        <div class="empty" id="emptyState" hidden>
+          <b>검색 결과가 없습니다</b>
+          <p>다른 종목명이나 6자리 코드를 입력해 보세요.</p>
+          <button type="button" id="resetBtn">필터 초기화</button>
+        </div>
       </div>
+
+      <section class="cta" aria-label="업데이트 안내">
+        <div>
+          <span class="cta-kicker">매일 장 마감 후 업데이트</span>
+          <h2>종가 기준 60일선 레이더를 매일 갱신합니다</h2>
+          <p>JoyLab 유튜브와 일일 시황 브리핑에서 같은 기준의 시장 해설도 함께 만나보세요.</p>
+        </div>
+        <div class="cta-actions">
+          <a class="btn primary" href="https://www.youtube.com/@JoyLabResearchKR" target="_blank" rel="noopener">JoyLab 유튜브 보기</a>
+          <a class="btn ghost" href="/briefing">일일 시황 브리핑 보기</a>
+        </div>
+      </section>
+
+      <section class="guide" aria-label="상태 구분과 지표 정의">
+        <div class="guide-grid">
+          <div>
+            <h3>상태 구분</h3>
+            <div class="legend">
+              <div class="lg"><span class="badge near">60일선 근접 (0~3%)</span><span>60일선 위, 이격도 0~3% 구간</span></div>
+              <div class="lg"><span class="badge ext">이격 확대 (+5%↑)</span><span>60일선 위, 이격도 +5% 이상 구간</span></div>
+              <div class="lg"><span class="badge below">60일선 하회</span><span>60일선 아래, 이격도 −10% ~ 0% 구간</span></div>
+              <div class="lg"><span class="badge deep">이격 심화</span><span>60일선 대비 이격도 −10% 미만</span></div>
+            </div>
+          </div>
+          <div>
+            <h3>지표 정의</h3>
+            <ul class="defs">
+              <li><b>60일선</b> — 최근 60거래일 종가 단순이동평균</li>
+              <li><b>이격도</b> — (종가 − 60일선) ÷ 60일선 × 100</li>
+              <li><b>1M 수익률</b> — 최근 21거래일 종가 기준 수익률</li>
+              <li><b>1.5 ATR 참고선</b> — 종가 − 1.5 × ATR(14) · 자동 매매·권유 아님, 변동성 참고 지표</li>
+              <li><b>미니 차트</b> — 파랑: 최근 60거래일 종가, 회색: 60일선</li>
+            </ul>
+          </div>
+        </div>
+        <p class="disclaimer-text"><b>투자 유의</b>{DISCLAIMER}</p>
+      </section>
+
     </div>
 
-    <section class="cta" aria-label="업데이트 안내">
-      <div>
-        <span class="cta-kicker">매일 장 마감 후 업데이트</span>
-        <h2>종가 기준 60일선 레이더를 매일 갱신합니다</h2>
-        <p>JoyLab 유튜브와 일일 시황 브리핑에서 같은 기준의 시장 해설도 함께 만나보세요.</p>
-      </div>
-      <div class="cta-actions">
-        <a class="btn primary" href="https://www.youtube.com/@JoyLabResearchKR" target="_blank" rel="noopener">JoyLab 유튜브 보기</a>
-        <a class="btn ghost" href="/briefing">일일 시황 브리핑 보기</a>
-      </div>
-    </section>
+    <div class="view-panel" id="panelShort" role="tabpanel" aria-labelledby="viewTabShort" hidden>
 
-    <section class="guide" aria-label="상태 구분과 지표 정의">
-      <div class="guide-grid">
-        <div>
-          <h3>상태 구분</h3>
-          <div class="legend">
-            <div class="lg"><span class="badge near">60일선 근접 (0~3%)</span><span>60일선 위, 이격도 0~3% 구간</span></div>
-            <div class="lg"><span class="badge ext">이격 확대 (+5%↑)</span><span>60일선 위, 이격도 +5% 이상 구간</span></div>
-            <div class="lg"><span class="badge below">60일선 하회</span><span>60일선 아래, 이격도 −10% ~ 0% 구간</span></div>
-            <div class="lg"><span class="badge deep">이격 심화</span><span>60일선 대비 이격도 −10% 미만</span></div>
+      <div class="notice" role="note">
+        <b>안내</b>
+        <p>{SHORT_DISCLAIMER}</p>
+      </div>
+
+      <section class="st-budget-card" aria-label="단타 예산 설정">
+        <div class="stb-row">
+          <label class="stb-label" for="stBudget">단타 예산</label>
+          <div class="stb-field">
+            <input id="stBudget" type="text" inputmode="numeric" autocomplete="off" value="1,200,000" aria-describedby="stbHelp" />
+            <span>원</span>
           </div>
         </div>
-        <div>
-          <h3>지표 정의</h3>
-          <ul class="defs">
-            <li><b>60일선</b> — 최근 60거래일 종가 단순이동평균</li>
-            <li><b>이격도</b> — (종가 − 60일선) ÷ 60일선 × 100</li>
-            <li><b>1M 수익률</b> — 최근 21거래일 종가 기준 수익률</li>
-            <li><b>1.5 ATR 참고선</b> — 종가 − 1.5 × ATR(14) · 자동 매매·권유 아님, 변동성 참고 지표</li>
-            <li><b>미니 차트</b> — 파랑: 최근 60거래일 종가, 회색: 60일선</li>
-          </ul>
+        <div class="stb-quick" role="group" aria-label="빠른 예산 선택">
+          <button type="button" data-amount="500000" aria-pressed="false">50만</button>
+          <button type="button" data-amount="1000000" aria-pressed="false">100만</button>
+          <button type="button" data-amount="1200000" aria-pressed="true" class="on">120만</button>
+          <button type="button" data-amount="2000000" aria-pressed="false">200만</button>
+          <button type="button" data-amount="3000000" aria-pressed="false">300만</button>
         </div>
+        <p class="stb-help" id="stbHelp">입력한 예산은 이 브라우저(localStorage)에만 저장됩니다. · 기준: {data.as_of_label} 일봉 · 당일 저점/고점·거래량도 같은 거래일 기준</p>
+      </section>
+
+      <div class="st-summary" id="stSummary" aria-label="단타 분류 요약" set:html={shortSummaryHtml}></div>
+
+      <div class="st-list" id="stList" aria-label={`단타·숏텀 관찰 ${counts.all}종목`}>
+        {shortEntries.map((entry) => <Fragment set:html={shortCardHtml(entry)} />)}
       </div>
-      <p class="disclaimer-text"><b>투자 유의</b>{DISCLAIMER}</p>
-    </section>
+
+      <section class="cta" aria-label="업데이트 안내">
+        <div>
+          <span class="cta-kicker">매일 장 마감 후 업데이트</span>
+          <h2>종가 기준 60일선 레이더를 매일 갱신합니다</h2>
+          <p>JoyLab 유튜브와 일일 시황 브리핑에서 같은 기준의 시장 해설도 함께 만나보세요.</p>
+        </div>
+        <div class="cta-actions">
+          <a class="btn primary" href="https://www.youtube.com/@JoyLabResearchKR" target="_blank" rel="noopener">JoyLab 유튜브 보기</a>
+          <a class="btn ghost" href="/briefing">일일 시황 브리핑 보기</a>
+        </div>
+      </section>
+
+      <section class="guide" aria-label="단타·숏텀 분류 기준과 지표 정의">
+        <div class="guide-grid">
+          <div>
+            <h3>단타 분류 배지</h3>
+            <div class="legend">
+              <div class="lg"><span class="st-badge nobudget">예산부족</span><span>예산이 현재가보다 작아 0주(매수 불가)</span></div>
+              <div class="lg"><span class="st-badge pullback">눌림단타</span><span>60일선 위 · 거래량 1.2배 이상 · 일중위치 40% 이하</span></div>
+              <div class="lg"><span class="st-badge swing">안정스윙</span><span>60일선 위, 이격도 0~3% 구간</span></div>
+              <div class="lg"><span class="st-badge watch">관망</span><span>그 외 60일선 위 일반 구간</span></div>
+              <div class="lg"><span class="st-badge chase">추격주의</span><span>일중위치 85% 이상 또는 이격도 +6% 이상</span></div>
+              <div class="lg"><span class="st-badge reverse">역추세</span><span>60일선 아래(이격도 0% 미만)</span></div>
+            </div>
+          </div>
+          <div>
+            <h3>지표 정의</h3>
+            <ul class="defs">
+              <li><b>이격도</b> — (현재가 − 60일선) ÷ 60일선 × 100</li>
+              <li><b>일중위치</b> — (현재가 − 당일 저점) ÷ (당일 고점 − 당일 저점) × 100 (0~100%)</li>
+              <li><b>거래량 배수</b> — 당일 거래량 ÷ 직전 5거래일 평균 거래량</li>
+              <li><b>매수 계산</b> — 가능 주수 = 예산 ÷ 현재가(정수), 실제 투입금 = 가능 주수 × 현재가, 잔액 = 예산 − 투입금</li>
+              <li><b>참고 손절선</b> — 눌림단타·추격주의는 당일 저점, 안정스윙·관망은 60일선 기준 가격과 현재가 대비 예상 손실률 (역추세·예산부족은 참고 손절선 미제공)</li>
+              <li><b>배지 우선순위</b> — 예산부족 → 눌림단타 → 안정스윙 → 추격주의 → 역추세 → 관망 순으로 먼저 일치하는 규칙 적용</li>
+            </ul>
+          </div>
+        </div>
+        <p class="disclaimer-text"><b>투자 유의</b>{SHORT_DISCLAIMER}</p>
+      </section>
+
+    </div>
 
   </div>
 </BaseLayout>
@@ -423,5 +637,177 @@ const pageDescription = `공개 일봉 종가 기준으로 ${data.total}개 관�
   });
 
   apply();
+})();
+</script>
+
+<script is:inline>
+(function(){
+  'use strict';
+  var STORAGE_KEY = 'joylab-radar-shortterm-budget-v1';
+  var DEFAULT_BUDGET = 1200000;
+  var LABEL = { pullback: '눌림단타', swing: '안정스윙', watch: '관망', chase: '추격주의', reverse: '역추세', nobudget: '예산부족' };
+  var ORDER = ['pullback', 'swing', 'watch', 'chase', 'reverse', 'nobudget'];
+
+  /* ── 상단 뷰 탭 (60일선 레이더 ↔ 단타·숏텀) ── */
+  var viewTabs = Array.prototype.slice.call(document.querySelectorAll('.view-tab'));
+  var panels = { ma60: document.getElementById('panelMa60'), short: document.getElementById('panelShort') };
+  function setView(view, writeHash){
+    if (!panels[view]) view = 'ma60';
+    viewTabs.forEach(function(t){
+      var on = t.dataset.view === view;
+      t.classList.toggle('on', on);
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+    });
+    Object.keys(panels).forEach(function(k){
+      if (panels[k]) panels[k].hidden = (k !== view);
+    });
+    if (writeHash) {
+      try { history.replaceState(null, '', view === 'short' ? '#shortterm' : '#ma60'); } catch (e) {}
+    }
+  }
+  viewTabs.forEach(function(t, i){
+    t.addEventListener('click', function(){ setView(t.dataset.view, true); });
+    t.addEventListener('keydown', function(e){
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'Home' && e.key !== 'End') return;
+      e.preventDefault();
+      var next = i;
+      if (e.key === 'ArrowRight') next = (i + 1) % viewTabs.length;
+      else if (e.key === 'ArrowLeft') next = (i - 1 + viewTabs.length) % viewTabs.length;
+      else if (e.key === 'Home') next = 0;
+      else next = viewTabs.length - 1;
+      viewTabs[next].focus();
+      setView(viewTabs[next].dataset.view, true);
+    });
+  });
+  if (location.hash === '#shortterm') setView('short', false);
+
+  /* ── 단타·숏텀 예산 입력기 + 카드 계산 ── */
+  var list = document.getElementById('stList');
+  if (!list) return;
+  var cards = Array.prototype.slice.call(list.querySelectorAll('.st-card'));
+  var input = document.getElementById('stBudget');
+  var quickBtns = Array.prototype.slice.call(document.querySelectorAll('.stb-quick button'));
+  var countEls = {};
+  Array.prototype.forEach.call(document.querySelectorAll('[data-count]'), function(el){
+    countEls[el.dataset.count] = el;
+  });
+
+  function digits(str){ return String(str == null ? '' : str).replace(/[^0-9]/g, ''); }
+  function parseBudget(str){
+    var d = digits(str);
+    if (!d) return 0;
+    var n = parseInt(d.slice(0, 12), 10);
+    return isFinite(n) ? n : 0;
+  }
+  function fmt(n){ return Math.round(n).toLocaleString('en-US'); }
+  function loadBudget(){
+    try {
+      var saved = window.localStorage.getItem(STORAGE_KEY);
+      if (saved != null) {
+        var n = parseBudget(saved);
+        if (n > 0) return n;
+      }
+    } catch (e) {}
+    return DEFAULT_BUDGET;
+  }
+  function saveBudget(n){
+    try { window.localStorage.setItem(STORAGE_KEY, String(n)); } catch (e) {}
+  }
+
+  var state = { budget: loadBudget() };
+
+  function stopHtmlFor(b, card){
+    var price = parseFloat(card.dataset.price);
+    var ref = null, label = '';
+    if (b === 'pullback' || b === 'chase') { ref = parseFloat(card.dataset.daylow); label = '당일 저점'; }
+    else if (b === 'swing' || b === 'watch') { ref = parseFloat(card.dataset.ma60); label = '60일선'; }
+    else if (b === 'reverse') return '<span class="dim">역추세(60일선 하단) — 손절선 참고 대상 아님</span>';
+    else return '<span class="dim">예산 부족으로 매수 불가(0주) — 참고 손절선 없음</span>';
+    if (!isFinite(ref) || !ref || !price) return '—';
+    var loss = (ref - price) / price * 100;
+    var sign = loss > 0 ? '+' : loss < 0 ? '−' : '';
+    var lossStr = loss === 0 ? '0.00%' : sign + Math.abs(loss).toFixed(2) + '%';
+    return label + ' <b>' + fmt(ref) + '원</b><span class="loss"> · 예상 손실률 ' + lossStr + '</span>';
+  }
+
+  function render(){
+    var budget = state.budget;
+    var counts = { pullback: 0, swing: 0, watch: 0, chase: 0, reverse: 0, nobudget: 0 };
+    cards.forEach(function(card){
+      var price = parseFloat(card.dataset.price);
+      var base = card.dataset.base;
+      var b = budget < price ? 'nobudget' : base;
+      counts[b] = (counts[b] || 0) + 1;
+      card.dataset.badge = b;
+      var badgeEl = card.querySelector('[data-badge-label]');
+      if (badgeEl) {
+        badgeEl.className = 'st-badge ' + b;
+        badgeEl.textContent = LABEL[b];
+      }
+      var shares = price > 0 ? Math.floor(budget / price) : 0;
+      var invest = shares * price;
+      var balance = budget - invest;
+      var sharesEl = card.querySelector('[data-f="shares"]');
+      var investEl = card.querySelector('[data-f="invest"]');
+      var balanceEl = card.querySelector('[data-f="balance"]');
+      if (sharesEl) { sharesEl.textContent = shares + '주'; sharesEl.classList.toggle('zero', shares === 0); }
+      if (investEl) investEl.textContent = fmt(invest) + '원';
+      if (balanceEl) balanceEl.textContent = fmt(balance) + '원';
+      var stopEl = card.querySelector('[data-f="stop"]');
+      if (stopEl) stopEl.innerHTML = stopHtmlFor(b, card);
+    });
+    ORDER.forEach(function(b){
+      if (countEls[b]) countEls[b].textContent = String(counts[b]);
+    });
+    cards.slice().sort(function(a, b){
+      var d = ORDER.indexOf(a.dataset.badge) - ORDER.indexOf(b.dataset.badge);
+      if (d !== 0) return d;
+      return parseFloat(b.dataset.gap) - parseFloat(a.dataset.gap);
+    }).forEach(function(card){ list.appendChild(card); });
+    quickBtns.forEach(function(btn){
+      var on = parseInt(btn.dataset.amount, 10) === budget;
+      btn.classList.toggle('on', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  function setBudget(n, opts){
+    state.budget = Math.max(0, Math.round(n));
+    if (input && !(opts && opts.skipInput)) input.value = fmt(state.budget);
+    if (state.budget > 0) saveBudget(state.budget);
+    render();
+  }
+
+  if (input) {
+    input.value = fmt(state.budget);
+    input.addEventListener('input', function(){
+      var d = digits(input.value).slice(0, 12);
+      var atEnd = input.selectionStart === input.value.length;
+      var n = d ? parseInt(d, 10) : 0;
+      var out = d ? fmt(n) : '';
+      if (input.value !== out) {
+        input.value = out;
+        if (atEnd) { try { input.setSelectionRange(out.length, out.length); } catch (e) {} }
+      }
+      state.budget = n;
+      if (n > 0) saveBudget(n);
+      render();
+    });
+    input.addEventListener('blur', function(){
+      if (state.budget <= 0) setBudget(DEFAULT_BUDGET);
+      else input.value = fmt(state.budget);
+    });
+    input.addEventListener('keydown', function(e){
+      if (e.key === 'Enter') { e.preventDefault(); input.blur(); }
+    });
+  }
+  quickBtns.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      setBudget(parseInt(btn.dataset.amount, 10) || DEFAULT_BUDGET);
+    });
+  });
+
+  render();
 })();
 </script>
