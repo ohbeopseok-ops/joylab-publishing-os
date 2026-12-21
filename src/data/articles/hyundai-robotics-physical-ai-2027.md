@@ -78,7 +78,7 @@ trust:
   - id: s4
     publisher: 새만금개발청
     title: 새만금 투자협약 보도자료
-    url: https://m.korea.kr/briefing/pressReleaseView.do?newsId=156794489
+    url: https://www.saemangeum.go.kr/sda/en/brd/view.do?key=2010214904338&nttSn=11857
     publishedAt: '2026-12-18'
     accessedAt: '2026-12-21'
     supports:
@@ -142,9 +142,9 @@ trust:
 
 
 
-[현대차그룹의 12월 18일 발표](https://www.hyundaimotorgroup.com/ko/news/hyundai-motor-group-saemangeum-ai-data-center-solar-investment-agreement)에 따르면 AI 데이터센터 종합 사업비는 외부 투자 유치와 정책금융 지원에 따라 5조 8천억 원에서 10조 원으로 확대됐다. 증가액은 4.2조 원이며 기존 계획 대비 약 72.4%다. 건물, 전기·냉각 설비, 연산 인프라를 포함한 총액으로 현대차그룹의 단독 부담액이나 집행 완료 금액이 아니다.
+[현대차그룹의 12월 18일 발표](https://www.hyundaimotorgroup.com/ko/news/hyundai-motor-group-saemangeum-ai-data-center-solar-investment-agreement)에 따르면 AI 데이터센터 종합 사업비는 외부 투자 유치와 정책금융 지원에 따라 5조 8천억 원에서 10조 원으로 확대됐다. [기존 건축심의 발표](https://www.saemangeum.go.kr/sda/en/brd/view.do?key=2010214904338&nttSn=11575)에서도 당초 5.8조 원 계획을 확인할 수 있다. 증가액은 4.2조 원이며 기존 계획 대비 약 72.4%다. 건물, 전기·냉각 설비, 연산 인프라를 포함한 총액으로 현대차그룹의 단독 부담액이나 집행 완료 금액이 아니다.
 
-[새만금개발청의 협약 발표](https://m.korea.kr/briefing/pressReleaseView.do?newsId=156794489)는 기존 투자양해각서의 후속 조치임을 설명한다. 회사는 인허가와 기반시설 협의를 거쳐 2027년 3월 착공, 2029년 서비스 개시를 목표로 한다. 이 일정은 계획이며 확정된 운영 실적이 아니다.
+[새만금개발청의 협약 발표](https://www.saemangeum.go.kr/sda/en/brd/view.do?key=2010214904338&nttSn=11857)는 기존 투자양해각서의 후속 조치임을 설명한다. 회사는 인허가와 기반시설 협의를 거쳐 2027년 3월 착공, 2029년 서비스 개시를 목표로 한다. 이 일정은 계획이며 확정된 운영 실적이 아니다.
 
 데이터센터는 AI 학습과 시뮬레이션에 필요한 연산 기반이 된다. 현장에서 수집한 데이터를 가상 공정에서 학습하고 새 모델을 실제 로봇에 적용하는 순환 구조를 만들 수 있다. GPU를 확보하는 것만으로 생산성이 높아지는 것은 아니다. 데이터의 품질과 현장 검증이 필요하다.
 
