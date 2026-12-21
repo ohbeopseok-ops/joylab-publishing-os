@@ -238,3 +238,285 @@ body.radar-page .disclaimer-text b{color:#405267;font-weight:800;margin-right:7p
   body.radar-page .s-price{font-size:23px}
   body.radar-page .s-change{font-size:12px}
 }
+
+/* ── top view switch (60일선 레이더 ↔ 단타·숏텀) ── */
+body.radar-page .view-switch{display:inline-flex;gap:4px;margin:18px 0 0;padding:4px;background:#e9eef5;
+  border:1px solid var(--rd-border);border-radius:12px}
+body.radar-page .view-tab{appearance:none;border:0;background:transparent;font-family:inherit;
+  font-size:14.5px;font-weight:800;letter-spacing:-.02em;color:#475467;min-height:42px;padding:0 20px;
+  border-radius:9px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  white-space:nowrap;transition:background .15s,color .15s}
+body.radar-page .view-tab:hover{color:var(--rd-blue)}
+body.radar-page .view-tab.on{background:#fff;color:var(--rd-ink);box-shadow:0 1px 3px rgba(11,31,77,.14)}
+
+/* ── 단타·숏텀 v2: 모드 세그먼트 · 국면 배지 ── */
+body.radar-page .st-modes{display:grid;grid-template-columns:1fr 1fr;gap:4px;max-width:560px;margin:18px 0 12px;
+  padding:4px;background:#e9eef5;border:1px solid var(--rd-border);border-radius:14px}
+body.radar-page .st-mode{appearance:none;border:0;background:transparent;font-family:inherit;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;
+  padding:8px 12px;border-radius:10px;cursor:pointer;color:#475467;font-size:14.5px;font-weight:800;
+  letter-spacing:-.02em;line-height:1.2;white-space:nowrap;transition:background .15s,color .15s}
+body.radar-page .st-mode small{font-size:11px;font-weight:700;opacity:.75;letter-spacing:-.01em}
+body.radar-page .st-mode:hover{color:var(--rd-blue)}
+body.radar-page .st-mode.on{background:#fff;color:var(--rd-ink);box-shadow:0 1px 3px rgba(11,31,77,.14)}
+body.radar-page .st-mode:focus-visible{outline:2px solid var(--rd-blue);outline-offset:2px}
+
+body.radar-page .st-regime{display:flex;align-items:flex-start;gap:9px;margin:0 0 14px;padding:13px 16px;
+  background:var(--rd-card);border:1px solid var(--rd-border);border-radius:14px;font-size:13.5px;font-weight:700;
+  color:#405267;line-height:1.5;font-variant-numeric:tabular-nums;word-break:keep-all}
+body.radar-page .st-regime .dot{margin-top:5px;flex:none;width:9px;height:9px;border-radius:50%;background:#8b95a1}
+body.radar-page .st-regime b{font-weight:900;color:var(--rd-ink)}
+body.radar-page .st-regime .sub{display:block;margin-top:3px;font-size:12.5px;font-weight:800;color:var(--rd-muted)}
+body.radar-page .st-regime.off{border-color:#f4bcc2;background:#fff6f7}
+body.radar-page .st-regime.off .dot{background:var(--rd-red)}
+body.radar-page .st-regime.off b{color:var(--rd-red-dark)}
+body.radar-page .st-regime.off .sub{color:var(--rd-red-dark)}
+body.radar-page .st-regime.ok{border-color:#b5e3cf;background:#f3fbf7}
+body.radar-page .st-regime.ok .dot{background:#0e8a61}
+body.radar-page .st-regime.ok b{color:#0b6e4d}
+body.radar-page .st-regime.ok .sub{color:#0b6e4d}
+
+/* ── 단타·숏텀 v2: budget + risk card ── */
+body.radar-page .st-budget-card{margin:0 0 14px;background:var(--rd-card);border:1px solid var(--rd-border);
+  border-radius:16px;padding:20px 22px}
+body.radar-page .stb-row{display:flex;align-items:center;justify-content:space-between;gap:12px 14px;flex-wrap:wrap}
+body.radar-page .stb-label{font-size:14px;font-weight:800;color:var(--rd-muted);letter-spacing:.01em;white-space:nowrap}
+body.radar-page .stb-field{flex:1;min-width:200px;max-width:340px;display:flex;align-items:baseline;justify-content:flex-end;
+  gap:6px;background:#f5f8fc;border:1.5px solid transparent;border-radius:12px;padding:9px 14px;
+  transition:border-color .15s,box-shadow .15s,background .15s}
+body.radar-page .stb-field:focus-within{border-color:var(--rd-blue);background:#fff;box-shadow:0 0 0 3px rgba(22,119,255,.14)}
+body.radar-page .stb-field input{flex:1;min-width:0;width:100%;border:0;outline:none;background:transparent;
+  font-family:inherit;font-size:26px;font-weight:900;letter-spacing:-.04em;color:var(--rd-ink);
+  text-align:right;padding:0;line-height:1.2;font-variant-numeric:tabular-nums}
+body.radar-page .stb-field span{flex:none;font-size:15px;font-weight:800;color:var(--rd-muted)}
+body.radar-page .stb-quick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px}
+body.radar-page .stb-quick button{appearance:none;border:1px solid #dbe5f2;background:#fff;color:#475467;
+  font-family:inherit;font-size:13.5px;font-weight:800;min-height:42px;border-radius:10px;cursor:pointer;
+  white-space:nowrap;padding:0 4px;transition:border-color .15s,color .15s,background .15s}
+body.radar-page .stb-quick button:hover{border-color:var(--rd-blue);color:var(--rd-blue);background:var(--rd-blue-soft)}
+body.radar-page .stb-quick button.on{background:var(--rd-navy);border-color:var(--rd-navy);color:#fff}
+body.radar-page .stb-risk-row{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;
+  flex-wrap:wrap;margin-top:12px}
+body.radar-page .stb-risk{display:flex;gap:6px;flex:1;min-width:200px;max-width:340px}
+body.radar-page .stb-risk button{appearance:none;flex:1 1 0;min-width:0;min-height:42px;border:1px solid #dbe5f2;
+  background:#fff;color:#475467;font-family:inherit;font-size:13.5px;font-weight:800;border-radius:10px;
+  cursor:pointer;white-space:nowrap;padding:0 4px;font-variant-numeric:tabular-nums;
+  transition:border-color .15s,color .15s,background .15s}
+body.radar-page .stb-risk button:hover{border-color:var(--rd-blue);color:var(--rd-blue);background:var(--rd-blue-soft)}
+body.radar-page .stb-risk button.on{background:var(--rd-blue);border-color:var(--rd-blue);color:#fff}
+body.radar-page .st-risk-line{margin:10px 0 0;font-size:12.5px;font-weight:600;color:#405267;line-height:1.55;
+  font-variant-numeric:tabular-nums;word-break:keep-all}
+body.radar-page .st-risk-line b{color:var(--rd-ink);font-weight:900}
+body.radar-page .stb-help{margin:11px 0 0;font-size:12.5px;font-weight:600;color:var(--rd-muted);line-height:1.55}
+
+/* ── 단타·숏텀 v2: summary chips ── */
+body.radar-page .st-summary{margin:0 0 14px}
+body.radar-page .st-chips{display:flex;flex-wrap:wrap;gap:7px}
+body.radar-page .st-chip{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;background:#fff;
+  border:1px solid var(--rd-border);border-radius:999px;font-size:13px;font-weight:800;color:var(--rd-muted);
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+body.radar-page .st-chip b{font-size:14px;font-weight:900;color:var(--rd-ink)}
+body.radar-page .st-chip .dot{width:8px;height:8px;border-radius:50%;background:#98a2b3;flex:none}
+body.radar-page .st-chip .dot.day_buy{background:var(--rd-red)}
+body.radar-page .st-chip .dot.day_wait{background:var(--rd-blue)}
+body.radar-page .st-chip .dot.day_watch{background:#8b95a1}
+body.radar-page .st-chip .dot.day_chase{background:var(--rd-amber)}
+body.radar-page .st-chip .dot.day_rev{background:#6e48c8}
+body.radar-page .st-chip .dot.sw_pull{background:#0e8a61}
+body.radar-page .st-chip .dot.sw_trend{background:var(--rd-blue)}
+body.radar-page .st-chip .dot.sw_watch{background:#8b95a1}
+body.radar-page .st-chip .dot.sw_hot{background:var(--rd-amber)}
+body.radar-page .st-chip .dot.sw_rev{background:#6e48c8}
+body.radar-page .st-chip .dot.nobudget{background:#475467}
+
+/* ── 단타·숏텀 v2: cards ── */
+body.radar-page .st-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+body.radar-page .st-card{background:var(--rd-card);border:1px solid var(--rd-border);border-radius:16px;
+  padding:20px 22px 18px;min-width:0;transition:border-color .18s,box-shadow .18s}
+body.radar-page .st-card:hover{border-color:#bfd4f2;box-shadow:0 18px 45px rgba(11,31,77,.09)}
+body.radar-page .st-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;min-width:0}
+body.radar-page .st-id{min-width:0}
+body.radar-page .st-name{margin:0;font-size:19px;font-weight:900;letter-spacing:-.035em;line-height:1.3;
+  color:var(--rd-ink);display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px}
+body.radar-page .st-badges{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}
+body.radar-page .g-badge{flex:none;font-size:11.5px;font-weight:900;line-height:1.25;padding:4px 8px;
+  border-radius:4px;white-space:nowrap;border:1px solid transparent;font-variant-numeric:tabular-nums}
+body.radar-page .g-badge.A{background:#e9f7f1;border-color:#b5e3cf;color:#0b6e4d}
+body.radar-page .g-badge.B{background:#fff7dd;border-color:#f1d37a;color:#8a5a00}
+body.radar-page .g-badge.C{background:#f5f7fa;border-color:#d8dfe6;color:#475467}
+body.radar-page .st-badge{flex:none;font-size:12px;font-weight:900;letter-spacing:-.01em;line-height:1.25;
+  padding:5px 9px;border-radius:3px;white-space:nowrap;border:1px solid transparent}
+body.radar-page .st-badge.day_buy{background:#fff1f2;border-color:#f4bcc2;color:#c81e2b}
+body.radar-page .st-badge.day_wait{background:#eef4ff;border-color:#bcd5ff;color:#075ac9}
+body.radar-page .st-badge.day_watch{background:#f5f7fa;border-color:#d8dfe6;color:#475467}
+body.radar-page .st-badge.day_chase{background:#fff7dd;border-color:#f1d37a;color:#8a5a00}
+body.radar-page .st-badge.day_rev{background:#f3effc;border-color:#d8c9f5;color:#5b3bb5}
+body.radar-page .st-badge.sw_pull{background:#e9f7f1;border-color:#b5e3cf;color:#0b6e4d}
+body.radar-page .st-badge.sw_trend{background:#eef4ff;border-color:#bcd5ff;color:#075ac9}
+body.radar-page .st-badge.sw_watch{background:#f5f7fa;border-color:#d8dfe6;color:#475467}
+body.radar-page .st-badge.sw_hot{background:#fff7dd;border-color:#f1d37a;color:#8a5a00}
+body.radar-page .st-badge.sw_rev{background:#f3effc;border-color:#d8c9f5;color:#5b3bb5}
+body.radar-page .st-badge.nobudget{background:#eef1f5;border-color:#b9c4d0;color:#334155;border-style:dashed}
+body.radar-page .st-price-row{display:flex;align-items:flex-end;gap:10px;margin-top:12px;flex-wrap:wrap}
+body.radar-page .st-price{font-size:28px;font-weight:900;letter-spacing:-.045em;line-height:1.08;
+  color:var(--rd-ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+body.radar-page .st-price small{font-size:15px;font-weight:700;color:var(--rd-muted);margin-left:2px}
+body.radar-page .st-buy{margin-top:13px;padding:11px 13px;background:#f5f8fc;border:1px solid var(--rd-line);border-radius:10px}
+body.radar-page .st-buy-main{font-size:14px;font-weight:700;color:#405267;line-height:1.5;
+  font-variant-numeric:tabular-nums;word-break:keep-all}
+body.radar-page .st-buy-main b{font-weight:900;color:var(--rd-ink)}
+body.radar-page .st-buy-main b.qty{color:var(--rd-blue);font-size:15.5px}
+body.radar-page .st-buy-sub{margin-top:4px;font-size:11.5px;font-weight:600;color:var(--rd-muted);line-height:1.5;
+  word-break:keep-all;font-variant-numeric:tabular-nums}
+body.radar-page .st-buy .dim{color:var(--rd-muted);font-weight:600}
+
+/* ── 단타·숏텀 v2: metric tiles ── */
+body.radar-page .st-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 0}
+body.radar-page .stm{background:#f5f8fc;border:1px solid var(--rd-line);border-radius:10px;padding:8px 10px;min-width:0}
+body.radar-page .stm-lab{font-size:11px;font-weight:800;color:var(--rd-muted);letter-spacing:-.01em;white-space:nowrap}
+body.radar-page .stm-val{margin-top:2px;font-size:15px;font-weight:900;letter-spacing:-.02em;color:var(--rd-ink);
+  font-variant-numeric:tabular-nums;line-height:1.3;white-space:nowrap}
+body.radar-page .stm-val.above{color:#0b6e4d}
+body.radar-page .stm-val.below{color:#8a5a00}
+body.radar-page .stm-val.hot{color:var(--rd-red-dark)}
+body.radar-page .stm-val.vup{color:#0b6e4d}
+body.radar-page .stm-val.dim{color:var(--rd-muted);font-size:13px;font-weight:700}
+body.radar-page .stm-sub{margin-top:2px;font-size:10.5px;font-weight:600;color:var(--rd-muted);
+  font-variant-numeric:tabular-nums;line-height:1.4;word-break:keep-all}
+body.radar-page .stm-bar{display:block;height:5px;border-radius:99px;background:#dfe6f0;overflow:hidden;margin-top:5px}
+body.radar-page .stm-bar i{display:block;height:100%;border-radius:99px;background:#8b95a1}
+body.radar-page .stm-bar i.low{background:var(--rd-blue)}
+body.radar-page .stm-bar i.high{background:var(--rd-amber)}
+
+/* ── 단타·숏텀 v2: plan block (stop/target/score) ── */
+body.radar-page .st-plan{margin-top:12px;padding:11px 13px;background:#f5f8fc;border:1px solid var(--rd-line);border-radius:10px}
+body.radar-page .stp-line{display:flex;align-items:baseline;justify-content:space-between;gap:4px 10px;flex-wrap:wrap;
+  font-size:12.5px;font-weight:700;color:#405267;line-height:1.5;font-variant-numeric:tabular-nums}
+body.radar-page .stp-line + .stp-line{margin-top:6px;padding-top:6px;border-top:1px dashed #dfe6f0}
+body.radar-page .stp-line b{font-weight:900;color:var(--rd-ink)}
+body.radar-page .stp-line .stop{color:var(--rd-down)}
+body.radar-page .stp-line .tgt{color:var(--rd-up)}
+body.radar-page .stp-line .dim{color:var(--rd-muted);font-weight:600}
+body.radar-page .stp-rule{margin-top:7px;font-size:11.5px;font-weight:600;color:var(--rd-muted);line-height:1.55;
+  word-break:keep-all}
+body.radar-page .st-parts{margin-top:8px;padding-top:8px;border-top:1px dashed #dfe6f0;font-size:11px;font-weight:600;
+  color:var(--rd-muted);line-height:1.5;font-variant-numeric:tabular-nums;word-break:keep-all}
+body.radar-page .st-parts b{color:#405267;font-weight:900}
+
+/* ── 단타·숏텀 v2: simulation summary + details ── */
+body.radar-page .st-sim-wrap{display:grid;gap:14px;margin:24px 0 0}
+body.radar-page .st-sim-card{background:var(--rd-card);border:1px solid var(--rd-border);border-radius:16px;
+  padding:18px 20px;min-width:0}
+body.radar-page .st-sim-h{display:flex;align-items:baseline;gap:6px 10px;flex-wrap:wrap}
+body.radar-page .st-sim-h .t{font-size:15.5px;font-weight:900;letter-spacing:-.03em;color:var(--rd-ink)}
+body.radar-page .st-sim-h .d{font-size:12px;font-weight:700;color:var(--rd-muted)}
+body.radar-page .st-sim-block{margin-top:10px;padding:10px 12px;background:#f5f8fc;border:1px solid var(--rd-line);
+  border-radius:10px}
+body.radar-page .st-sim-lab{font-size:12.5px;font-weight:800;color:#405267;line-height:1.45}
+body.radar-page .st-sim-lab b{color:var(--rd-ink);font-weight:900}
+body.radar-page .sim-row{display:flex;align-items:baseline;gap:6px;margin-top:4px;font-size:12px;font-weight:700;
+  color:#475467;font-variant-numeric:tabular-nums;flex-wrap:wrap;line-height:1.5}
+body.radar-page .sim-row .tag{flex:0 0 34px;font-weight:800;color:var(--rd-muted)}
+body.radar-page .sim-row .v{font-weight:900;color:var(--rd-ink)}
+body.radar-page .sim-row .pos{color:var(--rd-up);font-weight:900}
+body.radar-page .sim-row .neg{color:var(--rd-down);font-weight:900}
+body.radar-page .sim-verdict{margin-top:10px;font-size:12.5px;font-weight:700;color:#405267;line-height:1.6;
+  word-break:keep-all}
+body.radar-page .sim-verdict b{color:var(--rd-ink)}
+
+body.radar-page .st-sim-details{margin:14px 0 0;background:var(--rd-card);border:1px solid var(--rd-border);
+  border-radius:16px;padding:0 18px}
+body.radar-page .st-sim-details > summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;
+  min-height:54px;font-size:14px;font-weight:900;letter-spacing:-.02em;color:var(--rd-ink);line-height:1.4}
+body.radar-page .st-sim-details > summary::-webkit-details-marker{display:none}
+body.radar-page .st-sim-details > summary::after{content:"▾";margin-left:auto;flex:none;font-size:13px;
+  color:var(--rd-muted);transition:transform .2s}
+body.radar-page .st-sim-details[open] > summary::after{transform:rotate(180deg)}
+body.radar-page .st-sim-body{padding:14px 0 18px;border-top:1px solid var(--rd-line)}
+body.radar-page .sim-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:6px;
+  border:1px solid var(--rd-line);border-radius:10px}
+body.radar-page table.sim-tbl{border-collapse:collapse;width:100%;min-width:620px;font-size:11.5px;
+  font-variant-numeric:tabular-nums}
+body.radar-page table.sim-tbl th, body.radar-page table.sim-tbl td{padding:6px 8px;text-align:right;
+  border-bottom:1px solid var(--rd-line);white-space:nowrap;font-weight:700;color:#475467}
+body.radar-page table.sim-tbl tr:last-child td{border-bottom:0}
+body.radar-page table.sim-tbl th{font-weight:800;color:var(--rd-muted);font-size:11px;background:#f5f8fc}
+body.radar-page table.sim-tbl td:first-child, body.radar-page table.sim-tbl th:first-child{text-align:left;
+  color:var(--rd-ink);font-weight:800}
+body.radar-page table.sim-tbl td.pos{color:var(--rd-up)}
+body.radar-page table.sim-tbl td.neg{color:var(--rd-down)}
+body.radar-page table.sim-tbl tr.low td{opacity:.6}
+body.radar-page table.sim-tbl tr.both td{box-shadow:inset 0 0 0 2px #0e8a61}
+body.radar-page .sim-h{margin:16px 0 2px;font-size:13px;font-weight:900;color:var(--rd-ink)}
+body.radar-page .sim-ul{margin:6px 0 0;padding-left:18px;font-size:12.5px;font-weight:600;color:#405267;
+  line-height:1.6;word-break:keep-all}
+body.radar-page .sim-ul li{margin-top:4px}
+body.radar-page .sim-ul b{color:var(--rd-ink);font-weight:800}
+body.radar-page .sim-warn{margin-top:10px;padding:9px 11px;border-radius:10px;background:#fff7dd;
+  border:1px solid #f1d37a;color:#8a5a00;font-size:12px;font-weight:700;line-height:1.55;word-break:keep-all}
+body.radar-page .st-note{margin:8px 0 0;font-size:12px;font-weight:600;color:var(--rd-muted);line-height:1.55;
+  word-break:keep-all}
+
+/* ── 단타·숏텀 v2: guide ── */
+body.radar-page .st-guide{margin-top:30px}
+body.radar-page .st-guide .legend{gap:9px}
+body.radar-page .st-guide .lg .st-badge{font-size:11.5px;padding:4px 8px;border-radius:3px;flex:none;min-width:112px;
+  text-align:center}
+body.radar-page .st-guide-note{margin:12px 0 0;font-size:12.5px;font-weight:600;color:var(--rd-muted);line-height:1.6;
+  word-break:keep-all}
+
+/* ── mode toggle (CSS only: SSR renders both, panel[data-mode] switches) ── */
+body.radar-page #panelShort[data-mode="day"] .mode-swing-only{display:none !important}
+body.radar-page #panelShort[data-mode="swing"] .mode-day-only{display:none !important}
+
+@media (max-width:900px){
+  body.radar-page .st-list{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  body.radar-page .view-switch{display:grid;grid-template-columns:1fr 1fr;width:100%;margin-top:14px}
+  body.radar-page .view-tab{min-height:44px;padding:0 6px;font-size:14px}
+  body.radar-page .st-modes{max-width:none;margin-top:14px}
+  body.radar-page .st-mode{min-height:54px;padding:8px 4px;font-size:13.5px}
+  body.radar-page .st-mode small{font-size:10.5px}
+  body.radar-page .st-regime{padding:12px 13px;font-size:12.5px;border-radius:12px}
+  body.radar-page .st-regime .sub{font-size:11.5px}
+  body.radar-page .st-budget-card{padding:15px 15px 17px;border-radius:14px}
+  body.radar-page .stb-row{gap:8px}
+  body.radar-page .stb-field{flex:none;width:100%;max-width:none;min-width:0;padding:8px 12px}
+  body.radar-page .stb-field input{font-size:23px}
+  body.radar-page .stb-quick{gap:5px}
+  body.radar-page .stb-quick button{min-height:44px;font-size:12.5px;padding:0 2px}
+  body.radar-page .stb-risk-row{gap:8px}
+  body.radar-page .stb-risk{flex:none;width:100%;max-width:none;min-width:0}
+  body.radar-page .stb-risk button{min-height:44px}
+  body.radar-page .st-risk-line{font-size:12px}
+  body.radar-page .st-chip{padding:6px 9px;font-size:12px;gap:5px}
+  body.radar-page .st-chip b{font-size:13px}
+  body.radar-page .st-card{padding:18px 16px 16px}
+  body.radar-page .st-name{font-size:18px}
+  body.radar-page .st-price{font-size:25px}
+  body.radar-page .st-price-row .s-change{font-size:12.5px}
+  body.radar-page .st-buy{padding:10px 11px}
+  body.radar-page .st-buy-main{font-size:13px}
+  body.radar-page .st-buy-sub{font-size:11px}
+  body.radar-page .st-metrics{gap:6px}
+  body.radar-page .stm{padding:7px 8px}
+  body.radar-page .stm-lab{font-size:10.5px}
+  body.radar-page .stm-val{font-size:14px}
+  body.radar-page .stm-sub{font-size:10px}
+  body.radar-page .st-plan{padding:10px 11px}
+  body.radar-page .stp-line{font-size:12px}
+  body.radar-page .stp-rule,.body.radar-page .st-parts{font-size:11px}
+  body.radar-page .st-sim-card{padding:15px 14px}
+  body.radar-page .st-sim-h .t{font-size:14.5px}
+  body.radar-page .sim-row{font-size:11.5px}
+  body.radar-page .st-sim-details{padding:0 14px}
+  body.radar-page .st-sim-details > summary{font-size:13px;min-height:56px}
+  body.radar-page .sim-ul{font-size:12px}
+  body.radar-page .st-guide .lg .st-badge{min-width:104px}
+}
+@media (max-width:359px){
+  body.radar-page .st-price{font-size:23px}
+  body.radar-page .stm-val{font-size:13px}
+  body.radar-page .stm-lab{font-size:10px}
+}
