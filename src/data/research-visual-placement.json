@@ -126,5 +126,17 @@
       {"index": 0, "afterHeading": "세 회사는 같은 기간으로"},
       {"index": 1, "afterHeading": "서버값을 낸 날과 서버가 돈을 버는 날"}
     ]
+  },
+  "hyundai-robotics-physical-ai-2027": {
+    "supporting": [
+      {
+        "index": 0,
+        "afterHeading": "아틀라스 실증이 보여준 것"
+      },
+      {
+        "index": 1,
+        "afterHeading": "새만금 AI 데이터센터"
+      }
+    ]
   }
 }
