@@ -29,12 +29,29 @@ type RadarItem = {
   vol_today: number | null;
   vol_avg5: number | null;
   vol_ratio: number | null;
+  rsi14: number;
+  vol_avg20: number;
+  rvol20: number;
+  hlc3_proxy: number;
+  ma60_rising: boolean;
+  foreign_d5: number;
   status: string;
   cat: 'near' | 'ext' | 'below' | 'deep';
   tags: string[];
   tag_kinds: string[];
   spark_c: number[];
   spark_m: number[];
+};
+
+type Regime = {
+  bench: string;
+  name: string;
+  price: number;
+  ma60: number;
+  gap_pct: number;
+  above: boolean;
+  label: string;
+  note: string;
 };
 
 type RadarData = {
@@ -50,17 +67,67 @@ type RadarData = {
     kospi200_price: number;
     kospi200_ma200: number;
   };
+  regime: Regime;
   items: RadarItem[];
+};
+
+type SimCell = {
+  n: number;
+  wr: number;
+  ci: number[] | null;
+  expR: number;
+  pf: number | null;
+  mdd: number;
+  ret: number;
+  top3?: { name: string; n: number; pnl: number; wr: number }[];
+  bottom3?: { name: string; n: number; pnl: number; wr: number }[];
+};
+type SimScenario = { key: string; label: string; cells: Record<string, SimCell | undefined> };
+type SimFilter = {
+  base: string;
+  name: string;
+  IS: { n: number; wr: number; expR: number; pf: number | null; mdd: number; ret: number };
+  OOS: { n: number; wr: number; expR: number; pf: number | null; mdd: number; ret: number };
+};
+type ShorttermSim = {
+  available: boolean;
+  as_of: string;
+  period: { bars_from: string; bars_to: string; signal_from: string; universe: number; excluded_partial_bar: string };
+  split: {
+    IS: { from: string; to: string; days: number };
+    OOS: { from: string; to: string; days: number };
+    regime_days: Record<string, { days: number; bench_above_ma60: number; bench_below_ma60: number }>;
+  };
+  costs: {
+    stock_roundtrip_pct: number;
+    etf_roundtrip_pct: number;
+    detail: string;
+    entry: string;
+    same_day: string;
+    positions: string;
+    start_equity: number;
+    risk_pct: number;
+  };
+  limits: string[];
+  scenarios: SimScenario[];
+  filters: SimFilter[];
+  grade_breakdown: Record<string, Record<string, Record<string, { n: number; wr: number; exp_r: number; pnl: number }>>>;
+  findings: string[];
+  sample_warnings: { min_n_recommended: number; low_sample: string[]; note: string };
 };
 
 // Single public source of truth: /public/data/scanner-public.json (public-safe fields only).
 const dataPath = path.join(process.cwd(), 'public', 'data', 'scanner-public.json');
 const data = JSON.parse(fs.readFileSync(dataPath, 'utf8')) as RadarData;
+const simPath = path.join(process.cwd(), 'public', 'data', 'scanner-shortterm-sim.json');
+const sim = JSON.parse(fs.readFileSync(simPath, 'utf8')) as ShorttermSim;
 
 // Default order = 이격도 높은순 (static HTML order matches default sort)
 const items = [...data.items].sort((a, b) => b.gap_pct - a.gap_pct);
 const counts = data.counts;
 const breadth = data.breadth;
+const regime = data.regime;
+const regimeOff = !regime.above;
 
 const computedCounts = {
   all: items.length,
@@ -83,73 +150,48 @@ const CAT_BADGE: Record<RadarItem['cat'], string> = {
   deep: '이격 심화'
 };
 
-/* ── 단타·숏텀 (피클 미니앱과 동일 규칙) ── */
-type ShortBadge = 'pullback' | 'swing' | 'watch' | 'chase' | 'reverse' | 'nobudget';
+/* ── 단타·숏텀 v2 (피클 미니앱 v2 규칙 그대로 이식) ── */
+type Plan = {
+  stop: number;
+  stopSrc: string;
+  riskPct: number;
+  R: number;
+  t1: number;
+  t2: number;
+  score: number;
+  grade: 'A' | 'B' | 'C';
+  parts: Record<string, number>;
+};
 const DEFAULT_BUDGET = 1_200_000;
-const SHORT_BADGE_LABEL: Record<ShortBadge, string> = {
-  pullback: '눌림단타',
-  swing: '안정스윙',
-  watch: '관망',
-  chase: '추격주의',
-  reverse: '역추세',
-  nobudget: '예산부족'
+const DEFAULT_RISK = 2;
+
+const DAY_ORDER = ['day_buy', 'day_wait', 'day_watch', 'day_chase', 'day_rev', 'nobudget'] as const;
+const SW_ORDER = ['sw_pull', 'sw_trend', 'sw_watch', 'sw_hot', 'sw_rev', 'nobudget'] as const;
+type DayBadge = (typeof DAY_ORDER)[number];
+type SwingBadge = (typeof SW_ORDER)[number];
+const DAY_LABEL: Record<DayBadge, string> = {
+  day_buy: '🔥 단타 후보',
+  day_wait: '⏳ 거래량 대기',
+  day_watch: '👀 관망',
+  day_chase: '⚠️ 추격주의',
+  day_rev: '📉 약세 제외',
+  nobudget: '🚫 예산부족'
 };
-const SHORT_BADGE_ORDER: ShortBadge[] = ['pullback', 'swing', 'watch', 'chase', 'reverse', 'nobudget'];
-
-// 우선순위: 예산부족 → 눌림단타 → 안정스윙 → 추격주의 → 역추세 → 관망 (먼저 일치하는 규칙 적용)
-function baseShortBadge(it: RadarItem): ShortBadge {
-  const gap = it.gap_pct;
-  const pos = it.day_pos_pct;
-  const vr = it.vol_ratio;
-  if (gap >= 0 && vr != null && vr >= 1.2 && pos != null && pos <= 40) return 'pullback';
-  if (gap >= 0 && gap <= 3.0) return 'swing';
-  if ((pos != null && pos >= 85) || gap >= 6.0) return 'chase';
-  if (gap < 0) return 'reverse';
-  return 'watch';
-}
-function shortBadge(it: RadarItem, budget: number): ShortBadge {
-  return budget < it.price ? 'nobudget' : baseShortBadge(it);
-}
-function buyCalc(price: number, budget: number) {
-  const shares = price > 0 ? Math.floor(budget / price) : 0;
-  const invest = shares * price;
-  return { shares, invest, balance: budget - invest };
-}
-function stopInfo(it: RadarItem, badge: ShortBadge) {
-  const kind: 'day_low' | 'ma60' | 'none' =
-    badge === 'pullback' || badge === 'chase' ? 'day_low' : badge === 'swing' || badge === 'watch' ? 'ma60' : 'none';
-  if (kind === 'none') return { kind, label: '', ref: null as number | null, lossPct: null as number | null };
-  const ref = kind === 'day_low' ? it.day_low : it.ma60;
-  const label = kind === 'day_low' ? '당일 저점' : '60일선';
-  if (ref == null || !it.price) return { kind, label, ref: null as number | null, lossPct: null as number | null };
-  return { kind, label, ref, lossPct: ((ref - it.price) / it.price) * 100 };
-}
-function lossText(pct: number | null) {
-  if (pct == null) return '—';
-  const s = Math.abs(pct).toFixed(2);
-  if (pct > 0) return `+${s}%`;
-  if (pct < 0) return `−${s}%`;
-  return '0.00%';
-}
-
-const shortEntries = items
-  .map((it) => ({ it, base: baseShortBadge(it), badge: shortBadge(it, DEFAULT_BUDGET) }))
-  .sort((a, b) => {
-    const d = SHORT_BADGE_ORDER.indexOf(a.badge) - SHORT_BADGE_ORDER.indexOf(b.badge);
-    if (d !== 0) return d;
-    return b.it.gap_pct - a.it.gap_pct;
-  });
-
-const shortCounts: Record<ShortBadge, number> = {
-  pullback: 0,
-  swing: 0,
-  watch: 0,
-  chase: 0,
-  reverse: 0,
-  nobudget: 0
+const SW_LABEL: Record<SwingBadge, string> = {
+  sw_pull: '🌊 60일선 눌림',
+  sw_trend: '✅ 추세 유지',
+  sw_watch: '👀 관망',
+  sw_hot: '⚠️ 과열·이격',
+  sw_rev: '📉 60일선 하단',
+  nobudget: '🚫 예산부족'
 };
-for (const entry of shortEntries) shortCounts[entry.badge] += 1;
 
+function round1(x: number) {
+  return Math.round(x * 10) / 10;
+}
+function round2(x: number) {
+  return Math.round(x * 100) / 100;
+}
 function esc(value: string) {
   return value
     .replace(/&/g, '&amp;')
@@ -157,28 +199,39 @@ function esc(value: string) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
 }
-
 function comma(n: number) {
   return Math.round(n).toLocaleString('en-US');
 }
-
 function pctText(x: number, digits = 2) {
   const s = Math.abs(x).toFixed(digits);
   if (x > 0) return `+${s}%`;
   if (x < 0) return `−${s}%`;
   return `0.${'0'.repeat(digits)}%`;
 }
-
-function changeHtml(chg: number, chgPct: number) {
-  if (chg > 0) return `<span class="s-change up">▲ ${comma(chg)} (+${Math.abs(chgPct).toFixed(2)}%)</span>`;
-  if (chg < 0) return `<span class="s-change down">▼ ${comma(Math.abs(chg))} (−${Math.abs(chgPct).toFixed(2)}%)</span>`;
-  return '<span class="s-change flat">보합 (0.00%)</span>';
+function signedPlain(x: number, digits = 2) {
+  const s = Math.abs(x).toFixed(digits);
+  if (x > 0) return `+${s}`;
+  if (x < 0) return `−${s}`;
+  return `0.${'0'.repeat(digits)}`;
 }
-
+function simNum(v: number | null | undefined, digits = 3) {
+  if (v == null || !Number.isFinite(Number(v))) return '–';
+  const n = Number(v);
+  return (n > 0 ? '+' : '') + n.toFixed(digits);
+}
+function simDate(s: string) {
+  const str = String(s || '');
+  return str.length === 8 ? `${str.slice(0, 4)}-${str.slice(4, 6)}-${str.slice(6, 8)}` : str || '–';
+}
 function retClass(x: number) {
   if (x > 0) return 'up';
   if (x < 0) return 'down';
   return 'flat';
+}
+function changeHtml(chg: number, chgPct: number) {
+  if (chg > 0) return `<span class="s-change up">▲ ${comma(chg)} (+${Math.abs(chgPct).toFixed(2)}%)</span>`;
+  if (chg < 0) return `<span class="s-change down">▼ ${comma(Math.abs(chg))} (−${Math.abs(chgPct).toFixed(2)}%)</span>`;
+  return '<span class="s-change flat">보합 (0.00%)</span>';
 }
 
 function sparkSvg(c: number[], m: number[]) {
@@ -274,72 +327,488 @@ function cardHtml(it: RadarItem) {
   );
 }
 
-function shortCardHtml(entry: { it: RadarItem; base: ShortBadge; badge: ShortBadge }) {
-  const it = entry.it;
+
+/* ── 모드별 플랜 (app.py _day_plan / _swing_plan / _finalize_grade 와 동일) ── */
+function dayPlanOf(it: RadarItem): Plan {
+  const price = it.price;
+  const atr = it.atr14;
+  const low = it.day_low;
+  let stop = price - 0.8 * atr;
+  let stopSrc = '0.8×ATR';
+  if (low != null && low < stop) {
+    stop = low;
+    stopSrc = '당일저점';
+  }
+  if (stop >= price) {
+    stop = price - 0.8 * atr;
+    stopSrc = '0.8×ATR';
+  }
+  const R = price - stop;
+  const riskPctRaw = (R / price) * 100;
+  const parts: Record<string, number> = {};
+  const rv = it.rvol20;
+  parts.rvol = rv == null ? 0 : rv >= 2.0 ? 25 : rv >= 1.5 ? 20 : rv >= 1.2 ? 8 : 0;
+  // 당일 거래대금(억) = 종가 × 거래량 ÷ 1억 — 미니앱의 accumulatedTradingValueRaw 대체 근사
+  const tradedValueEok = round1((price * (it.vol_today ?? 0)) / 1e8);
+  parts.liq = tradedValueEok >= 3000 ? 15 : tradedValueEok >= 500 ? 11 : tradedValueEok >= 100 ? 7 : tradedValueEok >= 30 ? 3 : 0;
+  parts.trend = price > it.ma60 ? 10 : 0;
+  const rsi = it.rsi14;
+  parts.rsi = rsi == null ? 0 : rsi >= 40 && rsi <= 65 ? 10 : (rsi >= 30 && rsi < 40) || (rsi > 65 && rsi <= 70) ? 5 : 0;
+  parts.risk = riskPctRaw <= 2.5 ? 15 : riskPctRaw <= 3.5 ? 10 : riskPctRaw <= 5.0 ? 5 : 0;
+  const pos = it.day_pos_pct;
+  let pull = pos == null ? 0 : pos <= 20 ? 25 : pos <= 40 ? 18 : pos <= 60 ? 8 : 0;
+  if (it.hlc3_proxy != null && price > it.hlc3_proxy) pull = Math.max(0, pull - 5);
+  parts.pull = pull;
+  const total = Object.values(parts).reduce((a, b) => a + b, 0);
+  const grade: 'A' | 'B' | 'C' = total >= 75 && rv != null && rv >= 1.5 ? 'A' : total >= 55 && rv != null && rv >= 1.2 ? 'B' : 'C';
+  return {
+    stop: round1(stop),
+    stopSrc,
+    riskPct: round2(riskPctRaw),
+    R: round1(R),
+    t1: round1(price + R),
+    t2: round1(price + 1.5 * R),
+    score: total,
+    grade,
+    parts
+  };
+}
+
+function swingPlanOf(it: RadarItem): Plan {
+  const price = it.price;
+  const atr = it.atr14;
+  const stop = price - 1.5 * atr;
+  const R = price - stop;
+  const riskPctRaw = (R / price) * 100;
+  const parts: Record<string, number> = {};
+  parts.trend = (price > it.ma60 ? 15 : 0) + (it.ma60_rising ? 10 : 0);
+  const gap = it.gap_pct;
+  parts.pull =
+    gap == null
+      ? 0
+      : gap >= 0 && gap <= 2.5
+        ? 25
+        : gap > 2.5 && gap <= 3.5
+          ? 20
+          : gap > 3.5 && gap <= 5
+            ? 14
+            : gap > 5 && gap <= 7
+              ? 7
+              : 0;
+  const rsi = it.rsi14;
+  parts.rsi = rsi == null ? 0 : rsi >= 40 && rsi <= 65 ? 15 : (rsi >= 35 && rsi < 40) || (rsi > 65 && rsi <= 70) ? 7 : 0;
+  const dfr = it.foreign_d5;
+  parts.fr = dfr == null ? 0 : dfr > 0.2 ? 15 : dfr > 0 ? 10 : dfr > -0.2 ? 5 : 0;
+  const rv = it.rvol20;
+  parts.rvol = rv == null ? 3 : rv >= 0.7 && rv <= 2.0 ? 10 : (rv >= 0.4 && rv < 0.7) || (rv > 2.0 && rv <= 3.0) ? 6 : 3;
+  parts.risk = riskPctRaw <= 5.0 ? 10 : riskPctRaw <= 7.0 ? 6 : 2;
+  const total = Object.values(parts).reduce((a, b) => a + b, 0);
+  const above = price > it.ma60;
+  const grade: 'A' | 'B' | 'C' =
+    total >= 70 && above && rsi != null && rsi >= 40 && rsi <= 65 && gap != null && gap >= 0 && gap <= 3.5
+      ? 'A'
+      : total >= 50 && above
+        ? 'B'
+        : 'C';
+  return {
+    stop: round1(stop),
+    stopSrc: '1.5×ATR',
+    riskPct: round2(riskPctRaw),
+    R: round1(R),
+    t1: round1(price + 1.5 * R),
+    t2: round1(price + 2.5 * R),
+    score: total,
+    grade,
+    parts
+  };
+}
+
+/* ── 모드별 분류 (미니앱 classifyDay / classifySwing 과 동일, 예산부족은 budget으로 별도 판정) ── */
+function baseDayCls(it: RadarItem): DayBadge {
+  const gap = it.gap_pct;
+  const pos = it.day_pos_pct;
+  const rv = it.rvol20;
+  const hlc3 = it.hlc3_proxy;
+  if (rv != null && rv >= 1.5 && pos != null && pos <= 40 && (hlc3 == null || it.price <= hlc3)) return 'day_buy';
+  if ((pos != null && pos >= 80) || it.change_pct >= 7) return 'day_chase';
+  if (gap != null && gap < 0) return 'day_rev';
+  if (pos != null && pos <= 40) return 'day_wait';
+  return 'day_watch';
+}
+function baseSwingCls(it: RadarItem): SwingBadge {
+  const gap = it.gap_pct;
+  const rsi = it.rsi14;
+  if (gap == null) return 'sw_watch';
+  if (gap < 0) return 'sw_rev';
+  if (gap > 7 || (rsi != null && rsi > 70)) return 'sw_hot';
+  if (gap <= 3.5 && rsi != null && rsi >= 40 && rsi <= 65) return 'sw_pull';
+  if (gap > 0) return 'sw_trend';
+  return 'sw_watch';
+}
+
+type Enriched = { it: RadarItem; idx: number; day: Plan; swing: Plan; dayCls: DayBadge; swCls: SwingBadge };
+const enriched: Enriched[] = items.map((it, idx) => ({
+  it,
+  idx,
+  day: dayPlanOf(it),
+  swing: swingPlanOf(it),
+  dayCls: baseDayCls(it),
+  swCls: baseSwingCls(it)
+}));
+
+function badgeFor(e: Enriched, mode: 'day' | 'swing', budget: number): DayBadge | SwingBadge {
+  if (budget < e.it.price) return 'nobudget';
+  return mode === 'day' ? e.dayCls : e.swCls;
+}
+function sortEntries(entries: { e: Enriched; badge: string }[], mode: 'day' | 'swing') {
+  const order: readonly string[] = mode === 'day' ? DAY_ORDER : SW_ORDER;
+  return [...entries].sort((a, b) => {
+    const d = order.indexOf(a.badge) - order.indexOf(b.badge);
+    if (d !== 0) return d;
+    const sa = mode === 'day' ? a.e.day.score : a.e.swing.score;
+    const sb = mode === 'day' ? b.e.day.score : b.e.swing.score;
+    if (sb !== sa) return sb - sa;
+    if (b.e.it.rvol20 !== a.e.it.rvol20) return b.e.it.rvol20 - a.e.it.rvol20;
+    return a.e.idx - b.e.idx;
+  });
+}
+
+const defaultDayEntries = sortEntries(
+  enriched.map((e) => ({ e, badge: badgeFor(e, 'day', DEFAULT_BUDGET) })),
+  'day'
+);
+const defaultDayCounts: Record<string, number> = { day_buy: 0, day_wait: 0, day_watch: 0, day_chase: 0, day_rev: 0, nobudget: 0 };
+for (const x of defaultDayEntries) defaultDayCounts[x.badge] += 1;
+const defaultSwingCounts: Record<string, number> = { sw_pull: 0, sw_trend: 0, sw_watch: 0, sw_hot: 0, sw_rev: 0, nobudget: 0 };
+for (const e of enriched) defaultSwingCounts[badgeFor(e, 'swing', DEFAULT_BUDGET)] += 1;
+
+/* ── 표시 헬퍼 ── */
+function maSubText(ma: number) {
+  return Number(ma) >= 1_000_000 ? `60일선 ${(Number(ma) / 10000).toFixed(1)}만원` : `60일선 ${comma(ma)}원`;
+}
+function rangeText(lo: number | null, hi: number | null) {
+  if (lo == null || hi == null || !Number.isFinite(lo) || !Number.isFinite(hi)) return '';
+  if (Number(hi) >= 1_000_000) return `${(Number(lo) / 10000).toFixed(1)}~${(Number(hi) / 10000).toFixed(1)}만`;
+  return `${comma(lo)}~${comma(hi)}`;
+}
+function metricHtml(label: string, value: string, cls: string, sub: string, barHtml = '') {
+  return (
+    `<div class="stm"><div class="stm-lab">${label}</div>` +
+    `<div class="stm-val ${cls}">${value}</div>` +
+    barHtml +
+    (sub ? `<div class="stm-sub">${sub}</div>` : '') +
+    '</div>'
+  );
+}
+
+function dayMetricsHtml(it: RadarItem) {
+  const gap = it.gap_pct;
+  const pos = it.day_pos_pct;
+  const rsi = it.rsi14;
+  const rv = it.rvol20;
+  const hlc3 = it.hlc3_proxy;
+  const price = it.price;
+  const gapCls = gap >= 0 ? (gap <= 3 ? 'above' : (gap >= 5 ? 'hot' : '')) : 'below';
+  const gapM = metricHtml('이격도(60일선)', pctText(gap), gapCls, maSubText(it.ma60));
+  const rsiCls = rsi > 70 ? 'hot' : rsi >= 40 && rsi <= 65 ? 'vup' : '';
+  const rsiM = metricHtml('RSI(14)', rsi.toFixed(1), rsiCls, rsi > 70 ? '과매수 — 추격 금지' : rsi >= 40 && rsi <= 65 ? '적정 40~65' : '중립 구간');
+  const rvM = metricHtml('RVOL(20)', rv.toFixed(2) + 'x', rv >= 1.5 ? 'vup' : '', '20일평균 대비');
+  let posM = '';
+  if (pos != null) {
+    const p0 = Math.max(0, Math.min(100, pos));
+    const posCls = p0 >= 80 ? 'hot' : p0 <= 40 ? 'above' : '';
+    const barCls = p0 >= 80 ? 'high' : p0 <= 40 ? 'low' : '';
+    posM = metricHtml(
+      '일중위치',
+      p0.toFixed(1) + '%',
+      posCls,
+      rangeText(it.day_low, it.day_high),
+      `<div class="stm-bar"><i class="${barCls}" style="width:${p0.toFixed(1)}%"></i></div>`
+    );
+  } else {
+    posM = metricHtml('일중위치', '–', 'dim', '데이터 대기', '<div class="stm-bar"><i style="width:0%"></i></div>');
+  }
+  const hlc3Pct = hlc3 ? (price / hlc3 - 1) * 100 : null;
+  const hlc3M = metricHtml(
+    'HLC3 대비',
+    hlc3Pct == null ? '–' : pctText(hlc3Pct),
+    hlc3Pct == null ? 'dim' : hlc3Pct <= 0 ? 'above' : '',
+    hlc3Pct == null ? '데이터 대기' : hlc3Pct <= 0 ? 'VWAP 근사 아래 = 눌림' : 'VWAP 근사 위 = 매수 우위'
+  );
+  const tv = round1((price * (it.vol_today ?? 0)) / 1e8);
+  const tvTxt = tv >= 1000 ? (tv / 10000).toFixed(2) + '조' : comma(tv) + '억';
+  const tvM = metricHtml('거래대금', tvTxt, tv >= 500 ? 'vup' : '', '당일 누적');
+  return gapM + rsiM + rvM + posM + hlc3M + tvM;
+}
+
+function swingMetricsHtml(it: RadarItem) {
+  const gap = it.gap_pct;
+  const rsi = it.rsi14;
+  const rv = it.rvol20;
+  const atr = it.atr14;
+  const atrP = it.atr_pct;
+  const dfr = it.foreign_d5;
+  const gapCls = gap >= 0 ? (gap <= 3 ? 'above' : (gap >= 5 ? 'hot' : '')) : 'below';
+  const gapM = metricHtml('이격도(60일선)', pctText(gap), gapCls, maSubText(it.ma60));
+  const rsiCls = rsi > 70 ? 'hot' : rsi >= 40 && rsi <= 65 ? 'vup' : '';
+  const rsiM = metricHtml('RSI(14)', rsi.toFixed(1), rsiCls, rsi > 70 ? '과매수 — 추격 금지' : rsi >= 40 && rsi <= 65 ? '적정 40~65' : '중립 구간');
+  const rvM = metricHtml('RVOL(20)', rv.toFixed(2) + 'x', rv >= 1.5 ? 'vup' : '', '20일평균 대비');
+  const frM = metricHtml(
+    '외인 보유율 5일',
+    (dfr > 0 ? '+' : '') + dfr.toFixed(2) + '%p',
+    dfr > 0 ? 'vup' : 'below',
+    dfr > 0 ? '외인 순매수 우위' : '외인 매도 우위'
+  );
+  const atrTxt = atr >= 10000 ? (atr / 10000).toFixed(1) + '만' : comma(atr) + '원';
+  const atrM = metricHtml('ATR(14)', atrTxt, atrP > 7 ? 'hot' : '', `변동성 ${atrP.toFixed(1)}%`);
+  const slopeM = metricHtml(
+    '60일선 기울기',
+    it.ma60_rising ? '상승' : '하락',
+    it.ma60_rising ? 'vup' : 'below',
+    '10거래일 전 대비'
+  );
+  return gapM + rsiM + rvM + frM + atrM + slopeM;
+}
+
+function buyBlockHtml(price: number, stop: number, budget: number, riskPct: number) {
+  const riskAmt = (budget * riskPct) / 100;
+  const riskPerShare = price - stop;
+  const budgetQty = price > 0 ? Math.floor(budget / price) : 0;
+  const riskQty = riskPerShare > 0 ? Math.floor(riskAmt / riskPerShare) : 0;
+  const recQty = Math.min(riskQty, budgetQty);
+  const invest = recQty * price;
+  const maxLoss = recQty * riskPerShare;
+  if (budget < price) {
+    return (
+      '<div class="st-buy-main"><span class="dim">예산보다 1주 가격이 높아 매수 불가</span></div>' +
+      `<div class="st-buy-sub">1주 ${comma(price)}원 — 예산 ${comma(budget)}원보다 ${comma(price - budget)}원 부족</div>`
+    );
+  }
+  if (recQty === 0) {
+    return (
+      '<div class="st-buy-main">추천 <b class="qty" data-f="shares">0주</b> <span class="dim">— 리스크 한도 내 진입 불가</span></div>' +
+      `<div class="st-buy-sub">손절 폭 ${comma(riskPerShare)}원/주 &gt; 허용 손실 ${comma(riskAmt)}원 (${riskPct}%) · 예산 기준 ${budgetQty}주</div>`
+    );
+  }
+  const budgetBinding = budgetQty <= riskQty;
+  return (
+    `<div class="st-buy-main">추천 <b class="qty" data-f="shares">${recQty}주</b> · 리스크 ${riskPct}% 기준 · 최대 손실 <b data-f="maxloss">${comma(maxLoss)}원</b></div>` +
+    `<div class="st-buy-sub">${budgetBinding ? `예산 기준 ${budgetQty}주가 더 보수적` : `예산 기준 ${budgetQty}주`} · 투입 <span data-f="invest">${comma(invest)}원</span> · 잔여 <span data-f="balance">${comma(budget - invest)}원</span> · 허용 손실 ${comma(riskAmt)}원</div>`
+  );
+}
+
+function riskPctLabel(riskPct: number) {
+  return (riskPct > 0 ? '−' : '+') + Math.abs(riskPct).toFixed(2) + '%';
+}
+
+function planBlockHtml(it: RadarItem, plan: Plan, mode: 'day' | 'swing') {
+  const rulePrefix = regimeOff ? '⚠ 약세 국면(신규 진입 보류 권고) · ' : '';
+  const cls = mode === 'day' ? 'mode-day-only' : 'mode-swing-only';
+  if (mode === 'day') {
+    const pt = plan.parts;
+    const partsTxt = `RVOL ${pt.rvol || 0} · 눌림 ${pt.pull || 0} · 유동성 ${pt.liq || 0} · 추세 ${pt.trend || 0} · RSI ${pt.rsi || 0} · 손절폭 ${pt.risk || 0}`;
+    return (
+      `<div class="st-plan ${cls}">` +
+      `<div class="stp-line"><span>손절 <b class="stop">${comma(plan.stop)}원</b> <span class="dim">(${esc(plan.stopSrc)})</span></span>` +
+      `<span>${riskPctLabel(plan.riskPct)} · R ${comma(plan.R)}원</span></div>` +
+      `<div class="stp-line"><span>1차 목표 <span class="tgt">${comma(plan.t1)}원</span> (+1.0R) · 2차 <span class="tgt">${comma(plan.t2)}원</span> (+1.5R)</span></div>` +
+      `<div class="stp-rule">${rulePrefix}보유 원칙: 당일 종가 청산 · 오버나이트 0 · 같은 날 손절·목표 동시 터치 시 손절 우선(보수). 목표는 참고(부분 청산 기준)</div>` +
+      `<div class="st-parts">Entry Quality Score <b>${plan.score}점</b> (${plan.grade}) = ${partsTxt}</div>` +
+      '</div>'
+    );
+  }
+  const pt = plan.parts;
+  const partsTxt = `추세 ${pt.trend || 0} · 60일선눌림 ${pt.pull || 0} · RSI ${pt.rsi || 0} · 수급(외인) ${pt.fr || 0} · RVOL ${pt.rvol || 0} · 손절폭 ${pt.risk || 0}`;
+  return (
+    `<div class="st-plan ${cls}">` +
+    `<div class="stp-line"><span>손절 <b class="stop">${comma(plan.stop)}원</b> <span class="dim">(1.5×ATR)</span></span>` +
+    `<span>${riskPctLabel(plan.riskPct)} · R ${comma(plan.R)}원</span></div>` +
+    `<div class="stp-line"><span>1차 목표 <span class="tgt">${comma(plan.t1)}원</span> (+1.5R · 50% 익절 → 본전 스탑)</span></div>` +
+    `<div class="stp-line"><span>2차 목표 <span class="tgt">${comma(plan.t2)}원</span> (+2.5R · 잔량 청산)</span></div>` +
+    `<div class="stp-rule">${rulePrefix}보유 원칙: 최대 10거래일 · 1차 도달 후 손절을 본전으로 · 손익비 1차 1.5R / 2차 2.5R · 같은 날 손절·목표 동시 터치 시 손절 우선(보수)</div>` +
+    `<div class="st-parts">Entry Quality Score <b>${plan.score}점</b> (${plan.grade}) = ${partsTxt}</div>` +
+    '</div>'
+  );
+}
+
+function shortCardHtml(entry: { e: Enriched; badge: string }) {
+  const e = entry.e;
+  const it = e.it;
   const name = esc(it.name);
   const code = esc(it.code);
-  const buy = buyCalc(it.price, DEFAULT_BUDGET);
-  const stop = stopInfo(it, entry.badge);
-  const pos = it.day_pos_pct;
-  const posText = pos == null ? '—' : `${pos.toFixed(1)}%`;
-  const posWidth = pos == null ? 0 : Math.max(0, Math.min(100, pos));
-  const posCls = pos == null ? 'mid' : pos <= 40 ? 'low' : pos >= 85 ? 'high' : 'mid';
-  const vr = it.vol_ratio;
-  const vrText = vr == null ? '—' : `${vr.toFixed(2)}배`;
-  const vrCls = vr != null && vr >= 1.2 ? ' hot' : '';
-  const stopHtml =
-    stop.kind === 'none'
-      ? entry.badge === 'reverse'
-        ? '<span class="dim">역추세(60일선 하단) — 손절선 참고 대상 아님</span>'
-        : '<span class="dim">예산 부족으로 매수 불가(0주) — 참고 손절선 없음</span>'
-      : stop.ref == null
-        ? '—'
-        : `${esc(stop.label)} <b>${comma(stop.ref)}원</b><span class="loss"> · 예상 손실률 ${lossText(stop.lossPct)}</span>`;
+  const badgeLabel = entry.badge === 'nobudget' ? DAY_LABEL.nobudget : DAY_LABEL[entry.badge as DayBadge];
   return (
-    `<article class="st-card" data-code="${code}" data-name="${name}" data-price="${it.price}" ` +
-    `data-base="${entry.base}" data-badge="${entry.badge}" data-gap="${it.gap_pct.toFixed(4)}" ` +
-    `data-daylow="${it.day_low == null ? '' : it.day_low}" data-ma60="${it.ma60}" ` +
-    `data-search="${name.toLowerCase()} ${code}">` +
+    `<article class="st-card" data-code="${code}" data-name="${name}" data-idx="${e.idx}" ` +
+    `data-price="${it.price}" data-gap="${it.gap_pct.toFixed(4)}" data-rvol20="${it.rvol20}" ` +
+    `data-day-cls="${e.dayCls}" data-sw-cls="${e.swCls}" data-day-score="${e.day.score}" data-sw-score="${e.swing.score}" ` +
+    `data-day-grade="${e.day.grade}" data-sw-grade="${e.swing.grade}" data-day-stop="${e.day.stop}" data-sw-stop="${e.swing.stop}" ` +
+    `data-badge="${entry.badge}">` +
     '  <div class="st-head">' +
     '    <div class="st-id">' +
     `      <h3 class="st-name">${name}<span class="s-code">${code}</span></h3>` +
     '    </div>' +
-    `    <span class="st-badge ${entry.badge}" data-badge-label>${SHORT_BADGE_LABEL[entry.badge]}</span>` +
+    '    <div class="st-badges">' +
+    `      <span class="g-badge ${e.day.grade}" data-f="grade">${e.day.grade} · ${e.day.score}점</span>` +
+    `      <span class="st-badge ${entry.badge}" data-f="badge">${badgeLabel}</span>` +
+    '    </div>' +
     '  </div>' +
     '  <div class="st-price-row">' +
     `    <div class="st-price">${comma(it.price)}<small>원</small></div>` +
     `    ${changeHtml(it.change, it.change_pct)}` +
     '  </div>' +
-    '  <div class="st-buy">' +
-    '    <div class="st-buy-grid">' +
-    `      <div><span>가능 주수</span><b class="shares-val${buy.shares === 0 ? ' zero' : ''}" data-f="shares">${buy.shares}주</b></div>` +
-    `      <div><span>실제 투입금</span><b data-f="invest">${comma(buy.invest)}원</b></div>` +
-    `      <div><span>잔액</span><b data-f="balance">${comma(buy.balance)}원</b></div>` +
-    '    </div>' +
-    '  </div>' +
-    '  <dl class="st-metrics">' +
-    `    <div><dt>이격도</dt><dd class="${retClass(it.gap_pct)}">${pctText(it.gap_pct)}</dd></div>` +
-    `    <div><dt>일중위치</dt><dd>${posText}<span class="st-bar" aria-hidden="true"><i class="${posCls}" style="width:${posWidth.toFixed(1)}%"></i></span></dd></div>` +
-    `    <div><dt>거래량 배수</dt><dd class="vr-val${vrCls}">${vrText}</dd></div>` +
-    '  </dl>' +
-    `  <p class="st-stop"><span class="st-stop-lab">참고 손절선</span><span class="st-stop-val" data-f="stop">${stopHtml}</span></p>` +
+    `  <div class="st-buy" data-f="buy">${buyBlockHtml(it.price, e.day.stop, DEFAULT_BUDGET, DEFAULT_RISK)}</div>` +
+    `  <div class="st-metrics mode-day-only">${dayMetricsHtml(it)}</div>` +
+    `  <div class="st-metrics mode-swing-only">${swingMetricsHtml(it)}</div>` +
+    planBlockHtml(it, e.day, 'day') +
+    planBlockHtml(it, e.swing, 'swing') +
     '</article>'
   );
 }
 
+function chipHtml(order: readonly string[], labels: Record<string, string>, countsMap: Record<string, number>) {
+  return order
+    .map(
+      (b) =>
+        `<span class="st-chip"><i class="dot ${b}" aria-hidden="true"></i>${labels[b]} <b data-count="${b}">${countsMap[b]}</b></span>`
+    )
+    .join('');
+}
+
+/* ── 시뮬레이션 검증 요약 (public/data/scanner-shortterm-sim.json) ── */
+const simByKey: Record<string, SimScenario> = Object.fromEntries(sim.scenarios.map((s) => [s.key, s]));
+const SIM_MODE: Record<'day' | 'swing', { label: string; base: string; scen: string[] }> = {
+  day: { label: '⚡ 당일 단타', base: 'S_Day', scen: ['S_Day', 'S_Day_R2'] },
+  swing: { label: '🌊 숏텀 스윙', base: 'S_Swing', scen: ['S_Swing', 'S_Swing_R2'] }
+};
+function cellTxt(c: SimCell | undefined) {
+  if (!c) return '–';
+  const expCls = (c.expR || 0) > 0 ? 'pos' : (c.expR || 0) < 0 ? 'neg' : 'v';
+  return (
+    `<span class="v">n=${c.n}</span> · 승률 <span class="v">${c.wr}%</span> · 기대R <span class="${expCls}">${simNum(c.expR)}</span>` +
+    ` · PF <span class="v">${c.pf == null ? '–' : c.pf}</span> · MDD <span class="v">${c.mdd}%</span> · <span class="${expCls}">${simNum(c.ret, 1)}%</span>`
+  );
+}
+function simVerdict(mode: 'day' | 'swing') {
+  const base = (simByKey[SIM_MODE[mode].base] || { cells: {} }).cells || {};
+  const isC = base.IS || ({} as SimCell);
+  const oosC = base.OOS || ({} as SimCell);
+  const allC = base.ALL || ({} as SimCell);
+  let verdict: string;
+  if ((isC.expR || 0) > 0 && (oosC.expR || 0) > 0) {
+    verdict = `IS·OOS 모두 기대R 양(+) — n=${isC.n}+${oosC.n}, 표본이 작아 추가 검증 필요.`;
+  } else if ((oosC.expR || 0) > 0) {
+    verdict = `OOS에서만 기대R 양(+)(${simNum(oosC.expR)}) — IS는 ${simNum(isC.expR)}R로 음(−)이라 우연 가능. 전체(ALL) ${simNum(allC.expR)}R.`;
+  } else {
+    verdict = 'IS·OOS 모두 기대R 음(−) — 이 표본에서 이 모드는 음의 기대값.';
+  }
+  if ((oosC.n || 0) < 15) verdict += ` OOS n=${oosC.n}(<15) 표본 부족·과최적화 경고.`;
+  return verdict;
+}
+function simSummaryHtml(mode: 'day' | 'swing') {
+  const meta = SIM_MODE[mode];
+  let html =
+    `<div class="st-sim-card mode-${mode}-only" data-sim-mode="${mode}">` +
+    `<div class="st-sim-h"><span class="t">${meta.label} 백테스트 검증</span>` +
+    `<span class="d">실제 일봉 ${sim.period.universe}종목 · ${simDate(sim.period.signal_from)}~${simDate(sim.period.bars_to)} · 비용 반영</span></div>`;
+  for (const key of meta.scen) {
+    const sc = simByKey[key];
+    if (!sc) continue;
+    const c = sc.cells || {};
+    html += `<div class="st-sim-block"><div class="st-sim-lab"><b>${esc(sc.label || key)}</b></div>`;
+    for (const tag of ['ALL', 'OOS', 'IS']) {
+      if (!c[tag]) continue;
+      html += `<div class="sim-row"><span class="tag">${tag}</span><span>${cellTxt(c[tag])}</span></div>`;
+    }
+    if (c.ALL_regime) html += `<div class="sim-row"><span class="tag">국면</span><span>국면 필터(ALL) ${cellTxt(c.ALL_regime)}</span></div>`;
+    html += '</div>';
+  }
+  html +=
+    `<div class="sim-verdict">${esc(simVerdict(mode))}<br>` +
+    `※ 99% 승률 없음 · 일봉 근사 한계 — 위 숫자는 실제 일봉 계산값 그대로이며 일봉 체결 한계·가정은 아래 전체 패널에 명시.</div>` +
+    '</div>';
+  return html;
+}
+
+function scenarioRowsHtml() {
+  const rows: string[] = [];
+  for (const sc of sim.scenarios) {
+    for (const k of ['IS', 'OOS', 'ALL', 'ALL_regime']) {
+      const c = (sc.cells || {})[k];
+      if (!c) continue;
+      const low = (c.n || 0) < 15;
+      const ci = c.ci && c.ci[0] != null ? `${c.ci[0]}~${c.ci[1]}` : '–';
+      const cls = (c.expR || 0) > 0 ? 'pos' : 'neg';
+      rows.push(
+        `<tr class="${low ? 'low' : ''}"><td>${k === 'IS' || k === 'ALL' ? esc(sc.label || sc.key) : ''}</td>` +
+          `<td>${k === 'ALL_regime' ? 'ALL+국면' : k}</td><td>${c.n}</td><td>${c.wr}%</td><td>${ci}</td>` +
+          `<td class="${cls}">${simNum(c.expR)}</td><td>${c.pf == null ? '–' : c.pf}</td><td>${c.mdd}%</td>` +
+          `<td class="${cls}">${simNum(c.ret, 1)}%</td></tr>`
+      );
+    }
+  }
+  return rows.join('');
+}
+
+function filterRowsHtml() {
+  const rows: string[] = [];
+  for (const f of sim.filters) {
+    const i = f.IS || ({} as SimFilter['IS']);
+    const o = f.OOS || ({} as SimFilter['OOS']);
+    const both = (i.expR || 0) > 0 && (o.expR || 0) > 0;
+    const cls = (o.expR || 0) > 0 ? 'pos' : 'neg';
+    rows.push(
+      `<tr${both ? ' class="both"' : ''}><td>${f.base === 'S_Day' ? '단타' : '스윙'}</td><td>${esc(f.name)}</td>` +
+        `<td>${i.n}</td><td>${i.wr}%</td><td class="${(i.expR || 0) > 0 ? 'pos' : 'neg'}">${simNum(i.expR)}</td>` +
+        `<td>${o.n}</td><td>${o.wr}%</td><td class="${cls}">${simNum(o.expR)}</td><td class="${cls}">${simNum(o.ret, 1)}%</td></tr>`
+    );
+  }
+  return rows.join('');
+}
+
+function gradeRowsHtml() {
+  const rows: string[] = [];
+  for (const base of ['S_Day', 'S_Swing']) {
+    const g = ((sim.grade_breakdown || {})[base] || {}).ALL || {};
+    for (const k of ['A', 'B', 'C']) {
+      const cell = g[k];
+      if (!cell) continue;
+      rows.push(
+        `<tr><td>${base === 'S_Day' ? '단타' : '스윙'}</td><td>${k}</td><td>${cell.n}</td><td>${cell.wr}%</td>` +
+          `<td class="${(cell.exp_r || 0) > 0 ? 'pos' : 'neg'}">${simNum(cell.exp_r)}</td><td>${comma(cell.pnl)}원</td></tr>`
+      );
+    }
+  }
+  return rows.join('');
+}
+
+function symListHtml(which: 'top3' | 'bottom3') {
+  return ['S_Day', 'S_Swing']
+    .map((key) => {
+      const c = ((simByKey[key] || { cells: {} }).cells || {}).ALL;
+      if (!c) return '';
+      const list = (c[which] || [])
+        .map((x) => `${esc(x.name)} ${comma(x.pnl)}원(${x.wr}%/${x.n}건)`)
+        .join(' · ');
+      return `<li><b>${key === 'S_Day' ? 'S-Day' : 'S-Swing'} ${which === 'top3' ? 'Top 3' : 'Bottom 3'}</b>: ${list}</li>`;
+    })
+    .join('');
+}
+
+const regimeGapText = `${regime.gap_pct < 0 ? '−' : '+'}${Math.abs(regime.gap_pct).toFixed(2)}%`;
 const nearItems = items.filter((it) => it.cat === 'near');
 const abovePctText = breadth.above_pct.toFixed(1);
 const aboveLine = `${counts.all}종목 중 ${breadth.above_count}종목 (${breadth.above_count}/${counts.all})`;
 const kGap = Math.abs(breadth.kospi200_gap_pct);
 const summarySub2 = `KOSPI 200 200일선 대비 ${breadth.kospi200_gap_pct < 0 ? '−' : '+'}${kGap.toFixed(2)}%`;
 
-const shortSummaryHtml = SHORT_BADGE_ORDER.map(
-  (b) =>
-    `<span class="st-chip"><i class="dot ${b}" aria-hidden="true"></i>${SHORT_BADGE_LABEL[b]} <b data-count="${b}">${shortCounts[b]}</b></span>`
-).join('');
+const defaultRiskAmt = Math.round((DEFAULT_BUDGET * DEFAULT_RISK) / 100);
+const riskLineHtml = `허용 리스크 <b>${DEFAULT_RISK}%</b> = 1회 최대 손실 <b>${comma(defaultRiskAmt)}원</b> · 추천 주수 = 리스크 기준과 예산 기준 중 보수적 값(Van Tharp 고정비율 리스크 사이징)`;
+
+const dayChipsHtml = chipHtml(DAY_ORDER, DAY_LABEL, defaultDayCounts);
+const swingChipsHtml = chipHtml(SW_ORDER, SW_LABEL, defaultSwingCounts);
 
 const pageTitle = `60일선 레이더 — ${data.as_of_label} 기준 | JoyLab`;
-const pageDescription = `공개 일봉 종가 기준으로 ${data.total}개 관찰 종목의 60일선 이격도와 1개월 수익률, 1.5 ATR 변동성 참고선을 한 화면에 정리했습니다. 단타·숏텀 탭에서는 예산 기준 매수 계산과 일중위치·거래량 배수를 함께 봅니다. 매일 장 마감 후 갱신합니다.`;
+const pageDescription = `공개 일봉 종가 기준으로 ${data.total}개 관찰 종목의 60일선 이격도와 1개월 수익률, 1.5 ATR 변동성 참고선을 한 화면에 정리했습니다. 단타·숏텀 탭에서는 ⚡ 당일 단타(0~1일)와 🌊 숏텀 스윙(2~10거래일) 모드별 분류·손절·목표가·리스크 기준 추천 주수와 일봉 백테스트 검증 요약을 함께 봅니다. 매일 장 마감 후 갱신합니다.`;
 ---
 
 <BaseLayout title={pageTitle} description={pageDescription} canonical="https://aijoylab.kr/briefing/radar" bodyClass="radar-page">
@@ -461,14 +930,27 @@ const pageDescription = `공개 일봉 종가 기준으로 ${data.total}개 관�
 
     </div>
 
-    <div class="view-panel" id="panelShort" role="tabpanel" aria-labelledby="viewTabShort" hidden>
+    <div class="view-panel" id="panelShort" role="tabpanel" aria-labelledby="viewTabShort" data-mode="day" hidden>
 
       <div class="notice" role="note">
         <b>안내</b>
         <p>{SHORT_DISCLAIMER}</p>
       </div>
 
-      <section class="st-budget-card" aria-label="단타 예산 설정">
+      <div class="st-modes" id="stModes" role="tablist" aria-label="단타·숏텀 모드">
+        <button type="button" class="st-mode on" id="stModeDay" role="tab" data-mode="day" aria-selected="true" aria-controls="stList" tabindex="0">⚡ 당일 단타<small>0~1일 · 당일 청산</small></button>
+        <button type="button" class="st-mode" id="stModeSwing" role="tab" data-mode="swing" aria-selected="false" aria-controls="stList" tabindex="-1">🌊 숏텀 스윙<small>2~10거래일 · 분할 익절</small></button>
+      </div>
+
+      <div class:list={['st-regime', regime.above ? 'ok' : 'off']} id="stRegime" role="status" aria-live="polite">
+        <span class="dot" aria-hidden="true"></span>
+        <span class="st-regime-body">
+          <b>{regime.label}</b> · {regime.name} {comma(regime.price)}원 vs MA60 {comma(regime.ma60)}원 ({regimeGapText})
+          <span class="sub">{regime.note}</span>
+        </span>
+      </div>
+
+      <section class="st-budget-card" aria-label="단타 예산·허용 리스크 설정">
         <div class="stb-row">
           <label class="stb-label" for="stBudget">단타 예산</label>
           <div class="stb-field">
@@ -483,14 +965,152 @@ const pageDescription = `공개 일봉 종가 기준으로 ${data.total}개 관�
           <button type="button" data-amount="2000000" aria-pressed="false">200만</button>
           <button type="button" data-amount="3000000" aria-pressed="false">300만</button>
         </div>
-        <p class="stb-help" id="stbHelp">입력한 예산은 이 브라우저(localStorage)에만 저장됩니다. · 기준: {data.as_of_label} 일봉 · 당일 저점/고점·거래량도 같은 거래일 기준</p>
+        <div class="stb-risk-row">
+          <span class="stb-label" id="stRiskLabel">허용 리스크</span>
+          <div class="stb-risk" id="stRisk" role="group" aria-labelledby="stRiskLabel">
+            <button type="button" data-risk="1" aria-pressed="false">1%</button>
+            <button type="button" data-risk="2" class="on" aria-pressed="true">2%</button>
+            <button type="button" data-risk="3" aria-pressed="false">3%</button>
+          </div>
+        </div>
+        <div class="st-risk-line" id="stRiskLine" set:html={riskLineHtml}></div>
+        <p class="stb-help" id="stbHelp">입력한 예산·리스크는 이 브라우저(localStorage)에만 저장됩니다. · 기준: {data.as_of_label} 완료 일봉 · 당일 저점/고점·거래량·RSI(14)·RVOL(20)·외인 5일 변화도 같은 거래일 기준(장중 시간보정 없음)</p>
       </section>
 
-      <div class="st-summary" id="stSummary" aria-label="단타 분류 요약" set:html={shortSummaryHtml}></div>
+      <div class="st-summary" id="stSummary" aria-label="단타·숏텀 분류 요약">
+        <div class="st-chips mode-day-only" set:html={dayChipsHtml}></div>
+        <div class="st-chips mode-swing-only" set:html={swingChipsHtml}></div>
+      </div>
 
       <div class="st-list" id="stList" aria-label={`단타·숏텀 관찰 ${counts.all}종목`}>
-        {shortEntries.map((entry) => <Fragment set:html={shortCardHtml(entry)} />)}
+        {defaultDayEntries.map((entry) => <Fragment set:html={shortCardHtml(entry)} />)}
       </div>
+
+      <div class="st-sim-wrap" aria-label="시뮬레이션 검증 요약">
+        <Fragment set:html={simSummaryHtml('day')} />
+        <Fragment set:html={simSummaryHtml('swing')} />
+      </div>
+
+      <section class="guide st-guide mode-day-only" aria-label="당일 단타 분류 기준과 지표 정의">
+        <div class="guide-grid">
+          <div>
+            <h3>⚡ 당일 단타 분류 배지</h3>
+            <div class="legend">
+              <div class="lg"><span class="st-badge nobudget">🚫 예산부족</span><span>예산 &lt; 현재가 — 0주, 매수 불가</span></div>
+              <div class="lg"><span class="st-badge day_buy">🔥 단타 후보</span><span>RVOL(20) ≥ 1.5배 &amp; 일중위치 ≤ 40% &amp; 현재가 ≤ HLC3 근사 — 거래량 폭발 + 장중 눌림</span></div>
+              <div class="lg"><span class="st-badge day_chase">⚠️ 추격주의</span><span>일중위치 ≥ 80% 또는 당일 등락 ≥ +7% — 장중 고점 추격 금지</span></div>
+              <div class="lg"><span class="st-badge day_rev">📉 약세 제외</span><span>이격도 &lt; 0% — 60일선 하단(역추세)</span></div>
+              <div class="lg"><span class="st-badge day_wait">⏳ 거래량 대기</span><span>일중위치 ≤ 40% 이나 RVOL(20) &lt; 1.5 — 눌림은 있으나 거래량 미달</span></div>
+              <div class="lg"><span class="st-badge day_watch">👀 관망</span><span>그 외 60일선 위 일반 구간</span></div>
+            </div>
+            <p class="st-guide-note">배지 우선순위 — 예산부족 → 단타 후보 → 추격주의 → 약세 제외 → 거래량 대기 → 관망 (먼저 일치하는 규칙 적용) · 정렬도 같은 순서, 같은 배지 안에서는 점수 높은순</p>
+          </div>
+          <div>
+            <h3>당일 단타(0~1일) 전용 규칙</h3>
+            <ul class="defs">
+              <li><b>손절</b> — min(당일 저점, 현재가 − 0.8×ATR14)</li>
+              <li><b>목표</b> — 1차 +1.0R / 2차 +1.5R (참고, 부분 청산 기준)</li>
+              <li><b>보유 원칙</b> — 당일 종가 청산 · 오버나이트 0 · 같은 날 손절·목표 동시 터치 시 손절 우선(보수)</li>
+              <li><b>Entry Quality Score(100)</b> — RVOL 25 · 장중 눌림 25 · 거래대금 유동성 15 · 60일선 추세 10 · RSI 10 · 손절폭 15</li>
+              <li><b>등급</b> — A = 75점↑ &amp; RVOL ≥ 1.5 / B = 55점↑ &amp; RVOL ≥ 1.2 / C = 그 외</li>
+              <li><b>RVOL(20)</b> — 당일 거래량 ÷ 직전 20거래일 평균 거래량(공개 데이터는 완료 일봉 기준이라 장중 시간보정 없음)</li>
+              <li><b>HLC3</b> — (당일 고가 + 저가 + 종가) ÷ 3 — 장중 VWAP 근사</li>
+              <li><b>일중위치</b> — (종가 − 당일 저점) ÷ (당일 고점 − 당일 저점) × 100</li>
+              <li><b>추천 주수</b> — min(예산 주수, 리스크 주수) · 리스크 주수 = 예산 × 허용 리스크% ÷ (현재가 − 손절가)</li>
+            </ul>
+          </div>
+        </div>
+        <p class="disclaimer-text"><b>투자 유의</b>{SHORT_DISCLAIMER}</p>
+      </section>
+
+      <section class="guide st-guide mode-swing-only" aria-label="숏텀 스윙 분류 기준과 지표 정의">
+        <div class="guide-grid">
+          <div>
+            <h3>🌊 숏텀 스윙 분류 배지</h3>
+            <div class="legend">
+              <div class="lg"><span class="st-badge nobudget">🚫 예산부족</span><span>예산 &lt; 현재가 — 0주, 매수 불가</span></div>
+              <div class="lg"><span class="st-badge sw_pull">🌊 60일선 눌림</span><span>이격도 0~3.5% &amp; RSI(14) 40~65 &amp; 60일선 위 — 추세 유지 중 60일선 눌림·회복</span></div>
+              <div class="lg"><span class="st-badge sw_trend">✅ 추세 유지</span><span>60일선 위(이격 3.5% 초과) — 추세는 살아 있으나 눌림 조건 미충족</span></div>
+              <div class="lg"><span class="st-badge sw_hot">⚠️ 과열·이격</span><span>이격도 &gt; 7% 또는 RSI &gt; 70 — 추격 금지</span></div>
+              <div class="lg"><span class="st-badge sw_rev">📉 60일선 하단</span><span>이격도 &lt; 0% — 역추세</span></div>
+              <div class="lg"><span class="st-badge sw_watch">👀 관망</span><span>그 외</span></div>
+            </div>
+            <p class="st-guide-note">배지 우선순위 — 예산부족 → 60일선 하단 → 과열·이격 → 60일선 눌림 → 추세 유지 → 관망 (먼저 일치하는 규칙 적용) · 정렬은 60일선 눌림 → 추세 유지 → 관망 → 과열·이격 → 60일선 하단 → 예산부족 순, 같은 배지 안에서는 점수 높은순</p>
+          </div>
+          <div>
+            <h3>숏텀 스윙(2~10거래일) 전용 규칙</h3>
+            <ul class="defs">
+              <li><b>손절</b> — 현재가 − 1.5×ATR14</li>
+              <li><b>목표</b> — 1차 +1.5R(50% 익절 → 손절을 본전으로) / 2차 +2.5R(잔량 청산)</li>
+              <li><b>보유 원칙</b> — 최대 10거래일 · 1차 도달 후 손절을 본전으로 · 같은 날 손절·목표 동시 터치 시 손절 우선(보수)</li>
+              <li><b>Entry Quality Score(100)</b> — 60일선 추세 25(위 15 + 상승 10) · 60일선 눌림 25 · RSI 적정 15 · 수급(외인 보유율 5일 변화) 15 · RVOL 10 · 손절폭 10</li>
+              <li><b>등급</b> — A = 70점↑ &amp; 60일선 위 &amp; RSI 40~65 &amp; 이격 0~3.5% / B = 50점↑ &amp; 60일선 위 / C = 그 외</li>
+              <li><b>외인 보유율 5일 변화</b> — 최근 외인 보유율 − 5거래일 전 보유율(%p)</li>
+              <li><b>60일선 기울기</b> — 2026-12-18 60일선 &gt; 10거래일 전 60일선이면 상승</li>
+              <li><b>추천 주수</b> — min(예산 주수, 리스크 주수) · 리스크 주수 = 예산 × 허용 리스크% ÷ (현재가 − 손절가)</li>
+            </ul>
+          </div>
+        </div>
+        <p class="st-guide-note">모드별 점수·손절·목표·등급이 완전히 다릅니다. 단타는 거래량·장중 눌림이 핵심, 스윙은 60일선 추세·RSI 적정·수급이 핵심입니다.</p>
+        <p class="disclaimer-text"><b>투자 유의</b>{SHORT_DISCLAIMER}</p>
+      </section>
+
+      <details class="st-sim-details" id="stSimPanel">
+        <summary>시뮬레이션 검증 전체 — 실제 일봉 백테스트 (IS/OOS · 필터 실험 · 한계)</summary>
+        <div class="st-sim-body">
+          <ul class="sim-ul">
+            <li><b>데이터</b>: 네이버 금융 일봉 {sim.period.universe}종목 · 완료봉 {simDate(sim.period.bars_from)}~{simDate(sim.period.bars_to)} · 오늘({simDate(sim.period.excluded_partial_bar)}) 장중봉 제외 · 신호 가능 {simDate(sim.period.signal_from)}~ (워밍업 70거래일 후)</li>
+            <li><b>분할</b>: IS {simDate(sim.split.IS.from)}~{simDate(sim.split.IS.to)} ({sim.split.IS.days}거래일, KODEX200&gt;MA60 {sim.split.regime_days.IS.bench_above_ma60}일) / OOS {simDate(sim.split.OOS.from)}~{simDate(sim.split.OOS.to)} ({sim.split.OOS.days}거래일, {sim.split.regime_days.OOS.bench_above_ma60}일) — OOS는 사실상 약세장 구간</li>
+            <li><b>비용</b>: 개별주 왕복 {sim.costs.stock_roundtrip_pct}% · ETF 왕복 {sim.costs.etf_roundtrip_pct}% — {esc(sim.costs.detail)}</li>
+            <li><b>체결 가정</b>: {esc(sim.costs.entry)} · {esc(sim.costs.same_day)} · {esc(sim.costs.positions)} · 시작 {comma(sim.costs.start_equity)}원 · 리스크 사이징 {sim.costs.risk_pct}%(1회 최대 손실 {comma(Math.round((sim.costs.start_equity * (sim.costs.risk_pct || 2)) / 100))}원)</li>
+          </ul>
+
+          <div class="sim-h">시나리오별 성과 (IS / OOS / ALL / 국면 필터)</div>
+          <div class="sim-table-wrap">
+            <table class="sim-tbl">
+              <thead><tr><th>시나리오</th><th>구간</th><th>n</th><th>승률</th><th>95%CI</th><th>기대R</th><th>PF</th><th>MDD</th><th>수익률</th></tr></thead>
+              <tbody set:html={scenarioRowsHtml()}></tbody>
+            </table>
+          </div>
+          <p class="st-note">회색 줄 = n&lt;15 표본 부족(과최적화 경고). 기대R = 거래당 평균 R배수(손절폭=1R), PF = Profit Factor, MDD = 일별 평가자산 기준 최대낙폭, 수익률 = 120만 원 시작 누적. 국면 필터 = KODEX 200(069500) 종가 &gt; MA60인 날만 신규 진입.</p>
+
+          <div class="sim-h">필터 실험 — IS에서 고르고 OOS로 검증</div>
+          <div class="sim-table-wrap">
+            <table class="sim-tbl">
+              <thead><tr><th>모드</th><th>필터</th><th>IS n</th><th>IS 승률</th><th>IS 기대R</th><th>OOS n</th><th>OOS 승률</th><th>OOS 기대R</th><th>OOS 수익률</th></tr></thead>
+              <tbody set:html={filterRowsHtml()}></tbody>
+            </table>
+          </div>
+          <p class="st-note">초록 테두리 = IS·OOS 모두 양(+)인 필터. 이번 표본에서는 없었습니다.</p>
+
+          <div class="sim-h">Entry Quality Score 등급별 성과 (ALL)</div>
+          <div class="sim-table-wrap">
+            <table class="sim-tbl">
+              <thead><tr><th>모드</th><th>등급</th><th>n</th><th>승률</th><th>기대R</th><th>손익(원)</th></tr></thead>
+              <tbody set:html={gradeRowsHtml()}></tbody>
+            </table>
+          </div>
+
+          <div class="sim-h">종목별 성과 (ALL)</div>
+          <ul class="sim-ul" set:html={symListHtml('top3')}></ul>
+          <ul class="sim-ul" set:html={symListHtml('bottom3')}></ul>
+
+          <div class="sim-h">핵심 발견</div>
+          <ul class="sim-ul">
+            {sim.findings.map((x) => <li set:html={esc(x)}></li>)}
+          </ul>
+
+          <div class="sim-h">일봉 백테스트의 한계</div>
+          <ul class="sim-ul">
+            {sim.limits.map((x) => <li set:html={esc(x)}></li>)}
+          </ul>
+
+          {sim.sample_warnings.low_sample.length > 0 && (
+            <div class="sim-warn">⚠ 표본 부족(n&lt;{sim.sample_warnings.min_n_recommended}): {esc(sim.sample_warnings.low_sample.join(', '))} — {esc(sim.sample_warnings.note)}</div>
+          )}
+          <p class="st-note">※ 참고용 데이터이며 자동 주문·투자 권유가 아닙니다. 현실 시장에서 99% 승률은 존재하지 않습니다.</p>
+        </div>
+      </details>
 
       <section class="cta" aria-label="업데이트 안내">
         <div>
@@ -502,34 +1122,6 @@ const pageDescription = `공개 일봉 종가 기준으로 ${data.total}개 관�
           <a class="btn primary" href="https://www.youtube.com/@JoyLabResearchKR" target="_blank" rel="noopener">JoyLab 유튜브 보기</a>
           <a class="btn ghost" href="/briefing">일일 시황 브리핑 보기</a>
         </div>
-      </section>
-
-      <section class="guide" aria-label="단타·숏텀 분류 기준과 지표 정의">
-        <div class="guide-grid">
-          <div>
-            <h3>단타 분류 배지</h3>
-            <div class="legend">
-              <div class="lg"><span class="st-badge nobudget">예산부족</span><span>예산이 현재가보다 작아 0주(매수 불가)</span></div>
-              <div class="lg"><span class="st-badge pullback">눌림단타</span><span>60일선 위 · 거래량 1.2배 이상 · 일중위치 40% 이하</span></div>
-              <div class="lg"><span class="st-badge swing">안정스윙</span><span>60일선 위, 이격도 0~3% 구간</span></div>
-              <div class="lg"><span class="st-badge watch">관망</span><span>그 외 60일선 위 일반 구간</span></div>
-              <div class="lg"><span class="st-badge chase">추격주의</span><span>일중위치 85% 이상 또는 이격도 +6% 이상</span></div>
-              <div class="lg"><span class="st-badge reverse">역추세</span><span>60일선 아래(이격도 0% 미만)</span></div>
-            </div>
-          </div>
-          <div>
-            <h3>지표 정의</h3>
-            <ul class="defs">
-              <li><b>이격도</b> — (현재가 − 60일선) ÷ 60일선 × 100</li>
-              <li><b>일중위치</b> — (현재가 − 당일 저점) ÷ (당일 고점 − 당일 저점) × 100 (0~100%)</li>
-              <li><b>거래량 배수</b> — 당일 거래량 ÷ 직전 5거래일 평균 거래량</li>
-              <li><b>매수 계산</b> — 가능 주수 = 예산 ÷ 현재가(정수), 실제 투입금 = 가능 주수 × 현재가, 잔액 = 예산 − 투입금</li>
-              <li><b>참고 손절선</b> — 눌림단타·추격주의는 당일 저점, 안정스윙·관망은 60일선 기준 가격과 현재가 대비 예상 손실률 (역추세·예산부족은 참고 손절선 미제공)</li>
-              <li><b>배지 우선순위</b> — 예산부족 → 눌림단타 → 안정스윙 → 추격주의 → 역추세 → 관망 순으로 먼저 일치하는 규칙 적용</li>
-            </ul>
-          </div>
-        </div>
-        <p class="disclaimer-text"><b>투자 유의</b>{SHORT_DISCLAIMER}</p>
       </section>
 
     </div>
@@ -643,16 +1235,45 @@ const pageDescription = `공개 일봉 종가 기준으로 ${data.total}개 관�
 <script is:inline>
 (function(){
   'use strict';
-  var STORAGE_KEY = 'joylab-radar-shortterm-budget-v1';
+  var STORAGE_BUDGET = 'joylab-radar-shortterm-budget-v1';
+  var STORAGE_RISK = 'joylab-radar-shortterm-risk-v1';
+  var STORAGE_MODE = 'joylab-radar-shortterm-mode-v1';
   var DEFAULT_BUDGET = 1200000;
-  var LABEL = { pullback: '눌림단타', swing: '안정스윙', watch: '관망', chase: '추격주의', reverse: '역추세', nobudget: '예산부족' };
-  var ORDER = ['pullback', 'swing', 'watch', 'chase', 'reverse', 'nobudget'];
+  var DEFAULT_RISK = 2;
+  var LABEL = {
+    day_buy: '🔥 단타 후보', day_wait: '⏳ 거래량 대기', day_watch: '👀 관망',
+    day_chase: '⚠️ 추격주의', day_rev: '📉 약세 제외', nobudget: '🚫 예산부족',
+    sw_pull: '🌊 60일선 눌림', sw_trend: '✅ 추세 유지', sw_watch: '👀 관망',
+    sw_hot: '⚠️ 과열·이격', sw_rev: '📉 60일선 하단'
+  };
+  var DAY_ORDER = ['day_buy', 'day_wait', 'day_watch', 'day_chase', 'day_rev', 'nobudget'];
+  var SW_ORDER = ['sw_pull', 'sw_trend', 'sw_watch', 'sw_hot', 'sw_rev', 'nobudget'];
 
-  /* ── 상단 뷰 탭 (60일선 레이더 ↔ 단타·숏텀) ── */
+  /* ── 상단 뷰 탭 (60일선 레이더 ↔ 단타·숏텀) + 모드 해시 ── */
   var viewTabs = Array.prototype.slice.call(document.querySelectorAll('.view-tab'));
+  var modeTabs = Array.prototype.slice.call(document.querySelectorAll('.st-mode'));
   var panels = { ma60: document.getElementById('panelMa60'), short: document.getElementById('panelShort') };
-  function setView(view, writeHash){
+  var modeState = { view: 'ma60', mode: 'day' };
+
+  function hashFor(){
+    if (modeState.view !== 'short') return '#ma60';
+    return modeState.mode === 'swing' ? '#shortterm-swing' : '#shortterm-day';
+  }
+  function writeHash(){
+    try { history.replaceState(null, '', hashFor()); } catch (e) {}
+  }
+  function paintModeTabs(){
+    modeTabs.forEach(function(t){
+      var on = t.dataset.mode === modeState.mode;
+      t.classList.toggle('on', on);
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+    });
+    if (panels.short) panels.short.dataset.mode = modeState.mode;
+  }
+  function setView(view, write){
     if (!panels[view]) view = 'ma60';
+    modeState.view = view;
     viewTabs.forEach(function(t){
       var on = t.dataset.view === view;
       t.classList.toggle('on', on);
@@ -662,9 +1283,14 @@ const pageDescription = `공개 일봉 종가 기준으로 ${data.total}개 관�
     Object.keys(panels).forEach(function(k){
       if (panels[k]) panels[k].hidden = (k !== view);
     });
-    if (writeHash) {
-      try { history.replaceState(null, '', view === 'short' ? '#shortterm' : '#ma60'); } catch (e) {}
-    }
+    if (write) writeHash();
+  }
+  function setMode(mode, write){
+    modeState.mode = (mode === 'swing') ? 'swing' : 'day';
+    try { window.localStorage.setItem(STORAGE_MODE, modeState.mode); } catch (e) {}
+    paintModeTabs();
+    render();
+    if (write) writeHash();
   }
   viewTabs.forEach(function(t, i){
     t.addEventListener('click', function(){ setView(t.dataset.view, true); });
@@ -680,18 +1306,32 @@ const pageDescription = `공개 일봉 종가 기준으로 ${data.total}개 관�
       setView(viewTabs[next].dataset.view, true);
     });
   });
-  if (location.hash === '#shortterm') setView('short', false);
+  modeTabs.forEach(function(t, i){
+    t.addEventListener('click', function(){ setMode(t.dataset.mode, true); });
+    t.addEventListener('keydown', function(e){
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'Home' && e.key !== 'End') return;
+      e.preventDefault();
+      var next = i;
+      if (e.key === 'ArrowRight') next = (i + 1) % modeTabs.length;
+      else if (e.key === 'ArrowLeft') next = (i - 1 + modeTabs.length) % modeTabs.length;
+      else if (e.key === 'Home') next = 0;
+      else next = modeTabs.length - 1;
+      modeTabs[next].focus();
+      setMode(modeTabs[next].dataset.mode, true);
+    });
+  });
 
-  /* ── 단타·숏텀 예산 입력기 + 카드 계산 ── */
+  /* ── 단타·숏텀 예산·리스크·모드 상태 ── */
   var list = document.getElementById('stList');
-  if (!list) return;
+  if (!list) {
+    setView('ma60', false);
+    return;
+  }
   var cards = Array.prototype.slice.call(list.querySelectorAll('.st-card'));
   var input = document.getElementById('stBudget');
   var quickBtns = Array.prototype.slice.call(document.querySelectorAll('.stb-quick button'));
-  var countEls = {};
-  Array.prototype.forEach.call(document.querySelectorAll('[data-count]'), function(el){
-    countEls[el.dataset.count] = el;
-  });
+  var riskBtns = Array.prototype.slice.call(document.querySelectorAll('#stRisk button'));
+  var riskLine = document.getElementById('stRiskLine');
 
   function digits(str){ return String(str == null ? '' : str).replace(/[^0-9]/g, ''); }
   function parseBudget(str){
@@ -703,7 +1343,7 @@ const pageDescription = `공개 일봉 종가 기준으로 ${data.total}개 관�
   function fmt(n){ return Math.round(n).toLocaleString('en-US'); }
   function loadBudget(){
     try {
-      var saved = window.localStorage.getItem(STORAGE_KEY);
+      var saved = window.localStorage.getItem(STORAGE_BUDGET);
       if (saved != null) {
         var n = parseBudget(saved);
         if (n > 0) return n;
@@ -712,70 +1352,127 @@ const pageDescription = `공개 일봉 종가 기준으로 ${data.total}개 관�
     return DEFAULT_BUDGET;
   }
   function saveBudget(n){
-    try { window.localStorage.setItem(STORAGE_KEY, String(n)); } catch (e) {}
+    try { window.localStorage.setItem(STORAGE_BUDGET, String(n)); } catch (e) {}
+  }
+  function loadRisk(){
+    try {
+      var r = parseInt(window.localStorage.getItem(STORAGE_RISK), 10);
+      if (r === 1 || r === 2 || r === 3) return r;
+    } catch (e) {}
+    return DEFAULT_RISK;
+  }
+  function saveRisk(r){
+    try { window.localStorage.setItem(STORAGE_RISK, String(r)); } catch (e) {}
+  }
+  function loadMode(){
+    try {
+      var m = window.localStorage.getItem(STORAGE_MODE);
+      if (m === 'swing' || m === 'day') return m;
+    } catch (e) {}
+    return 'day';
   }
 
-  var state = { budget: loadBudget() };
+  var state = { budget: loadBudget(), risk: loadRisk() };
 
-  function stopHtmlFor(b, card){
+  function buyHtmlFor(card, mode, budget, riskPct){
     var price = parseFloat(card.dataset.price);
-    var ref = null, label = '';
-    if (b === 'pullback' || b === 'chase') { ref = parseFloat(card.dataset.daylow); label = '당일 저점'; }
-    else if (b === 'swing' || b === 'watch') { ref = parseFloat(card.dataset.ma60); label = '60일선'; }
-    else if (b === 'reverse') return '<span class="dim">역추세(60일선 하단) — 손절선 참고 대상 아님</span>';
-    else return '<span class="dim">예산 부족으로 매수 불가(0주) — 참고 손절선 없음</span>';
-    if (!isFinite(ref) || !ref || !price) return '—';
-    var loss = (ref - price) / price * 100;
-    var sign = loss > 0 ? '+' : loss < 0 ? '−' : '';
-    var lossStr = loss === 0 ? '0.00%' : sign + Math.abs(loss).toFixed(2) + '%';
-    return label + ' <b>' + fmt(ref) + '원</b><span class="loss"> · 예상 손실률 ' + lossStr + '</span>';
+    var stop = parseFloat(mode === 'day' ? card.dataset.dayStop : card.dataset.swStop);
+    if (!isFinite(price) || !isFinite(stop)) return '';
+    var riskAmt = budget * riskPct / 100;
+    var riskPerShare = price - stop;
+    var budgetQty = price > 0 ? Math.floor(budget / price) : 0;
+    var riskQty = riskPerShare > 0 ? Math.floor(riskAmt / riskPerShare) : 0;
+    var recQty = Math.min(riskQty, budgetQty);
+    if (budget < price) {
+      return '<div class="st-buy-main"><span class="dim">예산보다 1주 가격이 높아 매수 불가</span></div>' +
+        '<div class="st-buy-sub">1주 ' + fmt(price) + '원 — 예산 ' + fmt(budget) + '원보다 ' + fmt(price - budget) + '원 부족</div>';
+    }
+    if (recQty === 0) {
+      return '<div class="st-buy-main">추천 <b class="qty" data-f="shares">0주</b> <span class="dim">— 리스크 한도 내 진입 불가</span></div>' +
+        '<div class="st-buy-sub">손절 폭 ' + fmt(riskPerShare) + '원/주 &gt; 허용 손실 ' + fmt(riskAmt) + '원 (' + riskPct + '%) · 예산 기준 ' + budgetQty + '주</div>';
+    }
+    var invest = recQty * price;
+    var maxLoss = recQty * riskPerShare;
+    var budgetBinding = budgetQty <= riskQty;
+    return '<div class="st-buy-main">추천 <b class="qty" data-f="shares">' + recQty + '주</b> · 리스크 ' + riskPct + '% 기준 · 최대 손실 <b data-f="maxloss">' + fmt(maxLoss) + '원</b></div>' +
+      '<div class="st-buy-sub">' + (budgetBinding ? '예산 기준 ' + budgetQty + '주가 더 보수적' : '예산 기준 ' + budgetQty + '주') +
+      ' · 투입 <span data-f="invest">' + fmt(invest) + '원</span> · 잔여 <span data-f="balance">' + fmt(budget - invest) + '원</span> · 허용 손실 ' + fmt(riskAmt) + '원</div>';
   }
 
   function render(){
+    var mode = modeState.mode;
     var budget = state.budget;
-    var counts = { pullback: 0, swing: 0, watch: 0, chase: 0, reverse: 0, nobudget: 0 };
+    var riskPct = state.risk;
+    var order = mode === 'day' ? DAY_ORDER : SW_ORDER;
+    var counts = {};
+    order.forEach(function(k){ counts[k] = 0; });
+    var riskAmt = Math.round(budget * riskPct / 100);
+
     cards.forEach(function(card){
       var price = parseFloat(card.dataset.price);
-      var base = card.dataset.base;
+      var base = mode === 'day' ? card.dataset.dayCls : card.dataset.swCls;
       var b = budget < price ? 'nobudget' : base;
       counts[b] = (counts[b] || 0) + 1;
       card.dataset.badge = b;
-      var badgeEl = card.querySelector('[data-badge-label]');
+
+      var badgeEl = card.querySelector('[data-f="badge"]');
       if (badgeEl) {
         badgeEl.className = 'st-badge ' + b;
-        badgeEl.textContent = LABEL[b];
+        badgeEl.textContent = LABEL[b] || b;
       }
-      var shares = price > 0 ? Math.floor(budget / price) : 0;
-      var invest = shares * price;
-      var balance = budget - invest;
-      var sharesEl = card.querySelector('[data-f="shares"]');
-      var investEl = card.querySelector('[data-f="invest"]');
-      var balanceEl = card.querySelector('[data-f="balance"]');
-      if (sharesEl) { sharesEl.textContent = shares + '주'; sharesEl.classList.toggle('zero', shares === 0); }
-      if (investEl) investEl.textContent = fmt(invest) + '원';
-      if (balanceEl) balanceEl.textContent = fmt(balance) + '원';
-      var stopEl = card.querySelector('[data-f="stop"]');
-      if (stopEl) stopEl.innerHTML = stopHtmlFor(b, card);
+      var gradeEl = card.querySelector('[data-f="grade"]');
+      if (gradeEl) {
+        var g = mode === 'day' ? card.dataset.dayGrade : card.dataset.swGrade;
+        var sc = mode === 'day' ? card.dataset.dayScore : card.dataset.swScore;
+        gradeEl.className = 'g-badge ' + g;
+        gradeEl.textContent = g + ' · ' + sc + '점';
+      }
+      var buyEl = card.querySelector('[data-f="buy"]');
+      if (buyEl) buyEl.innerHTML = buyHtmlFor(card, mode, budget, riskPct);
     });
-    ORDER.forEach(function(b){
-      if (countEls[b]) countEls[b].textContent = String(counts[b]);
+
+    Array.prototype.forEach.call(document.querySelectorAll('[data-count]'), function(el){
+      var k = el.dataset.count;
+      if (counts[k] !== undefined) el.textContent = String(counts[k]);
     });
+
     cards.slice().sort(function(a, b){
-      var d = ORDER.indexOf(a.dataset.badge) - ORDER.indexOf(b.dataset.badge);
+      var d = order.indexOf(a.dataset.badge) - order.indexOf(b.dataset.badge);
       if (d !== 0) return d;
-      return parseFloat(b.dataset.gap) - parseFloat(a.dataset.gap);
+      var sa = parseFloat(mode === 'day' ? a.dataset.dayScore : a.dataset.swScore);
+      var sb = parseFloat(mode === 'day' ? b.dataset.dayScore : b.dataset.swScore);
+      if (sb !== sa) return sb - sa;
+      var d2 = parseFloat(b.dataset.rvol20) - parseFloat(a.dataset.rvol20);
+      if (d2 !== 0) return d2;
+      return parseInt(a.dataset.idx, 10) - parseInt(b.dataset.idx, 10);
     }).forEach(function(card){ list.appendChild(card); });
+
     quickBtns.forEach(function(btn){
       var on = parseInt(btn.dataset.amount, 10) === budget;
       btn.classList.toggle('on', on);
       btn.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
+    riskBtns.forEach(function(btn){
+      var on = parseInt(btn.dataset.risk, 10) === riskPct;
+      btn.classList.toggle('on', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    if (riskLine) {
+      riskLine.innerHTML = '허용 리스크 <b>' + riskPct + '%</b> = 1회 최대 손실 <b>' + fmt(riskAmt) + '원</b>' +
+        ' · 추천 주수 = 리스크 기준과 예산 기준 중 보수적 값(Van Tharp 고정비율 리스크 사이징)';
+    }
   }
 
   function setBudget(n, opts){
     state.budget = Math.max(0, Math.round(n));
     if (input && !(opts && opts.skipInput)) input.value = fmt(state.budget);
     if (state.budget > 0) saveBudget(state.budget);
+    render();
+  }
+  function setRisk(r){
+    if (r !== 1 && r !== 2 && r !== 3) r = DEFAULT_RISK;
+    state.risk = r;
+    saveRisk(r);
     render();
   }
 
@@ -807,7 +1504,31 @@ const pageDescription = `공개 일봉 종가 기준으로 ${data.total}개 관�
       setBudget(parseInt(btn.dataset.amount, 10) || DEFAULT_BUDGET);
     });
   });
+  riskBtns.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      setRisk(parseInt(btn.dataset.risk, 10));
+    });
+  });
 
+  /* ── 초기 상태: 해시 우선(#shortterm-swing / #shortterm-day / #shortterm / #ma60) ── */
+  function applyHash(){
+    var h = location.hash;
+    if (h === '#shortterm-swing') {
+      modeState.mode = 'swing';
+      paintModeTabs();
+      setView('short', false);
+    } else if (h === '#shortterm' || h === '#shortterm-day') {
+      modeState.mode = 'day';
+      paintModeTabs();
+      setView('short', false);
+    } else {
+      modeState.mode = loadMode();
+      paintModeTabs();
+      setView('ma60', false);
+    }
+  }
+  window.addEventListener('hashchange', applyHash);
+  applyHash();
   render();
 })();
 </script>
