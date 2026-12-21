@@ -128,7 +128,6 @@ trust:
 
 ## 아틀라스 실증이 보여준 것과 아직 보여주지 못한 것
 
-<figure><img src="/images/research/hyundai-robotics-physical-ai-2027-02-sequencing.webp" alt="훈련실에서 자동차 부품을 선별해 운반 카트에 놓는 일반 휴머노이드 로봇" width="1600" height="900" loading="lazy" style="max-width:100%;height:auto"><figcaption>AI 생성 콘셉트 이미지 · 실제 특정 시설이나 제품 사진 아님</figcaption></figure>
 
 
 현대차그룹의 [공식 공개 영상](https://www.hyundaimotorgroup.com/ko/tv/atlas-robot-hmgma-end-to-end-task-evolution)은 아틀라스가 제조실행시스템(MES) 지시에 따라 부품을 골라 배치하고 바코드를 인식하는 과정을 소개한다. 생산라인 자체가 아닌 공장 환경을 모사한 훈련시설에서 수행한 실증이다.
@@ -141,7 +140,6 @@ trust:
 
 ## 새만금 AI 데이터센터: 5.8조 원에서 10조 원으로
 
-<figure><img src="/images/research/hyundai-robotics-physical-ai-2027-03-datacenter.webp" alt="냉각 배관과 연산 서버 랙이 설치된 데이터센터 통로" width="1600" height="900" loading="lazy" style="max-width:100%;height:auto"><figcaption>AI 생성 콘셉트 이미지 · 실제 특정 시설이나 제품 사진 아님</figcaption></figure>
 
 
 [현대차그룹의 12월 18일 발표](https://www.hyundaimotorgroup.com/ko/news/hyundai-motor-group-saemangeum-ai-data-center-solar-investment-agreement)에 따르면 AI 데이터센터 종합 사업비는 외부 투자 유치와 정책금융 지원에 따라 5조 8천억 원에서 10조 원으로 확대됐다. 증가액은 4.2조 원이며 기존 계획 대비 약 72.4%다. 건물, 전기·냉각 설비, 연산 인프라를 포함한 총액으로 현대차그룹의 단독 부담액이나 집행 완료 금액이 아니다.

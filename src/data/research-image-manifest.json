@@ -2588,5 +2588,24 @@
         "caption": "같은 자사주가 지나가는 세 단계입니다. 발표만으로 소각 완료로 분류하지 않습니다."
       }
     ]
+  },
+  "hyundai-robotics-physical-ai-2027": {
+    "hero": {
+      "src": "/images/research/hyundai-robotics-physical-ai-2027-00-cover.webp",
+      "alt": "자동차 조립라인 옆에서 금속 부품을 드는 일반 휴머노이드 로봇",
+      "caption": "AI 생성 콘셉트 이미지. 실제 특정 시설이나 제품을 촬영한 사진이 아닙니다."
+    },
+    "supporting": [
+      {
+        "src": "/images/research/hyundai-robotics-physical-ai-2027-02-sequencing.webp",
+        "alt": "훈련실에서 자동차 부품을 선별해 운반 카트에 놓는 일반 휴머노이드 로봇",
+        "caption": "AI 생성 콘셉트 이미지. 실제 특정 시설이나 제품을 촬영한 사진이 아닙니다."
+      },
+      {
+        "src": "/images/research/hyundai-robotics-physical-ai-2027-03-datacenter.webp",
+        "alt": "냉각 배관과 연산 서버 랙이 설치된 데이터센터 통로",
+        "caption": "AI 생성 콘셉트 이미지. 실제 특정 시설이나 제품을 촬영한 사진이 아닙니다."
+      }
+    ]
   }
 }
