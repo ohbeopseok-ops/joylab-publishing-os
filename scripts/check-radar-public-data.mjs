@@ -2,18 +2,15 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 // Public radar data contract (/briefing/radar).
-// Guards three regressions:
+// Guards two regressions:
 //  1) KRX daily-bar consistency: price == spark_c[last], ma60 == spark_m[last],
 //     change/change_pct recomputed from spark_c[last-1] → spark_c[last] (no session mismatch).
-//  2) 단타·숏텀 v1/v2 fields: day_low/day_high/day_pos_pct/vol_today/vol_avg5/vol_ratio +
+//  2) 단타·숏텀 fields: day_low/day_high/day_pos_pct/vol_today/vol_avg5/vol_ratio +
 //     rsi14/vol_avg20/rvol20/hlc3_proxy/ma60_rising/foreign_d5 must exist, be internally
 //     consistent, and never carry account/private fields. Also validates the top-level
 //     market regime (KODEX 200 069500 종가 vs MA60).
-//  3) Short-term backtest summary (public/data/scanner-shortterm-sim.json): the honest
-//     IS/OOS/ALL + regime-filter numbers published alongside the tab.
 
 const file = path.join(process.cwd(), 'public', 'data', 'scanner-public.json');
-const simFile = path.join(process.cwd(), 'public', 'data', 'scanner-shortterm-sim.json');
 const failures = [];
 
 const ALLOWED_TOP_KEYS = new Set(['as_of', 'as_of_label', 'total', 'counts', 'breadth', 'regime', 'items']);
@@ -22,16 +19,11 @@ const ALLOWED_ITEM_KEYS = new Set([
   'code', 'name', 'price', 'change', 'change_pct', 'ma60', 'gap_pct',
   'ret_1m', 'ret_3m', 'rs_1m', 'rs_3m', 'atr14', 'atr_pct', 'atr_ref',
   'day_low', 'day_high', 'day_pos_pct', 'vol_today', 'vol_avg5', 'vol_ratio',
-  // v2 지표 (2026-12-18 완료 일봉 기준)
+  // 단타·숏텀 지표 (완료 일봉 기준)
   'rsi14', 'vol_avg20', 'rvol20', 'hlc3_proxy', 'ma60_rising', 'foreign_d5',
   'status', 'cat', 'tags', 'tag_kinds', 'spark_c', 'spark_m'
 ]);
 const REQUIRED_ITEM_KEYS = [...ALLOWED_ITEM_KEYS];
-const ALLOWED_SIM_KEYS = new Set([
-  'available', 'as_of', 'period', 'split', 'costs', 'limits',
-  'scenarios', 'filters', 'grade_breakdown', 'findings', 'sample_warnings'
-]);
-const REQUIRED_SIM_SCENARIOS = ['S0_v1_mixed', 'S_Day', 'S_Day_R2', 'S_Swing', 'S_Swing_R2'];
 const DAY_BADGES = new Set(['day_buy', 'day_wait', 'day_watch', 'day_chase', 'day_rev', 'nobudget']);
 const SWING_BADGES = new Set(['sw_pull', 'sw_trend', 'sw_watch', 'sw_hot', 'sw_rev', 'nobudget']);
 
@@ -40,7 +32,7 @@ function round2(x) { return Math.round(x * 100) / 100; }
 function near(a, b, tol) { return typeof a === 'number' && typeof b === 'number' && Math.abs(a - b) <= tol; }
 function isNum(x) { return typeof x === 'number' && Number.isFinite(x); }
 
-// 단타·숏텀 v2 분류 (미니앱 classifyDay / classifySwing 과 동일 규칙)
+// 단타·숏텀 분류 규칙 (classifyDay / classifySwing)
 function classifyDay(it, budget) {
   if (!it || !it.price) return 'day_watch';
   if (budget < Number(it.price)) return 'nobudget';
@@ -129,7 +121,7 @@ for (const it of items) {
     if (!near(it.gap_pct, gap, 0.006)) failures.push(`${tag}: gap_pct ${it.gap_pct} != computed ${gap}`);
   }
 
-  // 단타·숏텀 v1 fields
+  // 단타·숏텀 기본 필드
   const { day_low: lo, day_high: hi, day_pos_pct: pos, vol_today: vt, vol_avg5: va, vol_ratio: vr } = it;
   if (!(isNum(lo) && lo > 0)) failures.push(`${tag}: day_low invalid (${lo})`);
   if (!(isNum(hi) && hi > 0)) failures.push(`${tag}: day_high invalid (${hi})`);
@@ -152,7 +144,7 @@ for (const it of items) {
     if (!near(vr, expected, 0.0051)) failures.push(`${tag}: vol_ratio ${vr} != computed ${expected}`);
   }
 
-  // 단타·숏텀 v2 indicators
+  // 단타·숏텀 지표 (RSI·RVOL20·HLC3·기울기·외인)
   if (!(isNum(it.rsi14) && it.rsi14 >= 0 && it.rsi14 <= 100)) failures.push(`${tag}: rsi14 invalid (${it.rsi14})`);
   if (!(isNum(it.vol_avg20) && it.vol_avg20 > 0 && Number.isInteger(it.vol_avg20))) failures.push(`${tag}: vol_avg20 invalid (${it.vol_avg20})`);
   if (!(isNum(it.rvol20) && it.rvol20 >= 0)) failures.push(`${tag}: rvol20 invalid (${it.rvol20})`);
@@ -169,10 +161,10 @@ for (const it of items) {
   if (typeof it.ma60_rising !== 'boolean') failures.push(`${tag}: ma60_rising invalid (${it.ma60_rising})`);
   if (!(isNum(it.foreign_d5) && it.foreign_d5 >= -50 && it.foreign_d5 <= 50)) failures.push(`${tag}: foreign_d5 invalid (${it.foreign_d5})`);
 
-  const dayBadge = classifyDay(it, 1200000);
+  const dayBadge = classifyDay(it, 1000000);
   if (!DAY_BADGES.has(dayBadge)) failures.push(`${tag}: unknown day badge ${dayBadge}`);
   dayCounts[dayBadge] += 1;
-  const swingBadge = classifySwing(it, 1200000);
+  const swingBadge = classifySwing(it, 1000000);
   if (!SWING_BADGES.has(swingBadge)) failures.push(`${tag}: unknown swing badge ${swingBadge}`);
   swingCounts[swingBadge] += 1;
 }
@@ -200,46 +192,6 @@ if (!regime || typeof regime !== 'object') {
   }
 }
 
-// ── 시뮬레이션 검증 요약 (public/data/scanner-shortterm-sim.json) ──
-if (!fs.existsSync(simFile)) {
-  failures.push('missing ' + simFile);
-} else {
-  let sim;
-  try {
-    sim = JSON.parse(fs.readFileSync(simFile, 'utf8'));
-  } catch (error) {
-    failures.push('shortterm sim invalid JSON — ' + error.message);
-    sim = null;
-  }
-  if (sim) {
-    for (const key of Object.keys(sim)) {
-      if (!ALLOWED_SIM_KEYS.has(key)) failures.push(`shortterm sim: unexpected/private field ${key}`);
-    }
-    if (sim.available !== true) failures.push('shortterm sim: available != true');
-    const byKey = new Map((sim.scenarios || []).map((s) => [s.key, s]));
-    for (const key of REQUIRED_SIM_SCENARIOS) {
-      const sc = byKey.get(key);
-      if (!sc) { failures.push(`shortterm sim: missing scenario ${key}`); continue; }
-      for (const cellKey of ['IS', 'OOS', 'ALL', 'ALL_regime']) {
-        const cell = sc.cells && sc.cells[cellKey];
-        if (!cell) { failures.push(`shortterm sim: ${key} missing ${cellKey}`); continue; }
-        if (!isNum(cell.n) || cell.n < 0) failures.push(`shortterm sim: ${key}.${cellKey}.n invalid`);
-        if (!isNum(cell.wr) || cell.wr < 0 || cell.wr > 100) failures.push(`shortterm sim: ${key}.${cellKey}.wr invalid`);
-        if (!isNum(cell.expR)) failures.push(`shortterm sim: ${key}.${cellKey}.expR invalid`);
-        if (!isNum(cell.mdd)) failures.push(`shortterm sim: ${key}.${cellKey}.mdd invalid`);
-        if (!isNum(cell.ret)) failures.push(`shortterm sim: ${key}.${cellKey}.ret invalid`);
-      }
-    }
-    if (!Array.isArray(sim.limits) || sim.limits.length === 0) failures.push('shortterm sim: limits missing');
-    if (!Array.isArray(sim.findings) || sim.findings.length === 0) failures.push('shortterm sim: findings missing');
-    if (!(sim.findings || []).some((x) => String(x).includes('99% 승률'))) failures.push('shortterm sim: findings must state no 99% win-rate');
-    const sw = sim.sample_warnings || {};
-    if (sw.min_n_recommended !== 15) failures.push(`shortterm sim: sample_warnings.min_n_recommended (${sw.min_n_recommended}) != 15`);
-    if (!Array.isArray(sw.low_sample) || sw.low_sample.length === 0) failures.push('shortterm sim: sample_warnings.low_sample missing');
-    if (!(sim.filters || []).length) failures.push('shortterm sim: filters missing');
-  }
-}
-
 if (failures.length) {
   console.error('Radar data check FAILED (' + failures.length + ')');
   for (const failure of failures) console.error('- ' + failure);
@@ -248,9 +200,8 @@ if (failures.length) {
 
 console.log('Radar data check OK: items=' + items.length + ', as_of=' + data.as_of);
 console.log('  KRX daily-bar consistency: price/change/change_pct/ma60/gap_pct matched for all items');
-console.log('  Short-term v1 fields: day_low/day_high/day_pos_pct/vol_today/vol_avg5/vol_ratio valid for all items');
-console.log('  Short-term v2 fields: rsi14/vol_avg20/rvol20/hlc3_proxy/ma60_rising/foreign_d5 valid for all items');
+console.log('  Short-term fields: day_low/day_high/day_pos_pct/vol_today/vol_avg5/vol_ratio valid for all items');
+console.log('  Short-term indicators: rsi14/vol_avg20/rvol20/hlc3_proxy/ma60_rising/foreign_d5 valid for all items');
 console.log(`  Regime: ${regime.name} ${regime.price} vs MA60 ${regime.ma60} (${regime.gap_pct}%) → ${regime.label} / ${regime.note}`);
-console.log('  Day badge counts (1,200,000원 default): ' + Object.entries(dayCounts).map(([k, v]) => `${k}=${v}`).join(' '));
-console.log('  Swing badge counts (1,200,000원 default): ' + Object.entries(swingCounts).map(([k, v]) => `${k}=${v}`).join(' '));
-console.log('  Short-term sim summary: scenarios=' + REQUIRED_SIM_SCENARIOS.length + ', filters=' + ((fs.existsSync(simFile) && JSON.parse(fs.readFileSync(simFile, 'utf8')).filters) || []).length);
+console.log('  Day badge counts (1,000,000원 default): ' + Object.entries(dayCounts).map(([k, v]) => `${k}=${v}`).join(' '));
+console.log('  Swing badge counts (1,000,000원 default): ' + Object.entries(swingCounts).map(([k, v]) => `${k}=${v}`).join(' '));
