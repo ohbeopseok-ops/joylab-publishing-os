@@ -119,7 +119,7 @@ trust:
 
 ## 피지컬 AI: 화면 밖으로 나온 인공지능
 
-<figure><img src="/images/research/hyundai-robotics-physical-ai-2027-01-physical-ai.webp" alt="작업대에서 센서로 자동차 금속 부품을 검사하는 로봇" width="1600" height="900" loading="lazy" style="max-width:100%;height:auto"><figcaption>AI 생성 콘셉트 이미지 · 실제 특정 시설이나 제품 사진 아님</figcaption></figure>
+<figure class="research-anchored-visual" style="margin:18px 0 28px;border:1px solid var(--research-line);border-radius:16px;overflow:hidden;background:#fff"><img src="/images/research/hyundai-robotics-physical-ai-2027-01-physical-ai.webp" alt="작업대에서 센서로 자동차 금속 부품을 검사하는 로봇" width="1600" height="900" loading="lazy" style="display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover"><figcaption style="padding:10px 14px;color:#6b7a90;font-size:.78rem;line-height:1.55">AI 생성 콘셉트 이미지. 실제 특정 시설이나 제품을 촬영한 사진이 아닙니다.</figcaption></figure>
 
 
 피지컬 AI는 센서로 환경을 파악하고, AI 모델이 행동을 결정하며, 구동 장치를 통해 실제 작업을 수행하는 기술이다. 자동차 제조에서 사용하는 센서, 모터, 전력전자, 정밀 제어와 소프트웨어가 새로운 로봇 개발의 기반이 될 수 있다. 그러나 차량용 부품을 로봇에 그대로 장착할 수 있는 것은 아니다. 관절의 정밀도, 내구성, 안전 기준과 제조 원가를 다시 검증해야 한다.
@@ -152,7 +152,7 @@ trust:
 
 ## 자동차 공장이 로봇의 첫 시장이 되는 이유
 
-<figure><img src="/images/research/hyundai-robotics-physical-ai-2027-04-factory.webp" alt="자동차 차체 조립 공정의 산업용 로봇과 현장을 확인하는 엔지니어" width="1600" height="900" loading="lazy" style="max-width:100%;height:auto"><figcaption>AI 생성 콘셉트 이미지 · 실제 특정 시설이나 제품 사진 아님</figcaption></figure>
+<figure class="research-anchored-visual" style="margin:18px 0 28px;border:1px solid var(--research-line);border-radius:16px;overflow:hidden;background:#fff"><img src="/images/research/hyundai-robotics-physical-ai-2027-04-factory.webp" alt="자동차 차체 조립 공정의 산업용 로봇과 현장을 확인하는 엔지니어" width="1600" height="900" loading="lazy" style="display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover"><figcaption style="padding:10px 14px;color:#6b7a90;font-size:.78rem;line-height:1.55">AI 생성 콘셉트 이미지. 실제 특정 시설이나 제품을 촬영한 사진이 아닙니다.</figcaption></figure>
 
 
 자체 생산시설에서 실제 작업을 반복하며 데이터를 축적할 수 있다는 점은 현대차그룹의 잠재적 경쟁력이다. 현대차·기아는 제조 환경과 공정 데이터를 제공하고, 현대모비스는 구동 부품을 개발하며, 현대글로비스는 물류망 운영 역량을 활용하는 계획을 [CES 2026 공식 전략](https://www.hyundai.com/worldwide/en/newsroom/detail/0000001100)에서 제시했다. 이 역할이 실제 납품계약이나 개별 회사의 매출로 연결됐다는 뜻은 아니다.
@@ -169,7 +169,7 @@ trust:
 
 ## 기술에서 수익으로: 로봇 경제성의 다섯 가지 기준
 
-<figure><img src="/images/research/hyundai-robotics-physical-ai-2027-05-economics.webp" alt="금속 부품 검토 과정을 설명하는 제조 엔지니어와 일반 로봇" width="1600" height="900" loading="lazy" style="max-width:100%;height:auto"><figcaption>AI 생성 콘셉트 이미지 · 실제 특정 시설이나 제품 사진 아님</figcaption></figure>
+<figure class="research-anchored-visual" style="margin:18px 0 28px;border:1px solid var(--research-line);border-radius:16px;overflow:hidden;background:#fff"><img src="/images/research/hyundai-robotics-physical-ai-2027-05-economics.webp" alt="금속 부품 검토 과정을 설명하는 제조 엔지니어와 일반 로봇" width="1600" height="900" loading="lazy" style="display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover"><figcaption style="padding:10px 14px;color:#6b7a90;font-size:.78rem;line-height:1.55">AI 생성 콘셉트 이미지. 실제 특정 시설이나 제품을 촬영한 사진이 아닙니다.</figcaption></figure>
 
 
 | 확인 항목 | 의미 |
