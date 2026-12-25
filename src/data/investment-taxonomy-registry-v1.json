@@ -1,7 +1,7 @@
 {
   "version": 1,
   "generatedFrom": "src/data/articles + config/investment-taxonomy-v1.json",
-  "articleCount": 149,
+  "articleCount": 152,
   "records": [
     {
       "slug": "ai-agent-governance",
@@ -846,6 +846,16 @@
       "researchType": null
     },
     {
+      "slug": "daily-inverse-etf-path-dependency",
+      "route": "/articles/daily-inverse-etf-path-dependency",
+      "industries": [],
+      "theses": [],
+      "companies": [],
+      "valueChains": [],
+      "kpis": [],
+      "researchType": "explainer"
+    },
+    {
       "slug": "dental-clinic-ax-domain-system-2026",
       "route": "/articles/dental-clinic-ax-domain-system-2026",
       "industries": [],
@@ -1183,6 +1193,20 @@
       "researchType": null
     },
     {
+      "slug": "hyundai-robotics-physical-ai-2027",
+      "route": "/articles/hyundai-robotics-physical-ai-2027",
+      "industries": [
+        "mobility-robotics"
+      ],
+      "theses": [
+        "physical-ai"
+      ],
+      "companies": [],
+      "valueChains": [],
+      "kpis": [],
+      "researchType": null
+    },
+    {
       "slug": "industrial-robot-actuator-gearbox-bottlenecks",
       "route": "/articles/industrial-robot-actuator-gearbox-bottlenecks",
       "industries": [
@@ -1203,6 +1227,16 @@
         "고객 집중도"
       ],
       "researchType": "explainer"
+    },
+    {
+      "slug": "jensen-huang-letter-2027-map",
+      "route": "/articles/jensen-huang-letter-2027-map",
+      "industries": [],
+      "theses": [],
+      "companies": [],
+      "valueChains": [],
+      "kpis": [],
+      "researchType": null
     },
     {
       "slug": "kb-financial-shareholder-return",
