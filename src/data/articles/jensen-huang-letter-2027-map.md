@@ -21,6 +21,57 @@ heroAlt: "신뢰 회복, AI 팩토리, 개방형 생태계 세 장으로 나눈 
 heroCaption: "서한은 사과로 시작하지만 본문은 신뢰 회복·AI 팩토리·개방형 생태계 세 장의 지도입니다."
 ogImage: "/images/research/jensen-huang-letter-2027-map.svg"
 canonical: "https://aijoylab.kr/articles/jensen-huang-letter-2027-map"
+contentType: "industry-trend"
+contentQuestion: "젠슨 황 연말 서한은 사과문인가, 엔비디아의 2027년 지도인가? 남은 확인은 무엇인가?"
+timeSensitive: true
+authorBio: "JoyLab Research는 AI·투자 이슈를 원문과 보도 기준으로 대조하고, 확인된 사실과 해석을 분리해 분석합니다."
+researchMethod: "2026년 12월 25일 KST 기준 서한 보도, 베라 루빈 양산 보도, CES 2027 일정 보도를 대조했습니다. 확인되지 않은 인선·권한과 양산 물량은 [확인 필요]로 남겼습니다."
+sourceList:
+  - label: "머니투데이, 젠슨 황 연말 서한 보도"
+    url: "https://n.news.naver.com/mnews/article/016/0002740054"
+  - label: "SCMP, 엔비디아 공식 코멘트 관련 보도"
+    url: "https://www.scmp.com/tech/article/3378951/nvidias-jensen-huang-stresses-us-national-security-importance-letter-staff"
+  - label: "Futurum Group, 베라 루빈 양산 분석"
+    url: "https://futurumgroup.com/insights/nvidia-q3-fy-2027-vera-rubin-gains-raise-supply-commitments/"
+trust:
+  author: "JoyLab"
+  authorPerspective: "서한을 사과문이 아니라 신뢰 회복·AI 팩토리·개방형 생태계 세 장의 지도로 읽는 산업 리서치 관점"
+  humanReviewed: false
+  researchedAt: "2026-12-25"
+  methodology:
+    - "서한 보도와 양산 보도를 검증표로 대조하고 확인·회사 주장·[확인 필요]를 구분했습니다."
+    - "양산 증거가 이미 나와 판단 기준을 생태계·신뢰 두 가지로 줄였습니다."
+  primarySources:
+    - id: "letter-report"
+      title: "젠슨 황 연말 서한 보도"
+      publisher: "머니투데이"
+      url: "https://n.news.naver.com/mnews/article/016/0002740054"
+      publishedAt: "2026-12-22"
+      accessedAt: "2026-12-25"
+      supports: ["검증표"]
+    - id: "scmp-comment"
+      title: "Nvidia's Jensen Huang stresses US national security importance in letter to staff"
+      publisher: "SCMP"
+      url: "https://www.scmp.com/tech/article/3378951/nvidias-jensen-huang-stresses-us-national-security-importance-letter-staff"
+      publishedAt: null
+      accessedAt: "2026-12-25"
+      supports: ["검증표"]
+    - id: "vera-rubin"
+      title: "NVIDIA Vera Rubin gains raise supply commitments"
+      publisher: "Futurum Group"
+      url: "https://futurumgroup.com/insights/nvidia-q3-fy-2027-vera-rubin-gains-raise-supply-commitments/"
+      publishedAt: null
+      accessedAt: "2026-12-25"
+      supports: ["검증표"]
+  originalValue:
+    - kind: "checklist"
+      sectionId: "판단-기준"
+      description: "양산 증거를 제외하고 생태계·신뢰 증거 두 가지로 줄인 확인 체크리스트"
+  counterEvidenceSections: ["검증표"]
+  conclusionSection: "판단-기준"
+  updateLog:
+    - date: "2026-12-25"
+      change: "최초 발행. A안 반영본으로 양산 증거를 확인으로 갱신하고 판단 기준을 두 가지로 축소."
 ---
 
 결론: 서한의 핵심은 사과가 아니라, 거버넌스 신뢰 회복을 전제로 엔비디아가 GPU 회사에서 개방형 AI 인프라·AI 팩토리 운영 체제로 이동한다는 선언이다.
