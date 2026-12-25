@@ -112,6 +112,8 @@ trust:
 
 ## 연계 콘텐츠
 
+- 가이드: [AI 인프라 가이드](/guides/ai-infrastructure)
+- 리서치: [GPU 병목의 본질](/articles/gpu-compute-economics-rubin-2026) · [AI 데이터센터 병목](/articles/ai-data-center-capacity-stack-2026)
 - 롱폼: [젠슨 황 사과문, 진짜는 2027 지도](https://youtu.be/l7DWwHZdiOw)
 - 블로그: [젠슨 황 사과문, 진짜는 2027 지도였다](https://blog.aijoylab.kr/posts/jensen-huang-letter-2027-map)
 
