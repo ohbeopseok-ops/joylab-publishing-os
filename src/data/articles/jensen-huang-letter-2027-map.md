@@ -16,10 +16,10 @@ featured: false
 draft: false
 seoTitle: "젠슨 황 연말 서한 해석｜2027 지도와 남은 확인 두 가지"
 readingTime: "약 5분"
-heroImage: "/images/research/jensen-huang-letter-2027-map.svg"
+heroImage: "/images/research/generated/jensen-huang-letter-hero.webp"
 heroAlt: "신뢰 회복, AI 팩토리, 개방형 생태계 세 장으로 나눈 젠슨 황 연말 서한 해석 구조도"
 heroCaption: "서한은 사과로 시작하지만 본문은 신뢰 회복·AI 팩토리·개방형 생태계 세 장의 지도입니다."
-ogImage: "/images/research/jensen-huang-letter-2027-map.svg"
+ogImage: "/images/research/generated/jensen-huang-letter-hero.webp"
 canonical: "https://aijoylab.kr/articles/jensen-huang-letter-2027-map"
 contentType: "industry-trend"
 contentQuestion: "젠슨 황 연말 서한은 사과문인가, 엔비디아의 2027년 지도인가? 남은 확인은 무엇인가?"
