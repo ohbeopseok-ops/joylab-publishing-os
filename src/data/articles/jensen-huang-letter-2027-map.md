@@ -27,7 +27,7 @@ timeSensitive: true
 authorBio: "JoyLab Research는 AI·투자 이슈를 원문과 보도 기준으로 대조하고, 확인된 사실과 해석을 분리해 분석합니다."
 researchMethod: "2026년 12월 25일 KST 기준 서한 보도, 베라 루빈 양산 보도, CES 2027 일정 보도를 대조했습니다. 확인되지 않은 인선·권한과 양산 물량은 [확인 필요]로 남겼습니다."
 sourceList:
-  - label: "머니투데이, 젠슨 황 연말 서한 보도"
+  - label: "헤럴드경제, 젠슨 황 연말 서한 보도"
     url: "https://n.news.naver.com/mnews/article/016/0002740054"
   - label: "SCMP, 엔비디아 공식 코멘트 관련 보도"
     url: "https://www.scmp.com/tech/article/3378951/nvidias-jensen-huang-stresses-us-national-security-importance-letter-staff"
@@ -44,7 +44,7 @@ trust:
   primarySources:
     - id: "letter-report"
       title: "젠슨 황 연말 서한 보도"
-      publisher: "머니투데이"
+      publisher: "헤럴드경제"
       url: "https://n.news.naver.com/mnews/article/016/0002740054"
       publishedAt: "2026-12-22"
       accessedAt: "2026-12-25"
