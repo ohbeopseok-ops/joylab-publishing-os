@@ -29,6 +29,8 @@ readingTime: "약 8분"
 contentType: "industry-trend"
 contentQuestion: "AI 시대의 보안 수요는 어떤 조건에서 국내외 보안 기업의 실적과 현금흐름으로 이어지는가?"
 timeSensitive: true
+investmentIndustries:
+  - "ai-infrastructure"
 faqs:
   - {"question":"AI 해킹이 늘면 모든 보안 기업이 성장하나요?","answer":"아니다. 실수요 확대가 유료 계약, 반복매출, 이익과 현금흐름으로 전환되는지 확인해야 한다."}
   - {"question":"국내 20.7조 원은 사이버 보안 시장만 의미하나요?","answer":"아니다. 2025년 국내 정보보호산업 전체 매출이며 물리보안을 포함한다. 정보보안 분야 매출은 약 7.78조 원이다."}
@@ -205,7 +207,7 @@ AI 투자를 이야기할 때 우리는 반도체와 전력, 데이터센터부�
 
 좋은 산업을 발견하는 것과 좋은 가격에 투자하는 것은 다른 판단이다.
 
-관련 읽을거리: [한·일 공공기관 해킹 비교편](/articles/korea-japan-public-cybersecurity-2026), [AI 보안 가이드](/guides/ai-security).
+관련 읽을거리: [한·일 공공기관 해킹 비교편](/articles/korea-japan-public-cybersecurity-2026), [AI API 키와 컴퓨팅 자원 탈취](/articles/ai-api-key-compute-theft-2026), [AI 보안 가이드](/guides/ai-security), [투자 리서치 가이드](/guides/investing).
 
 ## 조사록
 

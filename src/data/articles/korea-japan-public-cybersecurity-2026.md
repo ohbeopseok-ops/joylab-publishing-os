@@ -133,7 +133,7 @@ trust:
 
 다음 편에서는 [AI 해킹 시대의 국내외 사이버 보안 산업과 8개 기업](/articles/ai-cybersecurity-industry-2027)을 분석한다. 사고를 근거로 특정 기업의 수혜를 단정하지 않고 보안 수요가 수주와 이익으로 연결되는 조건을 살펴본다.
 
-관련 읽을거리: [AI 보안 가이드](/guides/ai-security).
+관련 읽을거리: [AI API 키와 컴퓨팅 자원 탈취](/articles/ai-api-key-compute-theft-2026), [AI 보안 가이드](/guides/ai-security).
 
 ## 조사록
 
