@@ -35,7 +35,7 @@ export async function updateMediaSections() {
         title.href=url; title.textContent=v.title;
         card.querySelector<HTMLImageElement>('img')!.src='https://img.youtube.com/vi/'+v.id+'/hqdefault.jpg';
         card.querySelector('[data-media-date]')!.textContent=dateLabel(v.published);
-        card.querySelector('[data-media-summary]')!.textContent=known.get(v.id)?.summary ?? '요약 준비 중입니다.';
+        card.querySelector('[data-media-summary]')!.textContent=known.get(v.id)?.summary ?? '요약 검토 전입니다.';
         fragment.append(card);
       }
       grid.replaceChildren(fragment);
