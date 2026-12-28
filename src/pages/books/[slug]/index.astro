@@ -37,6 +37,8 @@ const relatedGuide = book.data.category === '투자·경제'
     : { href: '/guides/growth-leadership', label: '성장·리더십 전체 보기' };
 
 const canonical = book.data.canonical ?? new URL(`/books/${book.id}`, Astro.site ?? Astro.url.origin).toString();
+// AdSense 정리 (2026-12-29): 미리보기 전용(access: preview) 책 랜딩은 전체본이 공개될 때까지 noindex,follow로 두고 sitemap.xml에서 제외한다.
+const noindexLanding = book.data.access === 'preview';
 const cover = book.data.coverImage;
 const readerPath = book.data.readerPath ?? `/books/${book.id}/read`;
 const readerCta = book.data.readerCta ?? '지금 읽기 · 작가의 말 + 1장';
@@ -61,6 +63,7 @@ const closingQuote = book.data.closingQuote ?? '조금 덜 완벽해도, 조금 
   title={`${book.data.title} | JoyLab Books`}
   description={book.data.description}
   canonical={canonical}
+  robots={noindexLanding ? 'noindex,follow' : 'index,follow'}
   bodyClass={`book-landing-page book-landing-v2 book-${book.id}`}
   image={book.data.ogImage}
   imageWidth={book.id === 'ax-customer-center' || book.id === 'weight-of-silence' || book.id === 'work-to-system' ? 1200 : 1600}
@@ -197,7 +200,7 @@ const closingQuote = book.data.closingQuote ?? '조금 덜 완벽해도, 조금 
             <div class:list={['book-v2-toc-row', { 'is-preview': available, 'is-locked': !available }]}>
               <span class="book-v2-toc-no">{chapter.data.label?.split(' ')[0] ?? String(chapter.data.order).padStart(2, '0')}</span>
               <span class="book-v2-toc-title">{chapter.data.title}</span>
-              {available ? <em>공개</em> : <em class="is-lock">전체본 준비 중</em>}
+              {available ? <em>공개</em> : <em class="is-lock">전체본 수록</em>}
             </div>
           );
         }) : tocItems.map((item, index) => (

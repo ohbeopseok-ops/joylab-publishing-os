@@ -13,4 +13,5 @@ import BriefingNotes from './BriefingNotes.astro';
   <EtfChecklistTable rows={briefing.etfs}/>
   <BriefingNotes notes={briefing.notes}/>
 </div>)}
-</> : <section class="home-section"><h2>시황 검증 대기</h2><p>정규장 종가 및 금리 출처를 확인한 뒤 공개합니다. 검증 전 수치는 표시하지 않습니다.</p></section>}
+</> : null}
+{/* 검증된 시황 데이터가 없으면 섹션 자체를 그리지 않는다. '시황 검증 대기' 빈 상태 카드는 두지 않는다 (AdSense 정리, 2026-12-29). */}

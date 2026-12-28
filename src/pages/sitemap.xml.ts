@@ -22,8 +22,9 @@ export async function GET({ site }: { site: URL }) {
   const origin = site?.origin ?? 'https://aijoylab.kr';
   const articles = (await getCollection('articles'))
     .filter((article) => !article.data.draft);
+  // AdSense 정리 (2026-12-29): 미리보기 전용 책 랜딩은 noindex,follow(책 페이지 참조)이므로 sitemap에서 제외한다.
   const books = (await getCollection('books'))
-    .filter((book) => !book.data.draft);
+    .filter((book) => !book.data.draft && book.data.access === 'full');
 
   const staticPaths = [
     '/',
@@ -33,8 +34,7 @@ export async function GET({ site }: { site: URL }) {
     '/terms',
     '/advertising-disclosure',
     '/articles',
-    '/briefing',
-    '/briefing/etf',
+    // '/briefing', '/briefing/etf'는 AdSense 정리 (2026-12-29)로 noindex,follow 처리돼 sitemap에서 제외한다.
     '/briefing/videos',
     '/briefing/radar',
     '/research-map',

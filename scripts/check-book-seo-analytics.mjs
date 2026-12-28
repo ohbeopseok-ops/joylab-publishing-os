@@ -14,8 +14,14 @@ const reader = fs.readFileSync(readerPath, 'utf8');
 
 const expectedCanonical = new URL(`/books/${slug}`, 'https://aijoylab.kr').toString();
 
-if (!landing.includes('name="robots" content="index,follow"')) {
-  throw new Error('Book landing must be index,follow.');
+// AdSense 정리 (2026-12-29): 미리보기 전용(access: preview) 책 랜딩은 전체본 공개 전까지 noindex,follow이며
+// sitemap.xml에서도 제외된다. access: full이 되면 index,follow + sitemap 복귀를 요구한다.
+const bookSource = fs.readFileSync(path.join(root, 'src/data/books', `${slug}.md`), 'utf8');
+const previewOnlyLanding = /^access:\s*preview\s*$/m.test(bookSource);
+const expectedLandingRobots = previewOnlyLanding ? 'noindex,follow' : 'index,follow';
+
+if (!landing.includes(`name="robots" content="${expectedLandingRobots}"`)) {
+  throw new Error(`Book landing must be ${expectedLandingRobots} (access: ${previewOnlyLanding ? 'preview' : 'full'}).`);
 }
 if (!landing.includes(`rel="canonical" href="${expectedCanonical}"`)) {
   throw new Error('Book landing canonical mismatch.');
@@ -103,7 +109,11 @@ for (const event of [
 
 const sitemap = fs.readFileSync(path.join(root, 'dist', 'sitemap.xml'), 'utf8');
 if (!sitemap.includes('/books/')) throw new Error('Books hub missing from sitemap.');
-if (!sitemap.includes(encodeURI('/books/' + slug)) && !sitemap.includes('/books/' + slug)) {
+const landingInSitemap = sitemap.includes(encodeURI('/books/' + slug)) || sitemap.includes('/books/' + slug);
+if (previewOnlyLanding && landingInSitemap) {
+  throw new Error('Noindex preview book landing must not be in sitemap.');
+}
+if (!previewOnlyLanding && !landingInSitemap) {
   throw new Error('Book landing missing from sitemap.');
 }
 if (sitemap.includes('/read')) throw new Error('Noindex reader must not be in sitemap.');
