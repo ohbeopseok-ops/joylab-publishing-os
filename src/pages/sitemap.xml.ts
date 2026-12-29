@@ -34,7 +34,8 @@ export async function GET({ site }: { site: URL }) {
     '/terms',
     '/advertising-disclosure',
     '/articles',
-    // '/briefing', '/briefing/etf'는 AdSense 정리 (2026-12-29)로 noindex,follow 처리돼 sitemap에서 제외한다.
+    // '/briefing'은 시황 데이터가 채워지기 전까지 noindex,follow라 sitemap에서 제외한다. '/briefing/etf'는 완성 가이드라 포함한다.
+    '/briefing/etf',
     '/briefing/videos',
     '/briefing/radar',
     '/research-map',
