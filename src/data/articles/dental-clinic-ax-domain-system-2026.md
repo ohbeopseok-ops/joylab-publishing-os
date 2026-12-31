@@ -18,7 +18,7 @@ featured: false
 homeFeatured: false
 excludeFromLatest: false
 draft: false
-seoTitle: "동네 치과 AX 전환기｜AI 코딩보다 중요한 도메인 지식과 설계 | JoyLab"
+seoTitle: "동네 치과 AX 전환기｜AI 코딩보다 중요한 도메인 지식과 설계"
 canonical: "https://aijoylab.kr/articles/dental-clinic-ax-domain-system-2026"
 series: "AI·생산성"
 readingTime: "약 7분"

@@ -8,6 +8,7 @@ import IdentitySchema from '../components/IdentitySchema.astro';
 import AnalyticsEvents from '../components/AnalyticsEvents.astro';
 import AdSlot from '../components/AdSlot.astro';
 import { SITE_IDENTITY } from '../config/siteIdentity';
+import { collapseBrandSuffix } from '../lib/seo-title.mjs';
 import '../styles/global.css';
 import '../styles/info.css';
 import '../styles/homepage-v2-fidelity.css';
@@ -28,6 +29,7 @@ const {
   imageHeight = 900,
   robots = 'index,follow'
 } = Astro.props;
+const pageTitle = collapseBrandSuffix(title);
 const canonicalUrl = canonical ?? new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin).toString();
 const adsenseAccount = SITE_IDENTITY.adsense.clientId;
 const socialImageUrl = image ? new URL(image, Astro.site ?? Astro.url.origin).toString() : undefined;
@@ -62,19 +64,19 @@ const navState = {
     <link rel="alternate" type="application/rss+xml" title="JoyLab RSS" href="/rss.xml" />
     <meta property="og:site_name" content="JoyLab" />
     <meta property="og:type" content={type} />
-    <meta property="og:title" content={title} />
+    <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
     {socialImageUrl && <meta property="og:image" content={socialImageUrl} />}
     {socialImageUrl && <meta property="og:image:width" content={String(imageWidth)} />}
     {socialImageUrl && <meta property="og:image:height" content={String(imageHeight)} />}
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={title} />
+    <meta name="twitter:title" content={pageTitle} />
     <meta name="twitter:description" content={description} />
     {socialImageUrl && <meta name="twitter:image" content={socialImageUrl} />}
     <IdentitySchema />
     <script async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsenseAccount}`} crossorigin="anonymous"></script>
-    <title>{title}</title>
+    <title>{pageTitle}</title>
   </head>
   <body class={bodyClass}>
     <header class="site-header">

@@ -17,7 +17,7 @@ featured: true
 homeFeatured: true
 homePriority: 1
 draft: false
-seoTitle: "AI 에이전트 시스템 설계｜Anthropic에서 배우는 위임·검증·권한·복구 | JoyLab"
+seoTitle: "AI 에이전트 시스템 설계｜Anthropic에서 배우는 위임·검증·권한·복구"
 canonical: "https://aijoylab.kr/articles/ai-agent-system-design-anthropic-2026"
 series: "AI·생산성"
 readingTime: "약 11분"

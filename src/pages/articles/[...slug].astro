@@ -21,6 +21,7 @@ import researchVisualPlacement from '../../data/research-visual-placement.json';
 import firstContentPriority from '../../data/first-content-priority-v1.json';
 import { getCollection, render } from 'astro:content';
 import { investmentTaxonomyOverlapScore } from '../../lib/investment-taxonomy-registry';
+import { withBrandSuffix } from '../../lib/seo-title.mjs';
 
 export async function getStaticPaths() {
   const articles = (await getCollection('articles')).filter((item) => !item.data.draft);
@@ -198,7 +199,7 @@ const scoreCriteria = [
   { label: '모멘텀 투자 성향', note: '높은 변동성을 감수하고 추세를 중시하는지', samsung: 3, hynix: 5 }
 ];
 ---
-<BaseLayout title={`${title} | JoyLab`} description={article.data.description} canonical={article.data.canonical} type="article" bodyClass="research-article-page" image={articleImage}>
+<BaseLayout title={withBrandSuffix(title)} description={article.data.description} canonical={article.data.canonical} type="article" bodyClass="research-article-page" image={articleImage}>
   <div class="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
 
   <article class:list={["research-v2-shell","article-shell",{"first-content-priority":isFirstContentPriority}]} data-content-type={article.data.contentType ?? undefined} data-article-architecture="1.1" data-asset-contract-version="4" data-asset-contract-kind="article" data-asset-contract-hero={heroImage ?? ''} data-asset-contract-og={articleImage ?? ''} data-asset-contract-supporting={String(supportingImages.length)}>

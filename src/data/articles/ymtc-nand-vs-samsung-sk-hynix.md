@@ -1,7 +1,7 @@
 ---
 title: "YMTC는 삼성전자·SK하이닉스 NAND를 얼마나 따라왔나"
 description: "YMTC의 NAND 출하량 확대와 Xtacking, Enterprise SSD 진입, 삼성전자·SK하이닉스 대비 남은 경쟁력 격차를 분석합니다."
-seoTitle: "YMTC NAND 추격｜Enterprise SSD와 삼성전자·SK하이닉스 경쟁 구조 | JoyLab"
+seoTitle: "YMTC NAND 추격｜Enterprise SSD와 삼성전자·SK하이닉스 경쟁 구조"
 canonical: "https://aijoylab.kr/articles/ymtc-nand-vs-samsung-sk-hynix"
 category: "투자·경제"
 tags: ["YMTC", "NAND", "삼성전자", "SK하이닉스", "EnterpriseSSD"]
