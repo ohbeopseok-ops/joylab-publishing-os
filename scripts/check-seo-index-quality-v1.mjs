@@ -73,7 +73,7 @@ function inspect(html, route) {
   if (!clean(editorial)) defects.push('empty-body');
   const review = [];
   if (h1.length > 1) review.push('multiple-h1');
-  if (/\|\s*JoyLab\s*\|\s*JoyLab\b/i.test(titles[0] ?? '')) review.push('duplicate-brand-suffix');
+  if (/\|\s*JoyLab\s*\|\s*JoyLab\b/i.test(titles[0] ?? '')) defects.push('duplicate-brand-suffix');
   if (invalidSchema) review.push('invalid-json-ld');
   const article = route.startsWith('/articles/');
   if (article && !schemaTypes.includes('Article') && !schemaTypes.includes('BlogPosting') && !schemaTypes.includes('NewsArticle')) review.push('article-schema-not-detected');
@@ -99,7 +99,7 @@ function audit(dist, pilot = PILOT) {
     const row = inspect(fs.readFileSync(file,'utf8'),route);
     pages.push(row);
     // Canonical/indexing errors block any listed URL. Additional content contracts start with P0 only.
-    const hard = row.defects.filter(d => pilot.includes(route) || ['canonical-mismatch-or-count','robots-noindex'].includes(d));
+    const hard = row.defects.filter(d => pilot.includes(route) || ['canonical-mismatch-or-count','robots-noindex','duplicate-brand-suffix'].includes(d));
     for (const d of hard) blocks.push(`${route}: ${d}`);
   }
   for (const route of pilot) if (!routes.has(route)) blocks.push(`pilot-missing-from-sitemap: ${route}`);
@@ -133,7 +133,7 @@ function selfTest() {
     assert.equal(ok.pages[0].description,'Demo > details'); assert.ok(ok.pages[0].schemaTypes.includes('Article'));
     assert.ok(ok.pages[0].external.includes('example.org'));
     fs.writeFileSync(file,good.replace('</head>','<meta name="googlebot" content="noindex"></head>').replace('<h1>Demo</h1>','').replace('| JoyLab</title>','| JoyLab | JoyLab</title>'));
-    const bad = audit(root,[route]); assert.ok(bad.blocks.some(x=>x.includes('robots-noindex'))); assert.ok(bad.blocks.some(x=>x.includes('missing-h1'))); assert.ok(bad.pages[0].review.includes('duplicate-brand-suffix'));
+    const bad = audit(root,[route]); assert.ok(bad.blocks.some(x=>x.includes('robots-noindex'))); assert.ok(bad.blocks.some(x=>x.includes('missing-h1'))); assert.ok(bad.blocks.some(x=>x.includes('duplicate-brand-suffix')));
     assert.ok(audit(root,['/missing']).blocks.some(x=>x.includes('pilot-missing-from-sitemap')));
     fs.writeFileSync(file,good.replace(`href="${ORIGIN+route}"`,`href="${ORIGIN}/wrong"`)); assert.ok(audit(root,[route]).blocks.some(x=>x.includes('canonical-mismatch')));
     fs.writeFileSync(path.join(root,'sitemap.xml'),`<urlset><url><loc>${ORIGIN+route}</loc></url><url><loc>${ORIGIN+route}</loc></url></urlset>`); assert.ok(audit(root,[route]).blocks.some(x=>x.includes('duplicate-sitemap-loc')));

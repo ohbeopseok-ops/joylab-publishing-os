@@ -1,7 +1,7 @@
 ---
 title: "CXMT는 삼성전자·SK하이닉스 DRAM을 얼마나 따라왔나"
 description: "CXMT의 DRAM 점유율 상승, 모바일·범용 DRAM 기술 추격, HBM 격차와 삼성전자·SK하이닉스에 미칠 영향을 분석합니다."
-seoTitle: "CXMT DRAM 추격｜삼성전자·SK하이닉스와 기술·수율·HBM 격차 | JoyLab"
+seoTitle: "CXMT DRAM 추격｜삼성전자·SK하이닉스와 기술·수율·HBM 격차"
 canonical: "https://aijoylab.kr/articles/cxmt-dram-vs-samsung-sk-hynix"
 category: "투자·경제"
 tags: ["CXMT", "DRAM", "삼성전자", "SK하이닉스", "중국메모리"]

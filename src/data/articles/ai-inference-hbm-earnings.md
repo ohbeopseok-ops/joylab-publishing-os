@@ -1,7 +1,7 @@
 ---
 title: "AI 추론 증가가 삼성전자·SK하이닉스 실적으로 연결되는 과정｜HBM 수요 → ASP → EPS"
 description: "AI 추론과 Agentic AI 수요가 HBM·서버 DRAM·eSSD 출하, ASP, 수율과 마진을 거쳐 삼성전자·SK하이닉스 실적으로 연결되는 구조를 분석합니다."
-seoTitle: "AI 추론 → HBM → 삼성전자·SK하이닉스 실적｜ASP·수율·EPS 연결 구조 | JoyLab"
+seoTitle: "AI 추론 → HBM → 삼성전자·SK하이닉스 실적｜ASP·수율·EPS 연결 구조"
 canonical: "https://aijoylab.kr/articles/ai-inference-hbm-earnings"
 category: "투자·경제"
 tags: ["AI추론", "HBM", "삼성전자", "SK하이닉스", "AI메모리", "반도체"]

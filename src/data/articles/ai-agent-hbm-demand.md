@@ -1,7 +1,7 @@
 ---
 title: "AI 에이전트가 HBM 수요를 늘리는 이유｜추론·KV Cache·메모리 병목"
 description: "AI 에이전트의 반복 추론과 긴 컨텍스트, KV Cache가 GPU HBM 사용량과 메모리 대역폭 수요를 어떻게 늘리는지 분석합니다."
-seoTitle: "AI 에이전트가 HBM 수요를 늘리는 이유｜KV Cache·추론 메모리 병목 | JoyLab"
+seoTitle: "AI 에이전트가 HBM 수요를 늘리는 이유｜KV Cache·추론 메모리 병목"
 canonical: "https://aijoylab.kr/articles/ai-agent-hbm-demand"
 category: "투자·경제"
 tags: ["AI에이전트", "HBM", "AI추론", "KVCache", "AI메모리", "반도체"]
