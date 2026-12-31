@@ -63,7 +63,12 @@ jobs:
       - name: Open data-only draft PR for new verified session
         if: github.event_name == 'schedule' || !inputs.dry_run
         env:
-          GH_TOKEN: ${{ github.token }}
+          # A PR opened with GITHUB_TOKEN is authored by github-actions[bot]; GitHub holds
+          # its pull_request runs at action_required (policy since 2026-06-11), so the
+          # required Build check never starts. A user-owned fine-grained PAT stored as
+          # repository secret BRIEFING_BOT_PR_TOKEN opens the PR as a user instead.
+          GH_TOKEN: ${{ secrets.BRIEFING_BOT_PR_TOKEN || github.token }}
+          BOT_PR_USES_PAT: ${{ secrets.BRIEFING_BOT_PR_TOKEN != '' }}
         shell: bash
         run: |
           set -euo pipefail
@@ -89,7 +94,13 @@ jobs:
           git commit -m "data: verified US market $MODE $DAY"
           git push origin "$BRANCH"
           gh pr create --base main --head "$BRANCH" --draft --title "data: verified US market $MODE $DAY" --body "Official Treasury snapshot and, if eligible, independently verified licensed ETF session. Review evidence and Build before release. No automatic merge."
-          gh workflow run build.yml --ref "$BRANCH"
+          if [ "$BOT_PR_USES_PAT" = "true" ]; then
+            # The opened event of a user-authored PR starts Build and the PR gates by itself.
+            echo "PR opened with BRIEFING_BOT_PR_TOKEN; pull_request gates start without approval."
+          else
+            echo "::warning title=Briefing bot PR waits for approval::The draft PR was opened with GITHUB_TOKEN, so GitHub holds its pull_request runs (Build, AdSense Site Readiness Gate V1) at action_required until a maintainer chooses 'Approve workflows to run' on the PR. Add a fine-grained PAT as repository secret BRIEFING_BOT_PR_TOKEN (Contents read/write, Pull requests read/write) to let them start automatically."
+            gh workflow run build.yml --ref "$BRANCH"
+          fi
       - name: Report licensed feed validation failure
         if: steps.verify.outcome == 'failure'
         run: exit 1
