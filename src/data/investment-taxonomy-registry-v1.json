@@ -1,7 +1,7 @@
 {
   "version": 1,
   "generatedFrom": "src/data/articles + config/investment-taxonomy-v1.json",
-  "articleCount": 152,
+  "articleCount": 154,
   "records": [
     {
       "slug": "ai-agent-governance",
@@ -106,6 +106,16 @@
         "현금 설비지출"
       ],
       "researchType": "compare"
+    },
+    {
+      "slug": "ai-cybersecurity-industry-2027",
+      "route": "/articles/ai-cybersecurity-industry-2027",
+      "industries": [],
+      "theses": [],
+      "companies": [],
+      "valueChains": [],
+      "kpis": [],
+      "researchType": null
     },
     {
       "slug": "ai-data-center-capacity-stack-2026",
@@ -1365,6 +1375,16 @@
         "PBR"
       ],
       "researchType": "compare"
+    },
+    {
+      "slug": "korea-japan-public-cybersecurity-2026",
+      "route": "/articles/korea-japan-public-cybersecurity-2026",
+      "industries": [],
+      "theses": [],
+      "companies": [],
+      "valueChains": [],
+      "kpis": [],
+      "researchType": null
     },
     {
       "slug": "korea-shipbuilding-companies-compare",
