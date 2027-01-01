@@ -38,7 +38,7 @@ export async function latestYoutube(request, cache, fetcher = fetch) {
   try {
     const cached = await cache.match(key);
     if (cached) return cached;
-    const response = await fetcher(FEED_URL,{headers:{Accept:'application/atom+xml'},redirect:'error',signal:AbortSignal.timeout(6000)});
+    const response = await fetcher(FEED_URL,{headers:{Accept:'application/atom+xml'},redirect:'error',signal:AbortSignal.timeout(10000)});
     const videos = response.ok ? parseYoutubeFeed(await response.text()) : [];
     if (!videos.length) throw new Error('No verified feed entries');
     const result = new Response(JSON.stringify({source:'youtube-atom',videos}),{headers});
