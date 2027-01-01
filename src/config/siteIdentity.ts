@@ -1,6 +1,7 @@
 export const SITE_IDENTITY = {
   brand: 'JoyLab',
   domain: 'https://aijoylab.kr',
+  investmentDiaryUrl: 'https://blog.aijoylab.kr/',
   publicEmail: 'contact@aijoylab.kr',
   adsense: {
     publisherId: 'pub-6938956176929357',
