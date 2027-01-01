@@ -1,5 +1,6 @@
 export const CHANNEL_ID = 'UCL-5q1LqsWJf1vtuQYGs1hA';
-export const FEED_URL = 'https://www.youtube.com/xml/feeds/videos.xml?channel_id=' + CHANNEL_ID;
+// /xml/feeds/ is a static WebSub stub with no entries; the live feed is /feeds/.
+export const FEED_URL = 'https://www.youtube.com/feeds/videos.xml?channel_id=' + CHANNEL_ID;
 const idPattern = /^[A-Za-z0-9_-]{11}$/;
 const decode = value => value.replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos);/gi, (match, code) => {
   const named = {amp:'&',lt:'<',gt:'>',quot:'"',apos:"'"};
@@ -19,6 +20,8 @@ export function parseYoutubeFeed(xml, now = Date.now()) {
   const videos = [];
   for (const [,entry] of entries) {
     const id = field(entry,'yt:videoId');
+    // Shorts share this feed; the research surfaces list long-form uploads only.
+    if (/<link\b[^>]*href="https:\/\/www\.youtube\.com\/shorts\//.test(entry)) continue;
     const channel = field(entry,'yt:channelId');
     const title = field(entry,'title');
     const date = Date.parse(field(entry,'published'));

@@ -3,9 +3,9 @@ import { videos, videoCategories, videoTopics } from '../src/data/videoArchive.t
 import { filterVideos, initialFilters } from '../src/utils/videoFilter.ts';
 
 const cases=[
-  ...videoCategories.map((category,i)=>[{category},[31,4,19,5,3][i]]),
-  ...videoTopics.map((topic,i)=>[{topic},[3,6,7,4,7,1,11][i]]),
-  [{series:'뉴스 데스크'},10],[{query:'엔비디아'},3],
+  ...videoCategories.map((category,i)=>[{category},[37,4,23,6,4][i]]),
+  ...videoTopics.map((topic,i)=>[{topic},[5,7,10,4,8,1,11][i]]),
+  [{series:'뉴스 데스크'},10],[{query:'엔비디아'},5],
   [{query:'엔비디아 반도체'},2],[{query:'ETF 금리'},2],
   [{category:'자산배분',topic:'ETF'},3,1],
   [{category:'자산배분',topic:'배당'},1],
@@ -28,7 +28,7 @@ const representative=[
   ['spy-tlt-6-4','자산배분',['금리','ETF'],undefined,'2026.12.20'],
   [videos.find(v=>v.title.startsWith('데니스 설거지'))?.id,'시장 읽기',['엔비디아','투자 원칙'],undefined,'2026.12.13'],
   [videos.find(v=>v.title==='ETF 처음 시작할 때, 세 가지만 사는 이유')?.id,'ETF 기초',['ETF'],undefined,'2026.12.11'],
-  ['dividend-cashflow','자산배분',['배당'],undefined,'2026.11.26']
+  ['dividend-cashflow','자산배분',['배당'],undefined,'2026.12.28']
 ];
 for(const [id,category,tags,series,date] of representative){
   const item=videos.find(v=>v.id===id);assert.ok(item,id);
