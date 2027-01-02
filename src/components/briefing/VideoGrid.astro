@@ -3,15 +3,19 @@ import { videos } from '../../data/videoArchive';
 import BriefingAdSlot from './BriefingAdSlot.astro';
 import VideoCard from './VideoCard.astro';
 import VideoFilterBar from './VideoFilterBar.astro';
+import { isPublished } from '../../utils/videoFilter';
+// 빌드 시점 기준 예약 공개 전 항목은 처음부터 숨긴다. 공개 시각이 지나면 아래 클라이언트 render()가 브라우저 날짜로 다시 판정해 재빌드 없이 노출한다.
+const buildNow = Date.now();
+const publishedCount = videos.filter(v=>isPublished(v,buildNow)).length;
 ---
 <section class="home-section" id="video-grid">
   <div class="home-eyebrow">ARCHIVE LIST</div><h2>영상별 핵심 요약</h2>
   <VideoFilterBar/>
-  <div class="grid" id="article-grid">{videos.map((video,i)=><VideoCard video={video} isHidden={i>=6}/>)}</div>
+  <div class="grid" id="article-grid">{videos.map((video,i)=><VideoCard video={video} isHidden={i>=6||!isPublished(video,buildNow)}/>)}</div>
   <div class="card" data-empty-state hidden style="min-height:0">
     <strong data-empty-title></strong><p data-empty-help></p><button class="filter-chip" type="button" data-empty-reset>전체 보기</button>
   </div>
-  <div style="text-align:center;padding:24px" data-pagination><button class="filter-chip" data-more type="button">이전 영상 더 보기</button><p data-visible-count>6 / {videos.length}편 표시 중</p></div>
+  <div style="text-align:center;padding:24px" data-pagination><button class="filter-chip" data-more type="button">이전 영상 더 보기</button><p data-visible-count>6 / {publishedCount}편 표시 중</p></div>
   <BriefingAdSlot placement="ad-videos-2" video={true}/>
 </section>
 <script>

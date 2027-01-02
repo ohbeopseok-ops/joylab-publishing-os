@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import { videos, videoCategories, videoTopics } from '../src/data/videoArchive.ts';
-import { filterVideos, initialFilters } from '../src/utils/videoFilter.ts';
+import { filterVideos, initialFilters, isPublished } from '../src/utils/videoFilter.ts';
+
+// 카운트 기대값은 예약 공개 5편이 모두 공개된 뒤 기준이다. 실행 날짜에 흔들리지 않게 기준 시각을 고정한다.
+const AFTER_ALL_PUBLISHED = Date.parse('2027-01-08T00:00:00+09:00');
 
 const cases=[
   ...videoCategories.map((category,i)=>[{category},[39,4,25,6,4][i]]),
@@ -15,7 +18,7 @@ const cases=[
 ];
 let discrepancies=0;
 for(const [filters,sourceCount,specCount=sourceCount] of cases){
-  const result=filterVideos(videos,{...initialFilters(),...filters});
+  const result=filterVideos(videos,{...initialFilters(),...filters},AFTER_ALL_PUBLISHED);
   assert.equal(result.length,sourceCount,JSON.stringify(filters));
   if(sourceCount!==specCount){
     discrepancies++;
@@ -35,5 +38,21 @@ for(const [id,category,tags,series,date] of representative){
   assert.deepEqual([item.category,item.tags,item.series,item.date],[category,tags,series,date],id);
   console.log('REPRESENTATIVE PASS',item.title);
 }
+// 예약 공개 가드: 공개 전에는 숨고, 공개 시각이 지나면 재빌드 없이 나타난다.
+const scheduled=videos.filter(v=>v.publishAt);
+assert.equal(scheduled.length,5,'scheduled count');
+for(const v of scheduled){
+  const at=Date.parse(v.publishAt);
+  assert.ok(Number.isFinite(at),v.id);
+  assert.equal(isPublished(v,at-1),false,`${v.id} before publishAt`);
+  assert.equal(isPublished(v,at),true,`${v.id} at publishAt`);
+  const before=filterVideos(videos,initialFilters(),at-1).some(x=>x.id===v.id);
+  const after=filterVideos(videos,initialFilters(),at).some(x=>x.id===v.id);
+  assert.deepEqual([before,after],[false,true],`${v.id} archive visibility`);
+  console.log('PUBLISH GUARD PASS',v.id,v.publishAt);
+}
+const beforeFirst=filterVideos(videos,initialFilters(),Date.parse('2027-01-02T12:00:00+09:00')).length;
+assert.equal(beforeFirst,videos.length-5,'archive count before first scheduled publish');
+console.log('PUBLISH GUARD COUNT PASS',beforeFirst,'/',videos.length);
 console.log(`Source-faithful checks passed. Spec discrepancies: ${discrepancies}.`);
 if(process.argv.includes('--strict-doc')&&discrepancies)process.exitCode=1;
