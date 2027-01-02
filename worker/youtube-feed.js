@@ -31,13 +31,19 @@ export function parseYoutubeFeed(xml, now = Date.now()) {
   }
   return videos.sort((a,b)=>b.published.localeCompare(a.published)).slice(0,15);
 }
+const unavailable = headers => new Response(JSON.stringify({source:'unavailable',videos:[]}),{headers});
 export async function latestYoutube(request, cache, fetcher = fetch) {
   const headers = {'Content-Type':'application/json; charset=utf-8','Cache-Control':'public, max-age=900'};
   if (request.method !== 'GET') return new Response(null,{status:405,headers:{Allow:'GET'}});
   const key = new Request(new URL('/media-latest.json',request.url));
+  // Internal negative-cache key, never served directly: it shortens upstream retry storms
+  // without letting the CDN or browsers pin the outage body.
+  const negativeKey = new Request(new URL('/media-latest.json?source=unavailable',request.url));
+  const failureHeaders = {...headers,'Cache-Control':'no-store'};
   try {
     const cached = await cache.match(key);
     if (cached) return cached;
+    if (await cache.match(negativeKey)) return unavailable(failureHeaders);
     const response = await fetcher(FEED_URL,{headers:{Accept:'application/atom+xml'},redirect:'error',signal:AbortSignal.timeout(10000)});
     const videos = response.ok ? parseYoutubeFeed(await response.text()) : [];
     if (!videos.length) throw new Error('No verified feed entries');
@@ -45,9 +51,9 @@ export async function latestYoutube(request, cache, fetcher = fetch) {
     await cache.put(key,result.clone()).catch(()=>{});
     return result;
   } catch {
-    // Negative cache prevents upstream retry storms. Clients retain the reviewed archive.
-    const failure = new Response(JSON.stringify({source:'unavailable',videos:[]}),{headers:{...headers,'Cache-Control':'public, max-age=300'}});
-    await cache.put(key,failure.clone()).catch(()=>{});
-    return failure;
+    // The outage body is answered with no-store so a Cloudflare cache rule cannot hold it for hours.
+    // Clients retain the reviewed archive.
+    await cache.put(negativeKey,new Response('',{headers:{'Cache-Control':'public, max-age=300'}})).catch(()=>{});
+    return unavailable(failureHeaders);
   }
 }

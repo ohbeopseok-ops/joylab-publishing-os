@@ -3,9 +3,9 @@ import { videos, videoCategories, videoTopics } from '../src/data/videoArchive.t
 import { filterVideos, initialFilters } from '../src/utils/videoFilter.ts';
 
 const cases=[
-  ...videoCategories.map((category,i)=>[{category},[37,4,23,6,4][i]]),
-  ...videoTopics.map((topic,i)=>[{topic},[5,7,10,4,8,1,11][i]]),
-  [{series:'뉴스 데스크'},10],[{query:'엔비디아'},5],
+  ...videoCategories.map((category,i)=>[{category},[39,4,25,6,4][i]]),
+  ...videoTopics.map((topic,i)=>[{topic},[5,9,10,4,8,1,11][i]]),
+  [{series:'뉴스 데스크'},11],[{query:'엔비디아'},5],
   [{query:'엔비디아 반도체'},2],[{query:'ETF 금리'},2],
   [{category:'자산배분',topic:'ETF'},3,1],
   [{category:'자산배분',topic:'배당'},1],
