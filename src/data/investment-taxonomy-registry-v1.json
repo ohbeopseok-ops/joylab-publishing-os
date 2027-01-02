@@ -1,7 +1,7 @@
 {
   "version": 1,
   "generatedFrom": "src/data/articles + config/investment-taxonomy-v1.json",
-  "articleCount": 154,
+  "articleCount": 155,
   "records": [
     {
       "slug": "ai-agent-governance",
@@ -1932,6 +1932,18 @@
       "companies": [
         "SK hynix"
       ],
+      "valueChains": [],
+      "kpis": [],
+      "researchType": null
+    },
+    {
+      "slug": "stop-loss-rule-expectancy",
+      "route": "/articles/stop-loss-rule-expectancy",
+      "industries": [],
+      "theses": [
+        "macro-liquidity"
+      ],
+      "companies": [],
       "valueChains": [],
       "kpis": [],
       "researchType": null
