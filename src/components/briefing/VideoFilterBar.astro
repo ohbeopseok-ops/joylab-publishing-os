@@ -1,9 +1,12 @@
 ---
 import { videos, videoCategories, videoTopics, videoSeries } from '../../data/videoArchive';
+import { isPublished } from '../../utils/videoFilter';
+// 빌드 시점 공개분만 초기 카운트에 반영한다. 예약 공개 전 항목은 클라이언트 render()가 공개 시각 이후 다시 세므로 재빌드 없이 늘어난다.
+const publishedVideos=videos.filter(v=>isPublished(v));
 const groups=[
- {key:'category',label:'분류',items:videoCategories.map(value=>({value,label:`${value} ${value==='전체'?videos.length:videos.filter(v=>v.category===value).length}`}))},
+ {key:'category',label:'분류',items:videoCategories.map(value=>({value,label:`${value} ${value==='전체'?publishedVideos.length:publishedVideos.filter(v=>v.category===value).length}`}))},
  {key:'series',label:'시리즈',items:[{value:'전체',label:'모든 시리즈'},...videoSeries.map(value=>({value,label:value}))]},
- {key:'topic',label:'주제',items:[{value:'전체',label:'모든 주제'},...videoTopics.map(value=>({value,label:`#${value} ${videos.filter(v=>v.tags?.includes(value)).length}`}))]}
+ {key:'topic',label:'주제',items:[{value:'전체',label:'모든 주제'},...videoTopics.map(value=>({value,label:`#${value} ${publishedVideos.filter(v=>v.tags?.includes(value)).length}`}))]}
 ];
 ---
 <div class="content-finder" data-video-filters>
@@ -14,6 +17,6 @@ const groups=[
   </div>
   {groups.map(g=><div><strong>{g.label}</strong><div class="filter-chips" role="group" aria-label={g.label}>{g.items.map(item=><button class:list={['filter-chip',{'is-active':item.value==='전체'}]} type="button" data-axis={g.key} data-value={item.value} aria-pressed={item.value==='전체'}>{item.label}</button>)}</div></div>)}
   <div class="content-finder__foot">
-    <span id="result-count" aria-live="polite">총 {videos.length}편 · 최신순</span><span data-filter-summary hidden></span><button type="button" class="clear-filter" data-reset-filters hidden>필터 초기화</button>
+    <span id="result-count" aria-live="polite">총 {publishedVideos.length}편 · 최신순</span><span data-filter-summary hidden></span><button type="button" class="clear-filter" data-reset-filters hidden>필터 초기화</button>
   </div>
 </div>
