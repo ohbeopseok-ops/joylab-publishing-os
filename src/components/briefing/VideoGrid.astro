@@ -20,7 +20,7 @@ const publishedCount = videos.filter(v=>isPublished(v,buildNow)).length;
 </section>
 <script>
   import { videos } from '../../data/videoArchive';
-  import { filterVideos, initialFilters, PAGE_SIZE, ALL, type Filters } from '../../utils/videoFilter';
+  import { filterVideos, initialFilters, isPublished, PAGE_SIZE, ALL, type Filters } from '../../utils/videoFilter';
   const root=document.getElementById('video-grid')!;
   const input=root.querySelector<HTMLInputElement>('#content-search')!;
   const buttons=Array.from(root.querySelectorAll<HTMLButtonElement>('[data-axis]'));
@@ -40,7 +40,14 @@ const publishedCount = videos.filter(v=>isPublished(v,buildNow)).length;
     root.querySelector('#result-count')!.textContent=hasQuery?`검색 결과 ${result.length}편`:`총 ${result.length}편 · 최신순`;
     summary.hidden=reset.hidden=labels.length===0; document.dispatchEvent(new Event('joylab:video-filter')); summary.textContent=`${labels.join(' · ')} 조건으로 보는 중`;
     clear.hidden=!state.query;
-    buttons.forEach(b=>{const active=state[b.dataset.axis as keyof Filters]===b.dataset.value;b.classList.toggle('is-active',active);b.setAttribute('aria-pressed',String(active));});
+    const published=videos.filter(v=>isPublished(v));
+    buttons.forEach(b=>{
+      const active=state[b.dataset.axis as keyof Filters]===b.dataset.value;
+      b.classList.toggle('is-active',active);b.setAttribute('aria-pressed',String(active));
+      // 예약 공개 시각이 지나도 재빌드 없이 분류·주제 칩 개수가 현재 공개분을 따라가게 한다.
+      if(b.dataset.axis==='category') b.textContent=`${b.dataset.value} ${b.dataset.value===ALL?published.length:published.filter(v=>v.category===b.dataset.value).length}`;
+      if(b.dataset.axis==='topic'&&b.dataset.value!==ALL) b.textContent=`#${b.dataset.value} ${published.filter(v=>v.tags?.includes(b.dataset.value!)).length}`;
+    });
     empty.hidden=result.length!==0; pagination.hidden=result.length===0; more.hidden=result.length<=visible;
     root.querySelector('[data-visible-count]')!.textContent=`${Math.min(visible,result.length)} / ${result.length}편 표시 중`;
     root.querySelector('[data-empty-title]')!.textContent=hasQuery?`‘${state.query}’에 맞는 영상이 없습니다`:'이 조건에 맞는 영상이 아직 없습니다';
