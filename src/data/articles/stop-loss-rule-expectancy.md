@@ -7,6 +7,7 @@ publishedAt: 2027-01-02
 author: "JoyLab"
 contentType: "concept-explainer"
 draft: false
+investmentTheses: ["macro-liquidity"]
 seoTitle: "손절매는 언제 효과가 있을까｜손실 회복률과 기대값"
 readingTime: "약 5분"
 sourceList:
@@ -133,6 +134,10 @@ trust:
 - 거래비용, 세금, 가격 급변을 넣으면 계산상 양(+)이던 기대값이 음(−)이 될 수 있습니다.
 
 다시 볼 지표는 네 가지입니다. 승률, 평균이익, 평균손실, 손절 뒤 20거래일 안의 반등 비율입니다. 손절선을 고르기 전에, 이 네 칸을 적을 표부터 준비하세요.
+
+## 함께 읽기
+
+매수 전에 보는 기준은 [외국인 수급 보는 법](/articles/foreign-investor-flow)과 [복리기업은 어떻게 만들어지는가](/articles/compounder-roic-reinvestment-moat)에서 이어집니다. 전체 글 목록은 [투자 가이드](/guides/investing)에 있습니다.
 
 ---
 
