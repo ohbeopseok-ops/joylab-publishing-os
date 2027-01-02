@@ -58,6 +58,18 @@ trust:
       url: "https://www.npr.org/sections/thetwo-way/2013/03/28/175610809/1-569-s-p-closes-at-all-time-high-rising-above-oct-2007-mark"
       accessedAt: "2027-01-02"
       supports: ["손실이-커질수록-회복은-더-빨리-멀어집니다"]
+    - id: sec-stop-order
+      title: "Stop Order"
+      publisher: "U.S. Securities and Exchange Commission"
+      url: "https://www.sec.gov/answers/stopord.htm"
+      accessedAt: "2027-01-02"
+      supports: ["그래서-규칙은-기록으로-검증합니다"]
+    - id: sec-trailing-stop
+      title: "Stop, Stop-Limit, and Trailing Stop Orders"
+      publisher: "U.S. Securities and Exchange Commission"
+      url: "https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins-15"
+      accessedAt: "2027-01-02"
+      supports: ["그래서-규칙은-기록으로-검증합니다"]
   originalValue:
     - kind: calculation
       sectionId: "손실이-커질수록-회복은-더-빨리-멀어집니다"
@@ -103,7 +115,7 @@ trust:
 
 ## 그래서 규칙은 기록으로 검증합니다
 
-손절은 손실의 폭을 제한하는 장치입니다. 추적손절은 주가가 오를 때 기준선을 함께 올려 이익의 일부를 지키는 장치입니다. 둘 다 수익을 보장하지 않고, 가격이 건너뛰면 정한 가격에 체결되지 않을 수 있습니다.
+손절은 손실의 폭을 제한하는 장치입니다. 추적손절은 주가가 오를 때 기준선을 함께 올려 이익의 일부를 지키는 장치입니다. 미국 증권거래위원회(SEC) 안내에 따르면 [손절 주문은 정한 가격에 닿는 순간 시장가 주문으로 바뀝니다](https://www.sec.gov/answers/stopord.htm). 그래서 [정한 가격이 체결 가격을 보장하지는 않고, 추적손절은 짧은 출렁임에도 실행될 수 있습니다](https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins-15). 둘 다 수익을 보장하는 장치가 아닙니다.
 
 내 규칙이 맞는지는 기대값으로 봅니다.
 
